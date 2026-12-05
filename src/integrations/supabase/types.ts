@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           id: string
           metadata_json: Json | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id?: string | null
@@ -54,6 +55,7 @@ export type Database = {
           week_end_date: string
           week_start_date: string
         }
+        ComputedFields: never
         Insert: {
           closes_on: string
           created_at?: string
@@ -90,6 +92,7 @@ export type Database = {
           updated_at: string
           weekly_subscription_amount: number
         }
+        ComputedFields: never
         Insert: {
           accident_emergency_amount?: number
           cash_atm_fee_amount?: number
@@ -133,6 +136,7 @@ export type Database = {
           payment_date: string
           recorded_by: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           contributor_id: string
@@ -185,6 +189,7 @@ export type Database = {
           recorded_by_admin: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_due?: number
           amount_paid?: number
@@ -234,6 +239,7 @@ export type Database = {
           status: Database["public"]["Enums"]["emergency_due_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_due: number
           amount_paid?: number
@@ -278,6 +284,7 @@ export type Database = {
           type: Database["public"]["Enums"]["emergency_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_per_member: number
           created_at?: string
@@ -318,6 +325,7 @@ export type Database = {
           payment_date: string
           recorded_by: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -368,6 +376,7 @@ export type Database = {
           reference_id: string | null
           transaction_type: Database["public"]["Enums"]["ledger_transaction_type"]
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -399,6 +408,7 @@ export type Database = {
           paid_at: string
           recorded_by: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -436,6 +446,7 @@ export type Database = {
           petrol_repayment_days: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -484,6 +495,7 @@ export type Database = {
           type: Database["public"]["Enums"]["loan_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           approved_at?: string | null
@@ -552,6 +564,7 @@ export type Database = {
           user_id: string
           vehicle_reg: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name: string
@@ -595,6 +608,7 @@ export type Database = {
           petrol_loan_balance: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contribution_balance?: number
           emergency_contributions_total?: number
@@ -627,6 +641,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -669,6 +684,7 @@ export type Database = {
           verified_at: string | null
           verified_by: string | null
         }
+        ComputedFields: never
         Insert: {
           base_amount?: number
           cash_fee_amount?: number
@@ -730,6 +746,7 @@ export type Database = {
           id: string
           loan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id: string
@@ -763,6 +780,7 @@ export type Database = {
           last_updated: string
           low_balance_threshold: number
         }
+        ComputedFields: never
         Insert: {
           current_balance?: number
           id?: string
@@ -791,6 +809,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_balance: number
@@ -834,6 +853,7 @@ export type Database = {
           last_updated: string
           low_balance_threshold: number
         }
+        ComputedFields: never
         Insert: {
           current_balance?: number
           id?: string
@@ -857,6 +877,7 @@ export type Database = {
           id: string
           loan_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_user_id: string
@@ -891,6 +912,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           end_time?: string
@@ -914,6 +936,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -939,6 +962,7 @@ export type Database = {
           reference_id: string | null
           transaction_type: Database["public"]["Enums"]["wallet_transaction_type"]
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -966,7 +990,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accrue_personal_loan_interest: { Args: never; Returns: Json }
+      accrue_personal_loan_interest: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       add_manual_petrol_to_personal: {
         Args: {
           _amount: number
@@ -976,7 +1003,10 @@ export type Database = {
         }
         Returns: Json
       }
-      backfill_personal_loan_interest: { Args: never; Returns: Json }
+      backfill_personal_loan_interest: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_member_statement: {
         Args: { _user_id: string }
         Returns: {
