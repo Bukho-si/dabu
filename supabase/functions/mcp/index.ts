@@ -252,7 +252,7 @@ var get_current_cycle_default = defineTool5({
 });
 
 // src/lib/mcp/index.ts
-var projectRef = "rlvixohowgykhqjaewzh";
+var projectRef = "fdgiaijotdxhowfemqwm";
 var mcp_default = defineMcp({
   name: "hustlers-fund",
   title: "Hustlers Fund",
