@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_events: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          after: Json | null
+          before: Json | null
+          created_at: string
+          entity: string
+          entity_id: string | null
+          id: number
+          organization_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          id?: number
+          organization_id?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          after?: Json | null
+          before?: Json | null
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          id?: number
+          organization_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audit_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -124,6 +169,60 @@ export type Database = {
           weekly_subscription_amount?: number
         }
         Relationships: []
+      }
+      deposit_channels: {
+        Row: {
+          active: boolean
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          details: string
+          id: string
+          instructions: string | null
+          label: string
+          method: string
+          organization_id: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          details: string
+          id?: string
+          instructions?: string | null
+          label: string
+          method: string
+          organization_id: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          active?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          details?: string
+          id?: string
+          instructions?: string | null
+          label?: string
+          method?: string
+          organization_id?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deposit_channels_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       emergency_contributor_payments: {
         Row: {
@@ -399,6 +498,57 @@ export type Database = {
         }
         Relationships: []
       }
+      invitations: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          max_uses: number
+          organization_id: string
+          revoked_at: string | null
+          role: Database["public"]["Enums"]["org_role"]
+          status: Database["public"]["Enums"]["invitation_status"]
+          token_hash: string
+          used_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          max_uses?: number
+          organization_id: string
+          revoked_at?: string | null
+          role?: Database["public"]["Enums"]["org_role"]
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token_hash: string
+          used_count?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          max_uses?: number
+          organization_id?: string
+          revoked_at?: string | null
+          role?: Database["public"]["Enums"]["org_role"]
+          status?: Database["public"]["Enums"]["invitation_status"]
+          token_hash?: string
+          used_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invitations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       loan_repayments: {
         Row: {
           amount: number
@@ -659,6 +809,166 @@ export type Database = {
           title?: string
           type?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      org_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          organization_id: string | null
+          payload: NonNullable<Json>
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          organization_id?: string | null
+          payload?: NonNullable<Json>
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          organization_id?: string | null
+          payload?: NonNullable<Json>
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          display_name: string
+          id: string
+          joined_at: string
+          organization_id: string
+          phone: string | null
+          role: Database["public"]["Enums"]["org_role"]
+          status: Database["public"]["Enums"]["org_member_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          display_name?: string
+          id?: string
+          joined_at?: string
+          organization_id: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["org_role"]
+          status?: Database["public"]["Enums"]["org_member_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          display_name?: string
+          id?: string
+          joined_at?: string
+          organization_id?: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["org_role"]
+          status?: Database["public"]["Enums"]["org_member_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_settings: {
+        Row: {
+          organization_id: string
+          rules: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          organization_id: string
+          rules?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          organization_id?: string
+          rules?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          country: string
+          created_at: string
+          created_by: string
+          currency: string
+          id: string
+          name: string
+          status: string
+          template: Database["public"]["Enums"]["org_template"]
+          timezone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          country?: string
+          created_at?: string
+          created_by: string
+          currency?: string
+          id?: string
+          name: string
+          status?: string
+          template: Database["public"]["Enums"]["org_template"]
+          timezone?: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          created_at?: string
+          created_by?: string
+          currency?: string
+          id?: string
+          name?: string
+          status?: string
+          template?: Database["public"]["Enums"]["org_template"]
+          timezone?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -929,6 +1239,53 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_operators: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          full_name: string
+          locale: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          full_name?: string
+          locale?: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          full_name?: string
+          locale?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1007,6 +1364,25 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      create_invitation: {
+        Args: {
+          p_days?: number
+          p_max_uses?: number
+          p_organization: string
+          p_role?: Database["public"]["Enums"]["org_role"]
+        }
+        Returns: string
+      }
+      create_organization: {
+        Args: {
+          p_country: string
+          p_currency: string
+          p_name: string
+          p_template: Database["public"]["Enums"]["org_template"]
+          p_timezone: string
+        }
+        Returns: string
+      }
       get_member_statement: {
         Args: { _user_id: string }
         Returns: {
@@ -1028,6 +1404,7 @@ export type Database = {
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
+      join_organization: { Args: { p_token: string }; Returns: string }
       migrate_petrol_loan_to_personal: {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json
@@ -1054,6 +1431,7 @@ export type Database = {
         | "accident"
         | "loss_of_member"
         | "loss_of_beneficiary"
+      invitation_status: "pending" | "accepted" | "revoked" | "expired"
       ledger_transaction_type:
         | "joining_fee"
         | "weekly_contribution"
@@ -1074,6 +1452,9 @@ export type Database = {
         | "repaid"
       loan_type: "petrol" | "personal"
       member_status: "pending" | "active" | "suspended" | "exited"
+      org_member_status: "active" | "suspended" | "left"
+      org_role: "owner" | "treasurer" | "verifier" | "member"
+      org_template: "contribution_pool" | "burial_society" | "village_funeral"
       payment_method: "eft" | "cash_atm"
       payment_status:
         | "submitted"
@@ -1238,6 +1619,7 @@ export const Constants = {
         "loss_of_member",
         "loss_of_beneficiary",
       ],
+      invitation_status: ["pending", "accepted", "revoked", "expired"],
       ledger_transaction_type: [
         "joining_fee",
         "weekly_contribution",
@@ -1260,6 +1642,9 @@ export const Constants = {
       ],
       loan_type: ["petrol", "personal"],
       member_status: ["pending", "active", "suspended", "exited"],
+      org_member_status: ["active", "suspended", "left"],
+      org_role: ["owner", "treasurer", "verifier", "member"],
+      org_template: ["contribution_pool", "burial_society", "village_funeral"],
       payment_method: ["eft", "cash_atm"],
       payment_status: [
         "submitted",
