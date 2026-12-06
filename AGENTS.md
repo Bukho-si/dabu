@@ -1,4 +1,90 @@
-# Architecture rules
+# Dabu (Stokvel 2.0) — repository rules
 
-- Retire legacy modules at the presentation boundary using `coreShell.ts`; keep database roles, accounting, records, and archived source intact so phase-one cleanup cannot erase history.
-- Use the core-shell dashboard resolver for visible navigation and the admin entry screen; legacy role definitions remain unchanged until the multi-tenant access redesign.
+Binding for Lovable and the external co-developer. Read every turn. If a change
+cannot follow these rules, stop and ask; do not improvise around them.
+
+## What this repo is
+
+- `src/` — legacy Hustlers Fund app. Phase one retired petrol/emergency modules
+  at the presentation boundary (`src/lib/coreShell.ts`); old routes redirect.
+  Tables, roles, accounting history, and archived source stay intact.
+- `src/v2/` — the new Dabu app, mounted at `/app` and `/welcome`. Legacy routes
+  are untouched until cutover.
+- `supabase/migrations/` — new files only. The legacy schema is not in this
+  repo; do not try to reconstruct it here.
+
+## Non-negotiables
+
+1. **Vite + React + Supabase.** No Next.js, no new framework, no new dependency
+   without asking first.
+2. **Money is integer minor units** (cents) in the database. No floats, no
+   client-side balance arithmetic, no invented totals.
+3. **Financial writes go through RPCs or edge functions.** No direct inserts or
+   updates into financial tables from the browser.
+4. **RLS is the only authority.** Access is proven from `(select auth.uid())`
+   and `organization_members`. A client-supplied `organization_id` is a filter,
+   never authorisation. Never write a policy that trusts an id from the client.
+5. **Every new table carries `organization_id`**, with composite foreign keys
+   where a child must belong to the same organisation as its parent.
+6. **Migrations are co-developer-owned.** Apply them verbatim; never edit an
+   applied file; forward-fix with a new file. Record each apply in
+   `supabase/migrations/APPLIED.md` (filename, checksum, date, environment).
+7. **No secrets in the repo.** No service-role keys, no database passwords, no
+   tokens. `.env` is local only; do not add new secrets to tracked files.
+8. **No fake data in real tables.** Demo content lives in `src/v2/lib/mock.ts`
+   and only runs with `VITE_V2_MOCK=1`.
+9. **Legacy screens and routes stay working** until the cutover phase. Do not
+   delete legacy source to "clean up".
+
+## Ownership
+
+| Area | Owner |
+|---|---|
+| `supabase/migrations/`, RLS, RPCs, `src/v2/lib/` | Co-developer |
+| `src/v2/pages/`, components, styling, copy, states | Lovable |
+| `src/App.tsx` route mount, `package.json` dependencies | Shared — coordinate first |
+| `AGENTS.md`, data contracts | Co-developer |
+
+Do not edit the other owner's area without a written note in the same change.
+
+## P1 contract (already written)
+
+Tables: `profiles`, `organizations`, `organization_members`, `invitations`,
+`organization_settings`, `deposit_channels`, `audit_events`, `notifications`,
+`platform_operators`. Migration: `supabase/migrations/20261206223000_v2_core.sql`.
+
+RPCs, the only client write paths:
+
+- `create_organization(p_name, p_template, p_country, p_currency, p_timezone)`
+- `create_invitation(p_organization, p_role, p_days, p_max_uses)` → one-time token
+- `join_organization(p_token)` → organisation id
+
+Client access is through `useOrg()` in `src/v2/lib/org-context.tsx` and the
+types in `src/v2/lib/types.ts`. Screens must not query Supabase directly.
+
+## Definition of done for a screen
+
+- Uses `useOrg()`; no direct table queries; no `organization_id` from the route
+  treated as proof of access.
+- Loading, empty, error, and disabled states are real, not decorative.
+- Works at 360 px, one hand, keyboard-safe, safe-area aware.
+- No invented fields — types come from `src/v2/lib/types.ts`.
+- One signed-in journey walked end to end before it is called done.
+
+## Commands
+
+```sh
+npm run dev
+npm run build
+npm run lint
+npm run test
+```
+
+Apply SQL in the Lovable Cloud / Supabase SQL editor on the **v2 project**, then
+update `APPLIED.md`. Git never auto-applies migrations.
+
+## Current phase
+
+P1: core tenancy, group switcher, create/join. The pool module (cycles,
+contributions, loans) is next. Do not build module screens against tables that
+do not exist yet.
