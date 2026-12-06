@@ -14,7 +14,7 @@ Rules:
 
 | File | Environment | Applied at | Applied by | Checksum (sha256, first 12) |
 |---|---|---|---|---|
-| `20261206223000_v2_core.sql` | v2 project (`c--220ddd3a…`) | pending | — | `082618bb2f95` |
+| `20261206223000_v2_core.sql` | v2 project (`c--220ddd3a…`) | 2026-12-06 21:15 UTC | Lovable (verbatim; 9/9 tables; RLS test not yet run) | `082618bb2f95` |
 
 ## Verification after applying
 
@@ -39,8 +39,3 @@ Then run `supabase/tests/v2_core_rls.sql`; it ends with
 Then regenerate the TypeScript database types from the v2 project and replace
 `src/integrations/supabase/types.ts`.
 
-## Apply log
-
-| File | SHA-256 | Date (UTC) | Environment |
-|---|---|---|---|
-| 20261206223000_v2_core.sql | 082618bb2f95d97b008ef11118a4e929f542d59c64a2801e9a20a06b657ea0ce | 2026-12-06 | Lovable Cloud v2 (fdgiaijotdxhowfemqwm), applied verbatim; nine-table check 9/9; v2_core_rls.sql not yet run |
