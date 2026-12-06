@@ -41,6 +41,15 @@ import { retiredModulePaths } from "./lib/coreShell";
 
 import NotFound from "./pages/NotFound";
 
+// Dabu v2 (mounted beside legacy routes until cutover)
+import V2RequireAuth from "./v2/components/RequireAuth";
+import V2Welcome from "./v2/pages/Welcome";
+import V2SignIn from "./v2/pages/SignIn";
+import V2Groups from "./v2/pages/Groups";
+import V2CreateGroup from "./v2/pages/CreateGroup";
+import V2JoinGroup from "./v2/pages/JoinGroup";
+import V2GroupHome from "./v2/pages/GroupHome";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -88,6 +97,14 @@ const App = () => (
               <Route key={path} path={path} element={<Navigate to="/dashboard" replace />} />
             ))}
             <Route path="/admin/loans" element={<Navigate to="/admin/personal-loans" replace />} />
+            <Route path="/welcome" element={<V2Welcome />} />
+            <Route path="/app/signin" element={<V2SignIn />} />
+            <Route path="/app" element={<V2RequireAuth />}>
+              <Route index element={<V2Groups />} />
+              <Route path="new" element={<V2CreateGroup />} />
+              <Route path="join" element={<V2JoinGroup />} />
+              <Route path=":orgId" element={<V2GroupHome />} />
+            </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

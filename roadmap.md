@@ -23,3 +23,8 @@ Pre-apply inspection (2026-12-06): merge `a0d42e6` is visible; unchanged migrati
 - [ ] Phase 6: optional WhatsApp automation, Android/iOS distribution, and operational readiness.
 
 Full scope, completion gates, and unresolved product decisions are in README.md. Future phases require separate implementation requests; no app or database changes were made for the documentation milestone.
+
+## P1 screens (Dabu v2)
+- [x] /welcome, /app/signin, /app (groups), /app/new, /app/join, /app/:orgId with invite code
+- [ ] RLS isolation gate: PENDING. Read-only query engine cannot run v2_core_rls.sql fixtures; verify with two real accounts (create a group each) and the co-developer's read-only check
+- [ ] Walk create group and join with code end to end with a real account
