@@ -26,15 +26,18 @@ cannot follow these rules, stop and ask; do not improvise around them.
    never authorisation. Never write a policy that trusts an id from the client.
 5. **Every new table carries `organization_id`**, with composite foreign keys
    where a child must belong to the same organisation as its parent.
-6. **Migrations are co-developer-owned.** Apply them verbatim; never edit an
+6. **Cloud policy: no `auth.users` foreign keys outside `profiles`.** Lovable
+   Cloud permits that reference only from `profiles` (and legacy `user_roles`);
+   every other user reference is a plain UUID validated by the RPCs.
+7. **Migrations are co-developer-owned.** Apply them verbatim; never edit an
    applied file; forward-fix with a new file. Record each apply in
    `supabase/migrations/APPLIED.md` (filename, checksum, date, environment).
-7. **No secrets in the repo.** No service-role keys, no database passwords, no
+8. **No secrets in the repo.** No service-role keys, no database passwords, no
    tokens. `.env` is local only; do not add new secrets to tracked files.
-8. **No fake data in real tables.** Demo content lives in `src/v2/lib/mock.ts`
+9. **No fake data in real tables.** Demo content lives in `src/v2/lib/mock.ts`
    and only runs with `VITE_V2_MOCK=1`.
-9. **Legacy screens and routes stay working** until the cutover phase. Do not
-   delete legacy source to "clean up".
+10. **Legacy screens and routes stay working** until the cutover phase. Do not
+    delete legacy source to "clean up".
 
 ## Ownership
 
