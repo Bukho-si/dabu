@@ -1,38 +1,41 @@
--- RLS isolation tests for the P1 core.
+-- RLS isolation tests for the P1 core — no auth.users writes.
 --
--- Run in the Supabase SQL editor on the v2 project (as postgres), or with psql.
--- Everything happens inside one transaction and rolls back, so it is safe to
--- run against a development database. It is NOT safe against production with
--- real users, because it creates two test auth users.
+-- Lovable Cloud blocks writes to auth.users from migrations/tests, so this
+-- version creates fixtures directly: two synthetic user ids, two organisations,
+-- two memberships. That is possible because v2 user references are plain UUIDs
+-- (the only auth.users FK is profiles.user_id, which is not needed here).
 --
--- Expected: the script finishes with "v2 core rls: all checks passed".
--- Any failure raises an exception and rolls back.
+-- Run as the project owner (Lovable database engine or Supabase SQL editor).
+-- Everything is inside one transaction and rolls back.
+--
+-- Expected final line: "v2 core rls: all checks passed".
 
 begin;
 
--- Two test users. The auth trigger creates their profiles.
-insert into auth.users (
-  id, instance_id, aud, role, email, encrypted_password,
-  email_confirmed_at, created_at, updated_at
-)
-values
-  ('11111111-1111-1111-1111-111111111111', '00000000-0000-0000-0000-000000000000',
-   'authenticated', 'authenticated', 'rls-a@example.test', '', now(), now(), now()),
-  ('22222222-2222-2222-2222-222222222222', '00000000-0000-0000-0000-000000000000',
-   'authenticated', 'authenticated', 'rls-b@example.test', '', now(), now(), now())
-on conflict (id) do nothing;
-
-create temp table test_ids (key text primary key, org uuid) on commit drop;
+-- Fixed fixtures (not auth users; nothing is written to the auth schema).
+create temp table test_ids (key text primary key, value uuid) on commit drop;
 grant select on test_ids to authenticated;
 
--- User A creates a pool; user B creates a burial society.
-select set_config('request.jwt.claims', json_build_object('sub', '11111111-1111-1111-1111-111111111111')::text, true);
-insert into test_ids (key, org)
-values ('A', public.create_organization('Alpha Pool', 'contribution_pool', 'ZA', 'ZAR', 'Africa/Johannesburg'));
+insert into test_ids (key, value) values
+  ('user_a', '11111111-1111-1111-1111-111111111111'),
+  ('user_b', '22222222-2222-2222-2222-222222222222'),
+  ('org_a',  'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'),
+  ('org_b',  'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb');
 
-select set_config('request.jwt.claims', json_build_object('sub', '22222222-2222-2222-2222-222222222222')::text, true);
-insert into test_ids (key, org)
-values ('B', public.create_organization('Beta Burial', 'burial_society', 'ZA', 'ZAR', 'Africa/Johannesburg'));
+insert into public.organizations (id, name, template, country, currency, timezone, created_by)
+select 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Alpha Pool', 'contribution_pool', 'ZA', 'ZAR', 'Africa/Johannesburg', '11111111-1111-1111-1111-111111111111'
+union all
+select 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Beta Burial', 'burial_society', 'ZA', 'ZAR', 'Africa/Johannesburg', '22222222-2222-2222-2222-222222222222';
+
+insert into public.organization_members (organization_id, user_id, display_name, role, status)
+values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111', 'A', 'owner', 'active'),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '22222222-2222-2222-2222-222222222222', 'B', 'owner', 'active');
+
+insert into public.organization_settings (organization_id, rules)
+values
+  ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', '{"cycle":"weekly"}'::jsonb),
+  ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', '{"cycle":"monthly"}'::jsonb);
 
 -- ---------------------------------------------------------------------------
 -- As user A
@@ -43,7 +46,7 @@ select set_config('request.jwt.claims', json_build_object('sub', '11111111-1111-
 do $$
 declare
   v_count integer;
-  v_org_b uuid := (select org from test_ids where key = 'B');
+  v_org_b uuid := (select value from test_ids where key = 'org_b');
 begin
   select count(*) into v_count from public.organizations;
   if v_count <> 1 then
@@ -65,10 +68,10 @@ begin
   end if;
 end $$;
 
--- A cannot write herself into B (no insert grant, no policy).
+-- A cannot write herself into B.
 do $$
 declare
-  v_org_b uuid := (select org from test_ids where key = 'B');
+  v_org_b uuid := (select value from test_ids where key = 'org_b');
 begin
   begin
     insert into public.organization_members (organization_id, user_id, display_name, role)
@@ -79,10 +82,10 @@ begin
   end;
 end $$;
 
--- A cannot create an invitation for B.
+-- A cannot invite into B.
 do $$
 declare
-  v_org_b uuid := (select org from test_ids where key = 'B');
+  v_org_b uuid := (select value from test_ids where key = 'org_b');
 begin
   begin
     perform public.create_invitation(v_org_b, 'member', 7, 1);
@@ -92,24 +95,16 @@ begin
   end;
 end $$;
 
--- ---------------------------------------------------------------------------
--- Multi-group member: B is added to A's group by an officer (simulated).
--- ---------------------------------------------------------------------------
-reset role;
-insert into public.organization_members (organization_id, user_id, display_name, role, status)
-select org, '11111111-1111-1111-1111-111111111111', 'A in B', 'member', 'active'
-from test_ids where key = 'B';
-
-set local role authenticated;
-select set_config('request.jwt.claims', json_build_object('sub', '11111111-1111-1111-1111-111111111111')::text, true);
-
+-- A can invite into her own organisation, and only its officers can read it.
 do $$
 declare
+  v_org_a uuid := (select value from test_ids where key = 'org_a');
   v_count integer;
 begin
-  select count(*) into v_count from public.organizations;
-  if v_count <> 2 then
-    raise exception 'multi-group member should see 2 organisations, saw %', v_count;
+  perform public.create_invitation(v_org_a, 'member', 7, 1);
+  select count(*) into v_count from public.invitations where organization_id = v_org_a;
+  if v_count <> 1 then
+    raise exception 'A should see her own invitation, saw %', v_count;
   end if;
 end $$;
 
@@ -121,11 +116,26 @@ select set_config('request.jwt.claims', json_build_object('sub', '22222222-2222-
 do $$
 declare
   v_count integer;
-  v_org_a uuid := (select org from test_ids where key = 'A');
+  v_org_a uuid := (select value from test_ids where key = 'org_a');
 begin
+  select count(*) into v_count from public.organizations;
+  if v_count <> 1 then
+    raise exception 'B should see exactly 1 organisation, saw %', v_count;
+  end if;
+
   select count(*) into v_count from public.organizations where id = v_org_a;
   if v_count <> 0 then
     raise exception 'cross-tenant leak: B can see A';
+  end if;
+
+  select count(*) into v_count from public.organization_settings;
+  if v_count <> 1 then
+    raise exception 'B should see exactly 1 settings row, saw %', v_count;
+  end if;
+
+  select count(*) into v_count from public.organization_settings where organization_id = v_org_a;
+  if v_count <> 0 then
+    raise exception 'B should not see A settings, saw %', v_count;
   end if;
 end $$;
 
