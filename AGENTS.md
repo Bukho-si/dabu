@@ -50,8 +50,13 @@ Do not edit the other owner's area without a written note in the same change.
 ## P1 contract (already written)
 
 Tables: `profiles`, `organizations`, `organization_members`, `invitations`,
-`organization_settings`, `deposit_channels`, `audit_events`, `notifications`,
-`platform_operators`. Migration: `supabase/migrations/20261206223000_v2_core.sql`.
+`organization_settings`, `deposit_channels`, `audit_events`,
+`org_notifications`, `platform_operators`. Migration:
+`supabase/migrations/20261206223000_v2_core.sql`.
+
+Names are intentionally distinct from legacy objects: the old database already
+has a `notifications` table and a `member_status` enum, so v2 uses
+`org_notifications` and `org_member_status`. Never reuse a legacy name.
 
 RPCs, the only client write paths:
 

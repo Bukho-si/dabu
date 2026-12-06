@@ -19,8 +19,8 @@ begin
   if not exists (select 1 from pg_type where typname = 'org_role') then
     create type public.org_role as enum ('owner', 'treasurer', 'verifier', 'member');
   end if;
-  if not exists (select 1 from pg_type where typname = 'member_status') then
-    create type public.member_status as enum ('active', 'suspended', 'left');
+  if not exists (select 1 from pg_type where typname = 'org_member_status') then
+    create type public.org_member_status as enum ('active', 'suspended', 'left');
   end if;
   if not exists (select 1 from pg_type where typname = 'invitation_status') then
     create type public.invitation_status as enum ('pending', 'accepted', 'revoked', 'expired');
@@ -60,7 +60,7 @@ create table if not exists public.organization_members (
   display_name text not null default '',
   phone text,
   role public.org_role not null default 'member',
-  status public.member_status not null default 'active',
+  status public.org_member_status not null default 'active',
   joined_at timestamptz not null default now(),
   created_by uuid references auth.users (id),
   created_at timestamptz not null default now(),
@@ -133,7 +133,7 @@ create table if not exists public.audit_events (
 create index if not exists audit_events_org_idx
   on public.audit_events (organization_id, created_at desc);
 
-create table if not exists public.notifications (
+create table if not exists public.org_notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
   organization_id uuid references public.organizations (id) on delete cascade,
@@ -143,8 +143,8 @@ create table if not exists public.notifications (
   created_at timestamptz not null default now()
 );
 
-create index if not exists notifications_user_idx
-  on public.notifications (user_id, created_at desc);
+create index if not exists org_notifications_user_idx
+  on public.org_notifications (user_id, created_at desc);
 
 create table if not exists public.platform_operators (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -219,20 +219,6 @@ begin
 end;
 $$;
 
-create or replace function private.handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into public.profiles (user_id, full_name)
-  values (new.id, coalesce(new.raw_user_meta_data ->> 'full_name', ''))
-  on conflict (user_id) do nothing;
-  return new;
-end;
-$$;
-
 revoke all on function private.is_org_member(uuid) from public;
 revoke all on function private.has_org_role(uuid, public.org_role[]) from public;
 revoke all on function private.is_platform_operator() from public;
@@ -269,10 +255,8 @@ create trigger v2_deposit_channels_updated_at
   before update on public.deposit_channels
   for each row execute function private.set_updated_at();
 
-drop trigger if exists dabu_on_auth_user_created on auth.users;
-create trigger dabu_on_auth_user_created
-  after insert on auth.users
-  for each row execute function private.handle_new_user();
+-- Profiles are created lazily inside the RPCs, not by a trigger on auth.users.
+-- This avoids requiring ownership of the auth schema during migration.
 
 -- ---------------------------------------------------------------------------
 -- RLS: enable, then policies. Deny by default; no policy means no access.
@@ -285,7 +269,7 @@ alter table public.invitations enable row level security;
 alter table public.organization_settings enable row level security;
 alter table public.deposit_channels enable row level security;
 alter table public.audit_events enable row level security;
-alter table public.notifications enable row level security;
+alter table public.org_notifications enable row level security;
 alter table public.platform_operators enable row level security;
 
 -- profiles
@@ -364,14 +348,15 @@ create policy v2_audit_select_officer on public.audit_events
   for select to authenticated
   using (organization_id is not null and private.has_org_role(organization_id, array['owner', 'treasurer']::public.org_role[]));
 
--- notifications
-drop policy if exists v2_notifications_select_own on public.notifications;
-create policy v2_notifications_select_own on public.notifications
+-- org_notifications (deliberately not `notifications`: the legacy table exists
+-- with a different shape and must not be touched)
+drop policy if exists v2_org_notifications_select_own on public.org_notifications;
+create policy v2_org_notifications_select_own on public.org_notifications
   for select to authenticated
   using (user_id = (select auth.uid()));
 
-drop policy if exists v2_notifications_update_own on public.notifications;
-create policy v2_notifications_update_own on public.notifications
+drop policy if exists v2_org_notifications_update_own on public.org_notifications;
+create policy v2_org_notifications_update_own on public.org_notifications
   for update to authenticated
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
@@ -388,7 +373,7 @@ create policy v2_operators_select_self on public.platform_operators
 
 revoke all on public.profiles, public.organizations, public.organization_members,
   public.invitations, public.organization_settings, public.deposit_channels,
-  public.audit_events, public.notifications, public.platform_operators
+  public.audit_events, public.org_notifications, public.platform_operators
   from anon, authenticated;
 
 grant select, insert, update on public.profiles to authenticated;
@@ -398,8 +383,17 @@ grant select on public.invitations to authenticated;
 grant select, update on public.organization_settings to authenticated;
 grant select, insert, update on public.deposit_channels to authenticated;
 grant select on public.audit_events to authenticated;
-grant select, update on public.notifications to authenticated;
+grant select, update on public.org_notifications to authenticated;
 grant select on public.platform_operators to authenticated;
+
+-- service_role runs trusted server-side jobs. It bypasses RLS, but still needs
+-- table privileges, and the identity sequence for audit_events.
+grant all on public.profiles, public.organizations, public.organization_members,
+  public.invitations, public.organization_settings, public.deposit_channels,
+  public.audit_events, public.org_notifications, public.platform_operators
+  to service_role;
+grant usage on sequence public.audit_events_id_seq to service_role;
+grant usage on schema private to service_role;
 
 -- ---------------------------------------------------------------------------
 -- RPCs: the only way the client creates groups, invites and joins.
@@ -460,11 +454,14 @@ begin
   values (v_name, p_template, v_country, v_currency, v_timezone, v_uid)
   returning id into v_org;
 
-  select coalesce(nullif(btrim(full_name), ''), split_part(coalesce(u.email, ''), '@', 1), 'Member')
+  insert into public.profiles (user_id)
+  values (v_uid)
+  on conflict (user_id) do nothing;
+
+  select coalesce(nullif(btrim(full_name), ''), 'Member')
     into v_display
-  from public.profiles p
-  right join auth.users u on u.id = p.user_id
-  where u.id = v_uid;
+  from public.profiles
+  where user_id = v_uid;
 
   insert into public.organization_members (organization_id, user_id, display_name, role, status, created_by)
   values (v_org, v_uid, coalesce(v_display, 'Member'), 'owner', 'active', v_uid);
@@ -575,11 +572,14 @@ begin
     raise exception 'invitation has been used' using errcode = '22023';
   end if;
 
-  select coalesce(nullif(btrim(full_name), ''), split_part(coalesce(u.email, ''), '@', 1), 'Member')
+  insert into public.profiles (user_id)
+  values (v_uid)
+  on conflict (user_id) do nothing;
+
+  select coalesce(nullif(btrim(full_name), ''), 'Member')
     into v_display
-  from public.profiles p
-  right join auth.users u on u.id = p.user_id
-  where u.id = v_uid;
+  from public.profiles
+  where user_id = v_uid;
 
   select *
     into v_member
@@ -620,6 +620,14 @@ revoke all on function public.join_organization(text) from public;
 grant execute on function public.create_organization(text, public.org_template, text, text, text) to authenticated;
 grant execute on function public.create_invitation(uuid, public.org_role, integer, integer) to authenticated;
 grant execute on function public.join_organization(text) to authenticated;
+
+-- service_role parity for server-side jobs and future tests.
+grant execute on function private.is_org_member(uuid) to service_role;
+grant execute on function private.has_org_role(uuid, public.org_role[]) to service_role;
+grant execute on function private.is_platform_operator() to service_role;
+grant execute on function public.create_organization(text, public.org_template, text, text, text) to service_role;
+grant execute on function public.create_invitation(uuid, public.org_role, integer, integer) to service_role;
+grant execute on function public.join_organization(text) to service_role;
 
 -- Bootstrap the first platform operator manually, once, as the project owner:
 --   insert into public.platform_operators (user_id) values ('<auth-user-uuid>');

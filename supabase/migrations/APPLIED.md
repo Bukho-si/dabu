@@ -14,7 +14,7 @@ Rules:
 
 | File | Environment | Applied at | Applied by | Checksum (sha256, first 12) |
 |---|---|---|---|---|
-| `20261206223000_v2_core.sql` | v2 project (`c--220ddd3a…`) | pending | — | — |
+| `20261206223000_v2_core.sql` | v2 project (`c--220ddd3a…`) | pending | — | `120ae8af2780` |
 
 ## Verification after applying
 
@@ -27,7 +27,7 @@ where table_schema = 'public'
   and table_name in (
     'profiles','organizations','organization_members','invitations',
     'organization_settings','deposit_channels','audit_events',
-    'notifications','platform_operators'
+    'org_notifications','platform_operators'
   )
 order by table_name;
 -- expect 9 rows
