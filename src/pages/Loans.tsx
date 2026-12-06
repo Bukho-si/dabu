@@ -156,7 +156,7 @@ export default function Loans() {
                 <Wallet className="h-5 w-5 text-muted-foreground" />
               </div>
               <h3 className="font-semibold mb-2">No loan history</h3>
-              <p className="text-sm text-muted-foreground mb-4">Need a petrol or personal loan? Request one here.</p>
+              <p className="text-sm text-muted-foreground mb-4">Need a personal loan? Request one here.</p>
               <Link to="/loans/request">
                 <Button className="bg-accent text-accent-foreground hover:bg-accent/90 rounded-xl">Request Loan</Button>
               </Link>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { getDashboardRoute } from '@/lib/roleRedirect';
+import { getCoreDashboardRoute } from '@/lib/coreShell';
 import { Loader2 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -10,7 +10,7 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (!isLoading) {
-      const dest = getDashboardRoute(userRoles);
+      const dest = getCoreDashboardRoute(userRoles);
       navigate(dest, { replace: true });
     }
   }, [isLoading, userRoles, navigate]);

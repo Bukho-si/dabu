@@ -3,12 +3,13 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useMyWallet, useWalletTransactions, getWalletTransactionLabel, isWalletDebitTransaction } from '@/hooks/useWallet';
 import { formatCurrency, formatDateTime } from '@/lib/constants';
 import { useContributionSettings, getJoiningFeeTotal, getJoiningFeeRemaining } from '@/hooks/useContributionSettings';
-import { ArrowUpRight, ArrowDownLeft, Fuel, DollarSign, AlertTriangle, CheckCircle, PiggyBank, TrendingDown, Wallet } from 'lucide-react';
+import { ArrowUpRight, ArrowDownLeft, FileText, CheckCircle, PiggyBank, TrendingDown, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -50,12 +51,7 @@ export default function MyWallet() {
     refetchInterval: 30000,
   });
 
-  const petrolLoans = activeLoans?.filter(l => l.type === 'petrol') || [];
-  const personalLoans = activeLoans?.filter(l => l.type === 'personal') || [];
-
-  const petrolLoanTotal = petrolLoans.reduce((sum, l) => sum + Number(l.outstanding_balance), 0);
-  const personalLoanTotal = personalLoans.reduce((sum, l) => sum + Number(l.outstanding_balance), 0);
-  const totalLoansOwed = petrolLoanTotal + personalLoanTotal;
+  const totalLoansOwed = activeLoans?.reduce((sum, loan) => sum + Number(loan.outstanding_balance), 0) || 0;
 
   const slots = profile?.membership_slots || 1;
   const joiningFeeTotal = getJoiningFeeTotal(slots, settings);
@@ -127,29 +123,7 @@ export default function MyWallet() {
             </div>
           </div>
 
-          {totalLoansOwed > 0 ? (
-            <div className="space-y-2.5">
-              <Separator className="bg-border/50" />
-              <div className="flex items-center justify-between py-1">
-                <div className="flex items-center gap-2.5">
-                  <Fuel className="h-4 w-4 text-warning" />
-                  <span className="text-sm">Petrol Loan</span>
-                </div>
-                <span className="text-sm font-semibold">
-                  {petrolLoanTotal > 0 ? formatCurrency(petrolLoanTotal) : 'R0.00'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-1">
-                <div className="flex items-center gap-2.5">
-                  <DollarSign className="h-4 w-4 text-info" />
-                  <span className="text-sm">Personal Loan</span>
-                </div>
-                <span className="text-sm font-semibold">
-                  {personalLoanTotal > 0 ? formatCurrency(personalLoanTotal) : 'R0.00'}
-                </span>
-              </div>
-            </div>
-          ) : (
+          {totalLoansOwed === 0 && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <CheckCircle className="h-4 w-4 text-success" />
               <span>No outstanding loans</span>
@@ -158,20 +132,9 @@ export default function MyWallet() {
         </CardContent>
       </Card>
 
-      {/* Emergency Contributions */}
-      <Card className="mb-4 animate-fade-in" style={{ animationDelay: '0.15s' }}>
-        <CardContent className="p-5">
-          <div className="flex items-center gap-3">
-            <div className="fintech-icon-box-sm bg-warning/10">
-              <AlertTriangle className="h-4 w-4 text-warning" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground font-medium">Emergency Contributions</p>
-              <p className="text-lg font-bold">{formatCurrency(wallet?.emergency_contributions_total || 0)}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <Button asChild variant="outline" className="w-full mb-4 gap-2">
+        <Link to="/statement"><FileText className="h-4 w-4" />Member Statement</Link>
+      </Button>
 
       {/* Transaction History */}
       <Card className="animate-fade-in" style={{ animationDelay: '0.2s' }}>

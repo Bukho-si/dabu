@@ -50,40 +50,10 @@ const SETTING_FIELDS: SettingField[] = [
     category: 'fees',
   },
   {
-    key: 'petrol_loan_weekly_cap',
-    label: 'Petrol Loan Weekly Cap',
-    description: 'Maximum petrol loan per week (per slot)',
-    category: 'loans',
-  },
-  {
     key: 'personal_loan_monthly_cap',
     label: 'Personal Loan Monthly Cap',
     description: 'Maximum personal loan per month (per slot)',
     category: 'loans',
-  },
-  {
-    key: 'funeral_emergency_amount',
-    label: 'Funeral Contribution',
-    description: 'Fixed amount per funeral event',
-    category: 'emergency',
-  },
-  {
-    key: 'accident_emergency_amount',
-    label: 'Accident Contribution',
-    description: 'Fixed amount per accident event',
-    category: 'emergency',
-  },
-  {
-    key: 'loss_of_member_amount',
-    label: 'Loss of Member Contribution',
-    description: 'Fixed amount when a member passes away (R500)',
-    category: 'emergency',
-  },
-  {
-    key: 'loss_of_beneficiary_amount',
-    label: 'Loss of Beneficiary Contribution',
-    description: 'Fixed amount when a member beneficiary passes away (R200)',
-    category: 'emergency',
   },
 ];
 
@@ -226,19 +196,13 @@ export default function AdminContributionSettings() {
           <Wallet className="h-4 w-4 text-info" />
         )}
 
-        {renderFieldGroup(
-          'emergency',
-          'Emergency Contributions',
-          <AlertTriangle className="h-4 w-4 text-warning" />
-        )}
-
         {/* Preview of current values */}
         {!isLoading && (
           <Card className="bg-muted/50">
             <CardHeader className="pb-2">
               <CardDescription>Current Values Preview</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-2 gap-2 text-sm">
+            <CardContent className="grid gap-3 text-sm">
               {SETTING_FIELDS.map((field) => (
                 <div key={field.key} className="flex justify-between">
                   <span className="text-muted-foreground">{field.label}:</span>
@@ -251,7 +215,7 @@ export default function AdminContributionSettings() {
       </div>
 
       {/* Fixed bottom action bar */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t">
+      <div className="sticky bottom-[76px] p-4 bg-background border-t rounded-2xl">
         <div className="max-w-lg mx-auto flex gap-3">
           <Button
             variant="outline"

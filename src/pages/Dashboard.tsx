@@ -42,8 +42,6 @@ interface DashboardData {
     status: string;
     total_amount: number;
   } | null;
-  emergencyDuesCount: number;
-  emergencyDuesTotal: number;
 }
 
 export default function Dashboard() {
@@ -54,8 +52,6 @@ export default function Dashboard() {
   const [data, setData] = useState<DashboardData>({
     profile: null,
     currentWeekPayment: null,
-    emergencyDuesCount: 0,
-    emergencyDuesTotal: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
   const [isJoiningFeeOnlyWeek, setIsJoiningFeeOnlyWeek] = useState(false);
@@ -93,7 +89,6 @@ export default function Dashboard() {
     const channel = supabase
       .channel('dashboard-realtime')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'payments', filter: `member_user_id=eq.${user.id}` }, refreshData)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'emergency_dues', filter: `member_user_id=eq.${user.id}` }, refreshData)
       .subscribe();
     return () => { supabase.removeChannel(channel); };
   }, [user, currentCycle?.id]);
@@ -138,10 +133,8 @@ export default function Dashboard() {
         currentWeekPayment = payments?.[0] || null;
       }
 
-      const emergencyDuesCount = 0;
-      const emergencyDuesTotal = 0;
 
-      setData({ profile, currentWeekPayment, emergencyDuesCount, emergencyDuesTotal });
+      setData({ profile, currentWeekPayment });
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
     } finally {
@@ -339,7 +332,7 @@ export default function Dashboard() {
               <div>
                 <p className="font-semibold text-success">Week's Dues Paid ✓</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  {formatCurrency(data.currentWeekPayment!.total_amount)} verified
+                  {formatCurrency(data.currentWeekPayment?.total_amount || 0)} verified
                 </p>
               </div>
             </div>

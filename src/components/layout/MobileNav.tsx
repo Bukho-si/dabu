@@ -1,9 +1,9 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, CreditCard, Wallet, AlertTriangle, User, Users, FileCheck, Fuel, RefreshCw, BarChart3, Settings, DollarSign, Heart, Car, Activity, FileText } from 'lucide-react';
+import { Home, Wallet, User, Users, FileCheck, BarChart3, DollarSign, Activity } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/useAuth';
 import { AppRole } from '@/lib/roles';
-import { getDashboardRoute } from '@/lib/roleRedirect';
+import { getCoreDashboardRoute } from '@/lib/coreShell';
 
 interface NavItem {
   href: string;
@@ -15,8 +15,6 @@ const memberNavItems: NavItem[] = [
   { href: '/dashboard', label: 'Home', icon: Home },
   { href: '/wallet', label: 'Wallet', icon: Wallet },
   { href: '/loans', label: 'Loans', icon: DollarSign },
-  { href: '/emergencies', label: 'Emergency', icon: AlertTriangle },
-  { href: '/statement', label: 'Statement', icon: FileText },
   { href: '/activity', label: 'Activity', icon: Activity },
   { href: '/profile', label: 'Profile', icon: User },
 ];
@@ -29,20 +27,8 @@ function getAdminNavItems(roles: AppRole[], dashRoute: string): NavItem[] {
       { href: dashRoute, label: 'Dashboard', icon: Home },
       { href: '/admin/members', label: 'Members', icon: Users },
       { href: '/admin/verify', label: 'Verify', icon: FileCheck },
-      { href: '/admin/cycles', label: 'Cycles', icon: RefreshCw },
-      { href: '/admin/petrol-loans', label: 'Petrol', icon: Fuel },
-      { href: '/admin/personal-loans', label: 'Personal', icon: DollarSign },
-      { href: '/admin/emergency-dashboard', label: 'Emergency', icon: AlertTriangle },
+      { href: '/admin/personal-loans', label: 'Loans', icon: DollarSign },
       { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
-      { href: '/admin/settings', label: 'Settings', icon: Settings },
-    ];
-  }
-
-  if (roles.includes('petrol_loan_admin')) {
-    return [
-      { href: dashRoute, label: 'Dashboard', icon: Home },
-      { href: '/admin/petrol-loans', label: 'Petrol Loans', icon: Fuel },
-      { href: '/admin/petrol-loan-reports', label: 'Reports', icon: BarChart3 },
     ];
   }
 
@@ -54,33 +40,6 @@ function getAdminNavItems(roles: AppRole[], dashRoute: string): NavItem[] {
     ];
   }
 
-  if (roles.includes('accident_admin')) {
-    return [
-      { href: dashRoute, label: 'Dashboard', icon: Home },
-      { href: '/admin/accident-events', label: 'Accidents', icon: Car },
-      { href: '/admin/accident-payments', label: 'Payments', icon: FileCheck },
-      { href: '/admin/accident-reports', label: 'Reports', icon: BarChart3 },
-    ];
-  }
-
-  if (roles.includes('funeral_admin')) {
-    return [
-      { href: dashRoute, label: 'Dashboard', icon: Home },
-      { href: '/admin/funeral-events', label: 'Funerals', icon: Heart },
-      { href: '/admin/funeral-payments', label: 'Payments', icon: FileCheck },
-      { href: '/admin/funeral-reports', label: 'Reports', icon: BarChart3 },
-    ];
-  }
-
-  if (roles.includes('emergency_admin')) {
-    return [
-      { href: dashRoute, label: 'Dashboard', icon: Home },
-      { href: '/admin/events', label: 'Events', icon: AlertTriangle },
-      { href: '/admin/emergency-payments', label: 'Payments', icon: FileCheck },
-      { href: '/admin/emergency-reports', label: 'Reports', icon: BarChart3 },
-    ];
-  }
-
   return [{ href: dashRoute, label: 'Dashboard', icon: Home }];
 }
 
@@ -89,7 +48,7 @@ export function MobileNav() {
   const { isAdmin, userRoles } = useAuth();
   
   const isAdminRoute = location.pathname.startsWith('/admin');
-  const adminDashRoute = getDashboardRoute(userRoles);
+  const adminDashRoute = getCoreDashboardRoute(userRoles);
   
   let navItems: NavItem[];
   if (isAdminRoute && isAdmin) {
@@ -101,7 +60,7 @@ export function MobileNav() {
   const isScrollable = navItems.length > 5;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 safe-area-bottom">
+    <nav aria-label="Main navigation" className="fixed bottom-0 left-0 right-0 z-50 safe-area-bottom">
       <div className="w-full max-w-[720px] mx-auto px-2">
         <div className="bg-card rounded-t-2xl border border-b-0 border-border/50 shadow-nav">
           <div className={cn(
@@ -116,6 +75,7 @@ export function MobileNav() {
                 <Link
                   key={item.href}
                   to={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     "flex flex-col items-center justify-center h-full gap-1 transition-all duration-200 rounded-xl",
                     isScrollable ? "min-w-[4rem] px-1.5" : "flex-1",

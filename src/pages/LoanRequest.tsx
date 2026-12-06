@@ -7,16 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/constants';
-import { useContributionSettings, getPetrolLoanMax, getPersonalLoanMax } from '@/hooks/useContributionSettings';
-import { Fuel, User, Loader2, AlertCircle, Users, Clock } from 'lucide-react';
+import { useContributionSettings, getPersonalLoanMax } from '@/hooks/useContributionSettings';
+import { User, Loader2, AlertCircle, Users } from 'lucide-react';
 import { InterestCalculator } from '@/components/loans/InterestCalculator';
 import { useLoanSettings } from '@/hooks/useLoanSettings';
-import { usePetrolRequestWindow } from '@/hooks/usePetrolFund';
 
 export default function LoanRequest() {
   const navigate = useNavigate();
@@ -25,9 +23,8 @@ export default function LoanRequest() {
   
   const { getInterestRate, isLoading: settingsLoading } = useLoanSettings();
   const { settings: contributionSettings } = useContributionSettings();
-  const { window: requestWindow, isWithinWindow } = usePetrolRequestWindow();
   
-  const [type, setType] = useState<'petrol' | 'personal'>('petrol');
+  const type = 'personal' as const;
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [repaymentPlan, setRepaymentPlan] = useState('');
@@ -35,7 +32,6 @@ export default function LoanRequest() {
   const [membershipSlots, setMembershipSlots] = useState(1);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   
-  const petrolWindowOpen = type === 'petrol' ? isWithinWindow() : true;
 
   useEffect(() => {
     if (user) {
@@ -58,9 +54,8 @@ export default function LoanRequest() {
     setIsLoadingProfile(false);
   };
 
-  const maxPetrolLoan = getPetrolLoanMax(membershipSlots, contributionSettings);
   const maxPersonalLoan = getPersonalLoanMax(membershipSlots, contributionSettings);
-  const maxAmount = type === 'petrol' ? maxPetrolLoan : maxPersonalLoan;
+  const maxAmount = maxPersonalLoan;
   const interestRate = getInterestRate(type);
   const amountNum = parseFloat(amount) || 0;
   const isValidAmount = amountNum > 0 && amountNum <= maxAmount;
@@ -88,21 +83,12 @@ export default function LoanRequest() {
       return;
     }
 
-    if (type === 'petrol' && !isWithinWindow()) {
-      toast({
-        title: 'Outside request window',
-        description: `Petrol loan requests are only allowed between ${requestWindow?.start_time?.slice(0, 5) || '06:00'} and ${requestWindow?.end_time?.slice(0, 5) || '10:00'}.`,
-        variant: 'destructive',
-      });
-      return;
-    }
-
     setIsSubmitting(true);
 
     try {
       const interestAmount = amountNum * (interestRate / 100);
       const totalRepayable = amountNum + interestAmount;
-      const repaymentPeriod = type === 'petrol' ? 'WEEKLY' : 'MONTHLY';
+      const repaymentPeriod = 'MONTHLY';
 
       const { error } = await supabase
         .from('loans')
@@ -112,7 +98,7 @@ export default function LoanRequest() {
           amount: amountNum,
           reason: reason.trim(),
           repayment_plan: repaymentPlan.trim() || null,
-          status: type === 'petrol' ? 'requested' : 'pending',
+          status: 'pending',
           outstanding_balance: totalRepayable,
           interest_rate_percent: interestRate,
           interest_amount: interestAmount,
@@ -145,48 +131,13 @@ export default function LoanRequest() {
       <PageHeader title="Request Loan" showBack />
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Loan Type */}
-        <Card>
-          <CardContent className="p-4">
-            <Label className="text-sm font-medium mb-3 block">Loan Type</Label>
-            <RadioGroup 
-              value={type} 
-              onValueChange={(v) => setType(v as 'petrol' | 'personal')}
-              className="space-y-3"
-            >
-              <div className="flex items-center space-x-3 p-3 rounded-lg border border-input hover:border-accent transition-colors">
-                <RadioGroupItem value="petrol" id="petrol" />
-                <Label htmlFor="petrol" className="flex items-center gap-2 cursor-pointer flex-1">
-                  <Fuel className="h-5 w-5 text-warning" />
-                  <div>
-                    <p className="font-medium">Petrol Loan</p>
-                    <p className="text-xs text-muted-foreground">
-                      Max {formatCurrency(maxPetrolLoan)} per week
-                      {membershipSlots > 1 && (
-                        <span className="ml-1 text-accent">({membershipSlots} slots)</span>
-                      )}
-                    </p>
-                  </div>
-                </Label>
-              </div>
-              <div className="flex items-center space-x-3 p-3 rounded-lg border border-input hover:border-accent transition-colors">
-                <RadioGroupItem value="personal" id="personal" />
-                <Label htmlFor="personal" className="flex items-center gap-2 cursor-pointer flex-1">
-                  <User className="h-5 w-5 text-info" />
-                  <div>
-                    <p className="font-medium">Personal Loan</p>
-                    <p className="text-xs text-muted-foreground">
-                      Max {formatCurrency(maxPersonalLoan)} per month
-                      {membershipSlots > 1 && (
-                        <span className="ml-1 text-accent">({membershipSlots} slots)</span>
-                      )}
-                    </p>
-                  </div>
-                </Label>
-              </div>
-            </RadioGroup>
-          </CardContent>
-        </Card>
+        <div className="flex items-center gap-3 py-2">
+          <User className="h-5 w-5 text-info" />
+          <div>
+            <p className="font-semibold">Personal Loan</p>
+            <p className="text-xs text-muted-foreground">Up to {formatCurrency(maxPersonalLoan)} per month</p>
+          </div>
+        </div>
 
         {/* Slot-based limits info */}
         {membershipSlots > 1 && (
@@ -196,11 +147,7 @@ export default function LoanRequest() {
                 <Users className="h-4 w-4 text-accent" />
                 <span className="font-medium">Your loan limits ({membershipSlots} slots):</span>
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                <div>
-                  <span className="block font-medium text-foreground">Petrol:</span>
-                  R{contributionSettings.petrol_loan_weekly_cap} × {membershipSlots} = {formatCurrency(maxPetrolLoan)}
-                </div>
+              <div className="mt-2 grid gap-2 text-xs text-muted-foreground">
                 <div>
                   <span className="block font-medium text-foreground">Personal:</span>
                   R{contributionSettings.personal_loan_monthly_cap} × {membershipSlots} = {formatCurrency(maxPersonalLoan)}
@@ -284,26 +231,11 @@ export default function LoanRequest() {
           </CardContent>
         </Card>
 
-        {/* Time window warning for petrol */}
-        {type === 'petrol' && !petrolWindowOpen && requestWindow && (
-          <Card className="border-warning/30 bg-warning/5">
-            <CardContent className="p-4 flex items-center gap-3">
-              <Clock className="h-5 w-5 text-warning shrink-0" />
-              <div>
-                <p className="text-sm font-medium text-warning">Outside Request Window</p>
-                <p className="text-xs text-muted-foreground">
-                  Petrol loan requests are only allowed between {requestWindow.start_time.slice(0, 5)} and {requestWindow.end_time.slice(0, 5)}.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Submit Button */}
         <Button 
           type="submit" 
           className="w-full h-12 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold"
-          disabled={isSubmitting || !isValidAmount || isLoadingProfile || (type === 'petrol' && !petrolWindowOpen)}
+          disabled={isSubmitting || !isValidAmount || isLoadingProfile}
         >
           {isSubmitting ? (
             <Loader2 className="h-5 w-5 animate-spin" />

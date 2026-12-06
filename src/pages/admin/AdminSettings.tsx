@@ -234,7 +234,7 @@ export default function AdminSettings() {
     <AppLayout>
       <PageHeader 
         title="Settings" 
-        subtitle="Manage loan rates, petrol fund & request windows"
+        subtitle="Personal loan rates and fund settings"
         showBack
       />
 
@@ -256,16 +256,6 @@ export default function AdminSettings() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="petrol-rate" className="flex items-center gap-2">
-                  <Fuel className="h-4 w-4 text-warning" />
-                  Petrol Loan Interest Rate
-                </Label>
-                <div className="relative">
-                  <Input id="petrol-rate" type="number" value={petrolRate} onChange={(e) => setPetrolRate(e.target.value)} className="pr-8" min="0" max="100" step="0.1" />
-                  <Percent className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                </div>
-              </div>
-              <div className="space-y-2">
                 <Label htmlFor="personal-rate" className="flex items-center gap-2">
                   <User className="h-4 w-4 text-info" />
                   Personal Loan Interest Rate
@@ -276,13 +266,6 @@ export default function AdminSettings() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="petrol-repay-days" className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-warning" />
-                  Petrol Loan Repayment Period (days)
-                </Label>
-                <Input id="petrol-repay-days" type="number" value={petrolRepayDays} onChange={(e) => setPetrolRepayDays(e.target.value)} min="1" max="365" />
-              </div>
-              <div className="space-y-2">
                 <Label htmlFor="personal-repay-days" className="flex items-center gap-2">
                   <Calendar className="h-4 w-4 text-info" />
                   Personal Loan Repayment Period (days)
@@ -291,60 +274,6 @@ export default function AdminSettings() {
               </div>
               <p className="text-xs text-muted-foreground">
                 Repayment deadlines are auto-calculated from the loan issue date.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Petrol Request Window */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Clock className="h-5 w-5 text-warning" />
-                Petrol Loan Request Window
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Label>Enable Time Window</Label>
-                <Switch checked={windowActive} onCheckedChange={setWindowActive} />
-              </div>
-              {windowActive && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <Label htmlFor="window-start">Start Time</Label>
-                    <Input id="window-start" type="time" value={windowStart} onChange={(e) => setWindowStart(e.target.value)} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="window-end">End Time</Label>
-                    <Input id="window-end" type="time" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} />
-                  </div>
-                </div>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Members can only submit petrol loan requests within this time window (SA time).
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Petrol Fund */}
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Banknote className="h-5 w-5 text-accent" />
-                Petrol Fund
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="fund-balance">Current Balance (R)</Label>
-                <Input id="fund-balance" type="number" value={fundBalance} onChange={(e) => setFundBalance(e.target.value)} min="0" step="0.01" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="fund-threshold">Low Balance Alert Threshold (R)</Label>
-                <Input id="fund-threshold" type="number" value={fundThreshold} onChange={(e) => setFundThreshold(e.target.value)} min="0" step="0.01" />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                A warning banner will appear when the fund drops below this threshold.
               </p>
             </CardContent>
           </Card>

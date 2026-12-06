@@ -23,7 +23,6 @@ interface Stats {
   pendingVerifications: number;
   weeklyContributions: number;
   totalLoanBalance: number;
-  activeEmergencyEvents: number;
 }
 
 export default function SuperAdminDashboard() {
@@ -35,7 +34,6 @@ export default function SuperAdminDashboard() {
     pendingVerifications: 0,
     weeklyContributions: 0,
     totalLoanBalance: 0,
-    activeEmergencyEvents: 0,
   });
   const [currentCycle, setCurrentCycle] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,15 +44,14 @@ export default function SuperAdminDashboard() {
     fetchAll();
   }, []);
 
-  useRealtimeRefresh(['payments', 'loans', 'loan_repayments', 'emergency_events', 'member_profiles'], stableFetchAll);
+  useRealtimeRefresh(['payments', 'loans', 'loan_repayments', 'member_profiles'], stableFetchAll);
 
   const fetchAll = async () => {
     try {
-      const [members, verifications, loans, events, cycle, contributions] = await Promise.all([
+      const [members, verifications, loans, cycle, contributions] = await Promise.all([
         supabase.from('member_profiles').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('payments').select('*', { count: 'exact', head: true }).in('status', ['submitted', 'pending_verification']),
         supabase.from('loans').select('outstanding_balance').eq('status', 'approved'),
-        supabase.from('emergency_events').select('*', { count: 'exact', head: true }).eq('status', 'active'),
         supabase.from('contribution_cycles').select('*').eq('is_closed', false).order('week_start_date', { ascending: false }).limit(1).maybeSingle(),
         supabase.from('payments').select('total_amount').eq('status', 'verified'),
       ]);
@@ -67,7 +64,6 @@ export default function SuperAdminDashboard() {
         pendingVerifications: verifications.count || 0,
         weeklyContributions,
         totalLoanBalance,
-        activeEmergencyEvents: events.count || 0,
       });
       setCurrentCycle(cycle.data);
     } catch (err) {
@@ -80,8 +76,7 @@ export default function SuperAdminDashboard() {
   const statCards = [
     { label: 'Active Members', value: stats.activeMembers.toString(), icon: Users, color: 'text-success', bgColor: 'bg-success/10', href: '/admin/members' },
     { label: 'Pending Verification', value: stats.pendingVerifications.toString(), icon: FileCheck, color: 'text-warning', bgColor: 'bg-warning/10', href: '/admin/verify', urgent: stats.pendingVerifications > 0 },
-    { label: 'Outstanding Loans', value: formatCurrency(stats.totalLoanBalance), icon: Wallet, color: 'text-info', bgColor: 'bg-info/10', href: '/admin/petrol-loans' },
-    { label: 'Emergency Events', value: stats.activeEmergencyEvents.toString(), icon: AlertTriangle, color: 'text-destructive', bgColor: 'bg-destructive/10', href: '/admin/events' },
+    { label: 'Outstanding Loans', value: formatCurrency(stats.totalLoanBalance), icon: Wallet, color: 'text-info', bgColor: 'bg-info/10', href: '/admin/personal-loans' },
   ];
 
   return (
@@ -212,13 +207,13 @@ export default function SuperAdminDashboard() {
           <div className="space-y-2">
             {[
               { to: '/admin/members', icon: UserPlus, label: 'Add Member', color: 'text-success' },
-              { to: '/admin/events', icon: AlertTriangle, label: 'Create Emergency Event', color: 'text-destructive' },
               { to: '/admin/roles', icon: UserCog, label: 'Manage Roles', color: 'text-info' },
               { to: '/admin/verify', icon: FileCheck, label: 'Verify Payments', color: 'text-warning', badge: stats.pendingVerifications },
-              { to: '/admin/loan-management', icon: Wallet, label: 'Loan Management', color: 'text-primary' },
+              { to: '/admin/personal-loans', icon: Wallet, label: 'Loan Management', color: 'text-primary' },
               { to: '/admin/reports?tab=subscriptions', icon: BarChart3, label: 'Weekly Subs Report', color: 'text-primary' },
               { to: '/admin/ledger', icon: Wallet, label: 'Financial Ledger', color: 'text-success' },
               { to: '/admin/contribution-settings', icon: Settings2, label: 'Contribution Settings', color: 'text-accent' },
+              { to: '/admin/settings', icon: Settings2, label: 'Loan Settings', color: 'text-primary' },
               { to: '/admin/cycles', icon: RefreshCw, label: 'Manage Cycles', color: 'text-info' },
             ].map((action) => (
               <Link key={action.to} to={action.to} className="flex items-center justify-between p-3 rounded-lg bg-muted hover:bg-muted/80 transition-colors">
