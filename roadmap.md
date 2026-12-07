@@ -93,3 +93,16 @@ Co-developer follow-up: the apply advisor found five non-blocking unindexed
 composite foreign keys (journal lines to obligations/payments, obligations to
 cycles, allocations to members/obligations). Forward-fix separately; do not edit
 either applied migration. No SQL apply error occurred.
+
+## Current request: P5 platform owner console
+
+- [x] Confirm merged main is `7a72643` and platform migration checksum `9e29f4c12eac` matches.
+- [x] Apply `20261207110000_v2_platform.sql` verbatim; applied copy is `drizzle/migrations/0004_v2_platform.sql`.
+- [ ] Verify the platform request table, access rules, RPCs, and byte-identical applied SQL.
+- [ ] Bootstrap the supplied owner account as the first platform operator, once its account is verified.
+- [ ] Build `/platform` dashboard, approvals, and operators screens against `usePlatform()` only.
+- [ ] Test loading, empty, error, request-access, approval, grant, and revoke states at 360 px in mock mode.
+- [ ] Record apply details here; APPLIED.md remains co-developer-owned.
+- [ ] Signed-in owner-console journey: PENDING until the first-operator grant and browser verification.
+
+The two-account pool journey and isolation check remain open human steps.

@@ -1661,6 +1661,34 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_operator_requests: {
+        Row: {
+          id: string
+          requested_at: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          requested_at?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       platform_operators: {
         Row: {
           granted_at: string
@@ -1851,6 +1879,43 @@ export type Database = {
         }
         Returns: string
       }
+      platform_grant_operator: { Args: { p_user: string }; Returns: undefined }
+      platform_list_operator_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          requested_at: string
+          status: string
+          user_id: string
+        }[]
+      }
+      platform_list_operators: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          granted_at: string
+          user_id: string
+        }[]
+      }
+      platform_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          members: number
+          open_cycles: number
+          organizations: number
+          pending_requests: number
+          verified_amount_minor: number
+          verified_payments: number
+        }[]
+      }
+      platform_request_operator: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      platform_review_operator_request: {
+        Args: { p_approve: boolean; p_request: string }
+        Returns: undefined
+      }
+      platform_revoke_operator: { Args: { p_user: string }; Returns: undefined }
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined
