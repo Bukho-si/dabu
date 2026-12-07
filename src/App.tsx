@@ -53,6 +53,10 @@ import V2PoolCycles from "./v2/pages/pool/Cycles";
 import V2PoolContribute from "./v2/pages/pool/Contribute";
 import V2PoolVerify from "./v2/pages/pool/Verify";
 import V2PoolStatement from "./v2/pages/pool/Statement";
+import V2PlatformLayout from "./v2/pages/platform/PlatformLayout";
+import V2PlatformDashboard from "./v2/pages/platform/Dashboard";
+import V2PlatformApprovals from "./v2/pages/platform/Approvals";
+import V2PlatformOperators from "./v2/pages/platform/Operators";
 
 const queryClient = new QueryClient();
 
@@ -102,6 +106,13 @@ const App = () => (
             ))}
             <Route path="/admin/loans" element={<Navigate to="/admin/personal-loans" replace />} />
             <Route path="/welcome" element={<V2Welcome />} />
+            <Route path="/platform" element={<V2RequireAuth />}>
+              <Route element={<V2PlatformLayout />}>
+                <Route index element={<V2PlatformDashboard />} />
+                <Route path="approvals" element={<V2PlatformApprovals />} />
+                <Route path="operators" element={<V2PlatformOperators />} />
+              </Route>
+            </Route>
             <Route path="/app/signin" element={<V2SignIn />} />
             <Route path="/app" element={<V2RequireAuth />}>
               <Route index element={<V2Groups />} />

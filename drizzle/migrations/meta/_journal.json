@@ -29,6 +29,13 @@
       "when": 1796631523855,
       "tag": "0003_v2_pool_statement",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796635303744,
+      "tag": "0004_v2_platform",
+      "breakpoints": true
     }
   ]
 }
