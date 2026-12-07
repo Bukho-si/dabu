@@ -14,6 +14,51 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounts: {
+        Row: {
+          active: boolean
+          code: string
+          created_at: string
+          currency: string
+          id: string
+          is_system: boolean
+          name: string
+          organization_id: string
+          type: Database["public"]["Enums"]["account_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          created_at?: string
+          currency: string
+          id?: string
+          is_system?: boolean
+          name: string
+          organization_id: string
+          type: Database["public"]["Enums"]["account_type"]
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          is_system?: boolean
+          name?: string
+          organization_id?: string
+          type?: Database["public"]["Enums"]["account_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_events: {
         Row: {
           action: string
@@ -169,6 +214,54 @@ export type Database = {
           weekly_subscription_amount?: number
         }
         Relationships: []
+      }
+      cycles: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          created_by: string
+          due_on: string
+          ends_on: string | null
+          id: string
+          organization_id: string
+          sequence: number
+          starts_on: string
+          status: Database["public"]["Enums"]["org_cycle_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          created_by: string
+          due_on: string
+          ends_on?: string | null
+          id?: string
+          organization_id: string
+          sequence: number
+          starts_on: string
+          status?: Database["public"]["Enums"]["org_cycle_status"]
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          created_by?: string
+          due_on?: string
+          ends_on?: string | null
+          id?: string
+          organization_id?: string
+          sequence?: number
+          starts_on?: string
+          status?: Database["public"]["Enums"]["org_cycle_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cycles_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       deposit_channels: {
         Row: {
@@ -549,6 +642,143 @@ export type Database = {
           },
         ]
       }
+      journal_entries: {
+        Row: {
+          created_at: string
+          entry_date: string
+          id: string
+          idempotency_key: string
+          memo: string
+          organization_id: string
+          posted_by: string
+          reversal_of: string | null
+          source_id: string | null
+          source_type: string
+          status: Database["public"]["Enums"]["journal_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entry_date?: string
+          id?: string
+          idempotency_key: string
+          memo: string
+          organization_id: string
+          posted_by: string
+          reversal_of?: string | null
+          source_id?: string | null
+          source_type: string
+          status?: Database["public"]["Enums"]["journal_status"]
+        }
+        Update: {
+          created_at?: string
+          entry_date?: string
+          id?: string
+          idempotency_key?: string
+          memo?: string
+          organization_id?: string
+          posted_by?: string
+          reversal_of?: string | null
+          source_id?: string | null
+          source_type?: string
+          status?: Database["public"]["Enums"]["journal_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_entries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_organization_id_reversal_of_fkey"
+            columns: ["organization_id", "reversal_of"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      journal_lines: {
+        Row: {
+          account_id: string
+          created_at: string
+          credit_minor: number
+          debit_minor: number
+          entry_id: string
+          id: string
+          member_id: string | null
+          memo: string | null
+          obligation_id: string | null
+          organization_id: string
+          payment_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          created_at?: string
+          credit_minor?: number
+          debit_minor?: number
+          entry_id: string
+          id?: string
+          member_id?: string | null
+          memo?: string | null
+          obligation_id?: string | null
+          organization_id: string
+          payment_id?: string | null
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          credit_minor?: number
+          debit_minor?: number
+          entry_id?: string
+          id?: string
+          member_id?: string | null
+          memo?: string | null
+          obligation_id?: string | null
+          organization_id?: string
+          payment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_lines_obligation_fk"
+            columns: ["organization_id", "obligation_id"]
+            isOneToOne: false
+            referencedRelation: "obligations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "journal_lines_organization_id_account_id_fkey"
+            columns: ["organization_id", "account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "journal_lines_organization_id_entry_id_fkey"
+            columns: ["organization_id", "entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "journal_lines_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "journal_lines_payment_fk"
+            columns: ["organization_id", "payment_id"]
+            isOneToOne: false
+            referencedRelation: "org_payments"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       loan_repayments: {
         Row: {
           amount: number
@@ -812,6 +1042,55 @@ export type Database = {
         }
         Relationships: []
       }
+      obligations: {
+        Row: {
+          amount_due_minor: number
+          created_at: string
+          cycle_id: string
+          due_on: string
+          id: string
+          member_id: string
+          organization_id: string
+          status: Database["public"]["Enums"]["org_obligation_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          amount_due_minor: number
+          created_at?: string
+          cycle_id: string
+          due_on: string
+          id?: string
+          member_id: string
+          organization_id: string
+          status?: Database["public"]["Enums"]["org_obligation_status"]
+        }
+        Update: {
+          amount_due_minor?: number
+          created_at?: string
+          cycle_id?: string
+          due_on?: string
+          id?: string
+          member_id?: string
+          organization_id?: string
+          status?: Database["public"]["Enums"]["org_obligation_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "obligations_organization_id_cycle_id_fkey"
+            columns: ["organization_id", "cycle_id"]
+            isOneToOne: false
+            referencedRelation: "cycles"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "obligations_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       org_notifications: {
         Row: {
           created_at: string
@@ -844,6 +1123,96 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "org_notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      org_payments: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          id: string
+          member_id: string
+          method: Database["public"]["Enums"]["org_payment_method"]
+          organization_id: string
+          payer_name: string | null
+          proof_path: string | null
+          receipt_no: string | null
+          recorded_by: string | null
+          reference: string | null
+          rejected_reason: string | null
+          status: Database["public"]["Enums"]["org_payment_status"]
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          id?: string
+          member_id: string
+          method: Database["public"]["Enums"]["org_payment_method"]
+          organization_id: string
+          payer_name?: string | null
+          proof_path?: string | null
+          receipt_no?: string | null
+          recorded_by?: string | null
+          reference?: string | null
+          rejected_reason?: string | null
+          status?: Database["public"]["Enums"]["org_payment_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          id?: string
+          member_id?: string
+          method?: Database["public"]["Enums"]["org_payment_method"]
+          organization_id?: string
+          payer_name?: string | null
+          proof_path?: string | null
+          receipt_no?: string | null
+          recorded_by?: string | null
+          reference?: string | null
+          rejected_reason?: string | null
+          status?: Database["public"]["Enums"]["org_payment_status"]
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_payments_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      org_sequences: {
+        Row: {
+          name: string
+          next_value: number
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          name: string
+          next_value?: number
+          organization_id: string
+        }
+        Update: {
+          name?: string
+          next_value?: number
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_sequences_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -971,6 +1340,59 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      payment_allocations: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          id: string
+          member_id: string
+          obligation_id: string
+          organization_id: string
+          payment_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          id?: string
+          member_id: string
+          obligation_id: string
+          organization_id: string
+          payment_id: string
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          id?: string
+          member_id?: string
+          obligation_id?: string
+          organization_id?: string
+          payment_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_allocations_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "payment_allocations_organization_id_obligation_id_fkey"
+            columns: ["organization_id", "obligation_id"]
+            isOneToOne: false
+            referencedRelation: "obligations"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "payment_allocations_organization_id_payment_id_fkey"
+            columns: ["organization_id", "payment_id"]
+            isOneToOne: false
+            referencedRelation: "org_payments"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
       }
       payments: {
         Row: {
@@ -1409,12 +1831,46 @@ export type Database = {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json
       }
+      open_cycle: {
+        Args: {
+          p_amount_minor: number
+          p_due_on: string
+          p_ends_on?: string
+          p_organization: string
+          p_sequence?: number
+          p_starts_on: string
+        }
+        Returns: string
+      }
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined
       }
+      reject_payment: {
+        Args: { p_payment: string; p_reason: string }
+        Returns: undefined
+      }
+      submit_payment: {
+        Args: {
+          p_amount_minor: number
+          p_method: Database["public"]["Enums"]["org_payment_method"]
+          p_organization: string
+          p_payer_name?: string
+          p_proof_path?: string
+          p_reference?: string
+        }
+        Returns: string
+      }
+      verify_payment: {
+        Args: { p_allocations?: Json; p_payment: string }
+        Returns: {
+          entry_id: string
+          receipt_no: string
+        }[]
+      }
     }
     Enums: {
+      account_type: "asset" | "liability" | "equity" | "income" | "expense"
       app_role:
         | "member"
         | "admin"
@@ -1432,6 +1888,7 @@ export type Database = {
         | "loss_of_member"
         | "loss_of_beneficiary"
       invitation_status: "pending" | "accepted" | "revoked" | "expired"
+      journal_status: "posted" | "reversed"
       ledger_transaction_type:
         | "joining_fee"
         | "weekly_contribution"
@@ -1452,7 +1909,11 @@ export type Database = {
         | "repaid"
       loan_type: "petrol" | "personal"
       member_status: "pending" | "active" | "suspended" | "exited"
+      org_cycle_status: "open" | "closed"
       org_member_status: "active" | "suspended" | "left"
+      org_obligation_status: "open" | "paid" | "waived"
+      org_payment_method: "bank" | "mobile_money" | "cash"
+      org_payment_status: "submitted" | "verified" | "rejected"
       org_role: "owner" | "treasurer" | "verifier" | "member"
       org_template: "contribution_pool" | "burial_society" | "village_funeral"
       payment_method: "eft" | "cash_atm"
@@ -1601,6 +2062,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      account_type: ["asset", "liability", "equity", "income", "expense"],
       app_role: [
         "member",
         "admin",
@@ -1620,6 +2082,7 @@ export const Constants = {
         "loss_of_beneficiary",
       ],
       invitation_status: ["pending", "accepted", "revoked", "expired"],
+      journal_status: ["posted", "reversed"],
       ledger_transaction_type: [
         "joining_fee",
         "weekly_contribution",
@@ -1642,7 +2105,11 @@ export const Constants = {
       ],
       loan_type: ["petrol", "personal"],
       member_status: ["pending", "active", "suspended", "exited"],
+      org_cycle_status: ["open", "closed"],
       org_member_status: ["active", "suspended", "left"],
+      org_obligation_status: ["open", "paid", "waived"],
+      org_payment_method: ["bank", "mobile_money", "cash"],
+      org_payment_status: ["submitted", "verified", "rejected"],
       org_role: ["owner", "treasurer", "verifier", "member"],
       org_template: ["contribution_pool", "burial_society", "village_funeral"],
       payment_method: ["eft", "cash_atm"],
