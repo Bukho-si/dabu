@@ -1810,6 +1810,10 @@ export type Database = {
         }
         Returns: Json
       }
+      add_member: {
+        Args: { p_name: string; p_organization: string; p_phone?: string }
+        Returns: string
+      }
       backfill_personal_loan_interest: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1855,6 +1859,20 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
       join_organization: { Args: { p_token: string }; Returns: string }
+      member_register: {
+        Args: { p_organization: string }
+        Returns: {
+          amount_due_minor: number
+          cycle_id: string
+          cycle_sequence: number
+          display_name: string
+          due_on: string
+          joined_at: string
+          member_id: string
+          phone: string
+          status: string
+        }[]
+      }
       member_statement: {
         Args: { p_organization: string }
         Returns: {
@@ -1919,6 +1937,18 @@ export type Database = {
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined
+      }
+      record_payment: {
+        Args: {
+          p_amount_minor: number
+          p_member: string
+          p_method?: Database["public"]["Enums"]["org_payment_method"]
+          p_organization: string
+          p_reference?: string
+        }
+        Returns: {
+          receipt_no: string
+        }[]
       }
       reject_payment: {
         Args: { p_payment: string; p_reason: string }

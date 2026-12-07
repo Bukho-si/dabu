@@ -53,6 +53,7 @@ import V2PoolCycles from "./v2/pages/pool/Cycles";
 import V2PoolContribute from "./v2/pages/pool/Contribute";
 import V2PoolVerify from "./v2/pages/pool/Verify";
 import V2PoolStatement from "./v2/pages/pool/Statement";
+import V2Register from "./v2/pages/register/Register";
 import V2PlatformLayout from "./v2/pages/platform/PlatformLayout";
 import V2PlatformDashboard from "./v2/pages/platform/Dashboard";
 import V2PlatformApprovals from "./v2/pages/platform/Approvals";
@@ -123,6 +124,7 @@ const App = () => (
               <Route path=":orgId/contribute" element={<V2PoolContribute />} />
               <Route path=":orgId/verify" element={<V2PoolVerify />} />
               <Route path=":orgId/statement" element={<V2PoolStatement />} />
+              <Route path=":orgId/register" element={<V2Register />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
