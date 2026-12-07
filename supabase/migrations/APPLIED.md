@@ -15,11 +15,11 @@ Rules:
 | File | Environment | Applied at | Applied by | Checksum (sha256, first 12) |
 |---|---|---|---|---|
 | `20261206223000_v2_core.sql` | v2 project (`c--220ddd3a…`) | 2026-12-06 21:15 UTC | Lovable (verbatim; 9/9 tables; RLS test not yet run) | `082618bb2f95` |
-| `20261207090000_v2_ledger.sql` | v2 project (`c--220ddd3a…`) | pending | — | `c0ccbfc6cb67` |
-| `20261207091000_v2_pool.sql` | v2 project (`c--220ddd3a…`) | pending | — | `ec81a526a245` |
-| `20261207093000_v2_pool_statement.sql` | v2 project (`c--220ddd3a…`) | pending | — | `1fd4f480a1bd` |
-| `20261207110000_v2_platform.sql` | v2 project (`c--220ddd3a…`) | pending | — | `9e29f4c12eac` |
-| `20261207140000_v2_register.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5d64a47ef57b` |
+| `20261207090000_v2_ledger.sql` | v2 project (`c--220ddd3a…`) | 2026-12-06 | Lovable (verbatim) | `c0ccbfc6cb67` |
+| `20261207091000_v2_pool.sql` | v2 project (`c--220ddd3a…`) | 2026-12-06 | Lovable (verbatim) | `ec81a526a245` |
+| `20261207093000_v2_pool_statement.sql` | v2 project (`c--220ddd3a…`) | 2026-12-07 | Lovable (verbatim) | `1fd4f480a1bd` |
+| `20261207110000_v2_platform.sql` | v2 project (`c--220ddd3a…`) | 2026-12-07 | Lovable (verbatim) | `9e29f4c12eac` |
+| `20261207140000_v2_register.sql` | v2 project (`c--220ddd3a…`) | 2026-12-07 | Lovable (verbatim) | `5d64a47ef57b` |
 
 ## Verification after applying
 
