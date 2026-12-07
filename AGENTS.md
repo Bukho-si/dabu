@@ -84,6 +84,20 @@ Client access is through `usePool()` in `src/v2/lib/pool/usePool.ts`. Screens
 never sum balances in the browser — `member_statement` is the only source of
 totals. Money is integer minor units; every amount field ends in `_minor`.
 
+## P5 contract (platform)
+
+Table: `platform_operator_requests` (in addition to `platform_operators`).
+Migration: `20261207110000_v2_platform.sql`.
+
+RPCs: `platform_request_operator`, `platform_review_operator_request`,
+`platform_grant_operator`, `platform_revoke_operator`,
+`platform_list_operators`, `platform_list_operator_requests`,
+`platform_overview`.
+
+Client access is through `usePlatform()` in `src/v2/lib/platform/usePlatform.ts`.
+Platform operators govern the platform only: the overview is aggregate counts,
+never member balances or identities. No operator RPC may read group finance.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route

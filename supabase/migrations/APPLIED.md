@@ -18,6 +18,7 @@ Rules:
 | `20261207090000_v2_ledger.sql` | v2 project (`c--220ddd3a…`) | pending | — | `c0ccbfc6cb67` |
 | `20261207091000_v2_pool.sql` | v2 project (`c--220ddd3a…`) | pending | — | `ec81a526a245` |
 | `20261207093000_v2_pool_statement.sql` | v2 project (`c--220ddd3a…`) | pending | — | `1fd4f480a1bd` |
+| `20261207110000_v2_platform.sql` | v2 project (`c--220ddd3a…`) | pending | — | `9e29f4c12eac` |
 
 ## Verification after applying
 

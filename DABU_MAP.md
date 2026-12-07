@@ -57,7 +57,7 @@ flowchart TB
 | Village funeral | one-off event, cash/bank receipts, handover, close | — | event + obligation + handover tables | ⬜ |
 | Burial society | recurring dues, member registry, statements, no custody | — | dues, benefits, registry | ⬜ |
 | Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
-| Platform | billing, directory, support access | — | plans, subscriptions, directory | ⬜ |
+| Platform | billing, directory, support access | owner console: dashboards, approvals, operators | `platform_operators`, `platform_operator_requests`, the seven platform RPCs | 🧭 |
 
 ## Where money flows
 
