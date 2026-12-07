@@ -1,0 +1,43 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
+import type { PaymentMethod } from '@/v2/lib/pool/types';
+import type { RegisterAdapter, RegisterRow } from './types';
+
+export const db = supabase as unknown as SupabaseClient;
+
+export const registerAdapter: RegisterAdapter = {
+  async listRegister(organizationId: string): Promise<RegisterRow[]> {
+    const { data, error } = await db.rpc('member_register', { p_organization: organizationId });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as RegisterRow[];
+  },
+
+  async addMember(organizationId: string, name: string, phone?: string): Promise<string> {
+    const { data, error } = await db.rpc('add_member', {
+      p_organization: organizationId,
+      p_name: name,
+      p_phone: phone ?? null,
+    });
+    if (error) throw new Error(error.message);
+    return data as unknown as string;
+  },
+
+  async recordPayment(
+    organizationId: string,
+    memberId: string,
+    amountMinor: number,
+    method: PaymentMethod = 'cash',
+    reference?: string,
+  ): Promise<{ receipt_no: string }> {
+    const { data, error } = await db.rpc('record_payment', {
+      p_organization: organizationId,
+      p_member: memberId,
+      p_amount_minor: amountMinor,
+      p_method: method,
+      p_reference: reference ?? null,
+    });
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return row as { receipt_no: string };
+  },
+};

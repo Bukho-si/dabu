@@ -19,6 +19,7 @@ Rules:
 | `20261207091000_v2_pool.sql` | v2 project (`c--220ddd3a…`) | pending | — | `ec81a526a245` |
 | `20261207093000_v2_pool_statement.sql` | v2 project (`c--220ddd3a…`) | pending | — | `1fd4f480a1bd` |
 | `20261207110000_v2_platform.sql` | v2 project (`c--220ddd3a…`) | pending | — | `9e29f4c12eac` |
+| `20261207140000_v2_register.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5d64a47ef57b` |
 
 ## Verification after applying
 

@@ -1,0 +1,42 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { registerAdapter } from './adapter';
+import { registerMockAdapter } from './mock';
+import type { PaymentMethod } from '@/v2/lib/pool/types';
+import type { RegisterAdapter } from './types';
+
+const MOCK = import.meta.env.VITE_V2_MOCK === '1';
+const adapter: RegisterAdapter = MOCK ? registerMockAdapter : registerAdapter;
+
+export function useRegister(organizationId: string | undefined) {
+  const queryClient = useQueryClient();
+  const enabled = Boolean(organizationId);
+
+  const register = useQuery({
+    queryKey: ['v2', 'register', organizationId ?? 'none'],
+    queryFn: () => adapter.listRegister(organizationId!),
+    enabled,
+  });
+
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: ['v2', 'register'] });
+
+  const addMember = useMutation({
+    mutationFn: (args: { name: string; phone?: string }) =>
+      adapter.addMember(organizationId!, args.name, args.phone),
+    onSuccess: invalidate,
+  });
+
+  const recordPayment = useMutation({
+    mutationFn: (args: { memberId: string; amountMinor: number; method?: PaymentMethod; reference?: string }) =>
+      adapter.recordPayment(organizationId!, args.memberId, args.amountMinor, args.method, args.reference),
+    onSuccess: invalidate,
+  });
+
+  return {
+    rows: register.data ?? [],
+    isLoading: register.isLoading,
+    error: register.error ?? null,
+    isMock: MOCK,
+    addMember: addMember.mutateAsync,
+    recordPayment: recordPayment.mutateAsync,
+  };
+}

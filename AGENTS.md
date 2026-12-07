@@ -98,6 +98,16 @@ Client access is through `usePlatform()` in `src/v2/lib/platform/usePlatform.ts`
 Platform operators govern the platform only: the overview is aggregate counts,
 never member balances or identities. No operator RPC may read group finance.
 
+## P4 contract (burial society register)
+
+Migration: `20261207140000_v2_register.sql`. RPCs: `add_member`,
+`record_payment` (officer records cash on behalf, verified and posted),
+`member_register` (per member per cycle status: paid / default / not_due /
+not_joined — ✅ / ❌ / — / 🅾️ of the paper sheet).
+
+Client access is through `useRegister()` in `src/v2/lib/register/useRegister.ts`.
+Members may be added without a login; they are registry rows, not auth users.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route
