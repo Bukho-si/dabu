@@ -70,6 +70,20 @@ RPCs, the only client write paths:
 Client access is through `useOrg()` in `src/v2/lib/org-context.tsx` and the
 types in `src/v2/lib/types.ts`. Screens must not query Supabase directly.
 
+## P2 contract (pool)
+
+Tables: `accounts`, `org_sequences`, `journal_entries`, `journal_lines`,
+`cycles`, `obligations`, `org_payments`, `payment_allocations`. Migrations:
+`20261207090000_v2_ledger.sql`, `20261207091000_v2_pool.sql`,
+`20261207093000_v2_pool_statement.sql`.
+
+RPCs: `open_cycle`, `submit_payment`, `verify_payment`, `reject_payment`,
+`member_statement`.
+
+Client access is through `usePool()` in `src/v2/lib/pool/usePool.ts`. Screens
+never sum balances in the browser — `member_statement` is the only source of
+totals. Money is integer minor units; every amount field ends in `_minor`.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route
