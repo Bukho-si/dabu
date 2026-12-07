@@ -1,26 +1,22 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Shell, ErrorBox } from '@/v2/components/Shell';
 import { BackLink } from '@/v2/components/BackLink';
 import { friendlyError } from '@/v2/components/countries';
-import { useOrg } from '@/v2/lib/org-context';
 import { ROLE_LABELS, TEMPLATE_LABELS } from '@/v2/lib/types';
 import { canVerifyPayments } from '@/v2/pages/pool/pool-utils';
+import { usePoolPage } from '@/v2/pages/pool/usePoolPage';
 
 export default function GroupHome() {
-  const { orgId } = useParams();
-  const { memberships, isLoading, error, refresh, setActiveOrg, createInvitation } = useOrg();
-  // The URL id is only a lookup key: the group shows only if the database returned it to this user.
-  const membership = memberships.find((m) => m.organization_id === orgId) ?? null;
+  const page = usePoolPage();
+  const { pool, membership, isResolving, error, refresh, createInvitation, retryPool } = page;
   const [token, setToken] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => { if (membership) setActiveOrg(membership.organization_id); }, [membership, setActiveOrg]);
 
   const canInvite = membership && (membership.role === 'owner' || membership.role === 'treasurer');
 
@@ -42,7 +38,7 @@ export default function GroupHome() {
     try { await navigator.clipboard.writeText(token); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* user can select the text */ }
   };
 
-  if (isLoading) return <Shell back={<BackLink />}><Skeleton className="h-32 rounded-2xl" /></Shell>;
+  if (isResolving) return <Shell back={<BackLink />}><Skeleton className="h-32 rounded-2xl" /></Shell>;
   if (error) return <Shell back={<BackLink />}><ErrorBox message={error.message} onRetry={() => void refresh()} /></Shell>;
   if (!membership) {
     return (
@@ -57,6 +53,16 @@ export default function GroupHome() {
   }
 
   const org = membership.organization;
+  const canManage = membership.role === 'owner' || membership.role === 'treasurer';
+  const nextSteps = canManage
+    ? [
+        { label: 'Invite members', description: 'Create a one-time code to share with your people.', href: '#invite-members', icon: UserPlus },
+        { label: 'Open your first cycle', description: 'Set the contribution amount and due date.', href: `/app/${org.id}/cycles`, icon: CalendarRange },
+      ]
+    : [
+        { label: 'Make your first contribution', description: 'Submit your payment for the group to verify.', href: `/app/${org.id}/contribute`, icon: HandCoins },
+      ];
+
   return (
     <Shell back={<BackLink />}>
       <section className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-lg">
@@ -70,8 +76,8 @@ export default function GroupHome() {
       </section>
 
       {canInvite && (
-        <section className="mt-4 rounded-2xl bg-card p-5 shadow-sm">
-          <h2 className="font-semibold">Invite a member</h2>
+        <section id="invite-members" aria-labelledby="invite-title" className="mt-4 scroll-mt-24 rounded-2xl bg-card p-5 shadow-sm">
+          <h2 id="invite-title" className="font-semibold">Invite a member</h2>
           <p className="mt-1 text-sm text-muted-foreground">Each code works once and expires in 14 days. It's shown only now, so copy it before you leave.</p>
           {token ? (
             <div className="mt-4">
@@ -79,7 +85,9 @@ export default function GroupHome() {
                 <code className="min-w-0 flex-1 break-all text-sm">{token}</code>
                 <Button size="icon" variant="ghost" onClick={copy} aria-label="Copy code">{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}</Button>
               </div>
-              <Button variant="outline" className="mt-3 h-11 w-full rounded-xl" onClick={invite} disabled={inviting}>Make another code</Button>
+              <Button variant="outline" className="mt-3 h-11 w-full rounded-xl" onClick={invite} disabled={inviting}>
+                {inviting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Make another code
+              </Button>
             </div>
           ) : (
             <Button className="mt-4 h-11 w-full rounded-xl" onClick={invite} disabled={inviting}>
@@ -90,26 +98,55 @@ export default function GroupHome() {
         </section>
       )}
 
-      <section className="mt-6" aria-labelledby="pool-modules">
-        <h2 id="pool-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Contribution pool</h2>
-        <div className="mt-3 grid gap-3">
-          {[
-            { label: 'Contribution cycles', description: 'Open cycles and see due dates', to: 'cycles', icon: CalendarRange, visible: true },
-            { label: 'Make a contribution', description: 'Submit a payment for verification', to: 'contribute', icon: HandCoins, visible: true },
-            { label: 'Verify payments', description: 'Review member submissions', to: 'verify', icon: ShieldCheck, visible: canVerifyPayments(membership.role) },
-            { label: 'My statement', description: 'Savings, credit, arrears, and contributions', to: 'statement', icon: WalletCards, visible: true },
-          ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
-            <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
-              <span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className="mt-0.5 block text-sm text-muted-foreground">{description}</span></span>
-              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-            </Link>
-          ))}
-          <div className="flex items-center justify-between rounded-2xl border border-dashed border-border p-4">
-            <span className="font-semibold text-muted-foreground">Payouts</span>
-            <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Next phase</span>
-          </div>
-        </div>
+      <section className="mt-6" aria-label="Group onboarding and contribution pool">
+        {pool.isLoading ? (
+          <div className="space-y-3" aria-busy="true"><Skeleton className="h-5 w-40" /><Skeleton className="h-24 rounded-2xl" /><Skeleton className="h-24 rounded-2xl" /></div>
+        ) : pool.errors.cycles ? (
+          <ErrorBox message={pool.errors.cycles.message} onRetry={() => void retryPool()} />
+        ) : pool.cycles.length === 0 ? (
+          <>
+            <h2 id="pool-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Get your group started</h2>
+            <ol className="mt-3 grid gap-3">
+              {nextSteps.map(({ label, description, href, icon: Icon }, index) => {
+                const content = (
+                  <>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-semibold text-muted-foreground">Step {index + 1}</span>
+                      <span className="mt-0.5 block font-semibold">{label}</span>
+                      <span className="mt-0.5 block text-sm text-muted-foreground">{description}</span>
+                    </span>
+                    <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  </>
+                );
+                const className = 'flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+                return (
+                  <li key={label}>
+                    {href.startsWith('#') ? <a href={href} className={className}>{content}</a> : <Link to={href} className={className}>{content}</Link>}
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        ) : (
+          <>
+            <h2 id="pool-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Contribution pool</h2>
+            <div className="mt-3 grid gap-3">
+              {[
+                { label: 'Contribution cycles', description: 'Open cycles and see due dates', to: 'cycles', icon: CalendarRange, visible: true },
+                { label: 'Make a contribution', description: 'Submit a payment for verification', to: 'contribute', icon: HandCoins, visible: true },
+                { label: 'Verify payments', description: 'Review member submissions', to: 'verify', icon: ShieldCheck, visible: canVerifyPayments(membership.role) },
+                { label: 'My statement', description: 'Savings, credit, arrears, and contributions', to: 'statement', icon: WalletCards, visible: true },
+              ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
+                <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
+                  <span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className="mt-0.5 block text-sm text-muted-foreground">{description}</span></span>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                </Link>
+              ))}
+            </div>
+          </>
+        )}
       </section>
     </Shell>
   );

@@ -119,3 +119,13 @@ either applied migration. No SQL apply error occurred.
 - Ownership note: the merged `src/v2/lib/platform/` contract, source migration, RPCs, policies, and AGENTS.md were consumed unchanged. Only pages, tests, the explicitly requested shared route mount, generated migration records/types, and this roadmap were changed.
 
 The two-account pool journey and isolation check remain open human steps.
+
+## Current request: unified Dabu v2 onboarding
+
+- [x] Replace `/welcome` with one account-creation action and one sign-in action.
+- [x] Replace the zero-membership state in `/app` with create-group and join-with-code choices.
+- [x] Replace inactive next-phase modules with a role-aware first-cycle checklist in `GroupHome`.
+- [x] Keep existing routes, loading/error states, Shell behaviour, and submission locking consistent; sign-out now disables while in flight.
+- [x] Verified at 360 px with two confirmed test accounts: welcome to sign-up mode, empty-group choices, real group creation, owner checklist, invite-code creation and scrolling, first-cycle link, sign-out, second-account join, member contribution checklist, and both returning-user switchers.
+- [x] All 17 focused Dabu tests, TypeScript, and the preview build passed. The temporary test group was removed after the journey; no cycle or payment was created.
+- [ ] Clicking a real sign-up confirmation link remains PENDING: the isolated test accounts were already confirmed and no receiving test inbox is available.
