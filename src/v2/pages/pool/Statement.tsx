@@ -11,10 +11,10 @@ export default function Statement() {
   const currency = membership?.organization.currency ?? 'ZAR';
   const statement = pool.statement;
   const items = [
-    { label: 'Savings', value: statement.savings_minor, description: 'Your savings held by the group', icon: WalletCards, emphasis: true },
-    { label: 'Credit', value: statement.credit_minor, description: 'Credit recorded in your name', icon: ArrowUpFromLine, emphasis: false },
-    { label: 'Arrears', value: statement.arrears_minor, description: 'Open obligations still outstanding', icon: CalendarClock, emphasis: false },
-    { label: 'Verified contributions', value: statement.contributions_minor, description: 'Payments accepted by an officer', icon: ArrowDownToLine, emphasis: false },
+    { label: 'Savings', value: statement.savings_minor, description: 'Your savings held by the group', icon: WalletCards, emphasis: true, wide: true },
+    { label: 'Credit', value: statement.credit_minor, description: 'Credit recorded in your name', icon: ArrowUpFromLine, emphasis: false, wide: false },
+    { label: 'Arrears', value: statement.arrears_minor, description: 'Open obligations still outstanding', icon: CalendarClock, emphasis: false, wide: false },
+    { label: 'Verified contributions', value: statement.contributions_minor, description: 'Payments accepted by an officer', icon: ArrowDownToLine, emphasis: false, wide: true },
   ];
 
   return (
@@ -26,8 +26,8 @@ export default function Statement() {
       ) : (
         <>
           <dl className="grid grid-cols-2 gap-3">
-            {items.map(({ label, value, description, icon: Icon, emphasis }) => (
-              <div key={label} className={`rounded-2xl p-5 ${emphasis ? 'col-span-2 bg-primary text-primary-foreground shadow-lg' : 'bg-card shadow-sm'}`}>
+            {items.map(({ label, value, description, icon: Icon, emphasis, wide }) => (
+              <div key={label} className={`rounded-2xl p-5 ${wide ? 'col-span-2' : ''} ${emphasis ? 'bg-primary text-primary-foreground shadow-lg' : 'bg-card shadow-sm'}`}>
                 <dt className={`flex items-center gap-2 text-sm font-semibold ${emphasis ? 'text-primary-foreground/70' : 'text-muted-foreground'}`}><Icon className={`h-4 w-4 ${emphasis ? 'text-accent' : ''}`} />{label}</dt>
                 <dd className={`mt-3 break-words font-extrabold tracking-tight ${emphasis ? 'text-3xl' : 'text-xl'}`}>{formatMoney(value, currency)}</dd>
                 <dd className={`mt-2 text-xs leading-5 ${emphasis ? 'text-primary-foreground/60' : 'text-muted-foreground'}`}>{description}</dd>

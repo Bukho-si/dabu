@@ -32,13 +32,13 @@ Full scope, completion gates, and unresolved product decisions are in README.md.
 ## Current request: P2 statement migration and four pool screens
 
 - [x] Confirm merged main is `b96cc13` and statement migration checksum `1fd4f480a1bd` matches.
-- [ ] Apply `20261207093000_v2_pool_statement.sql` verbatim; verify `member_statement` is available.
-- [ ] Build cycle list and owner/treasurer next-cycle flow against `usePool()`.
-- [ ] Build contribution submission against `usePool()` with locked minor-unit input.
-- [ ] Build officer/verifier payment queue with verify and reject actions.
-- [ ] Build member statement using only `member_statement` totals.
-- [ ] Walk the four screens and their loading, empty, error, success, and role-restricted states in mock mode.
-- [ ] Record statement apply details in roadmap.md; APPLIED.md remains co-developer-owned.
+- [x] Applied `20261207093000_v2_pool_statement.sql` verbatim; applied copy is byte-identical and `member_statement` is present as a stable security-definer function.
+- [x] Built cycle list and owner/treasurer next-cycle flow against `usePool()`.
+- [x] Built contribution submission against `usePool()` with locked, debounced, exact minor-unit input.
+- [x] Built owner/treasurer/verifier payment queue with verify and reject actions.
+- [x] Built member statement using only `member_statement` totals; no browser balance summation.
+- [x] Walked the 360 px mock owner journey end to end: opened cycle 2, rejected invalid three-decimal input, submitted and verified R75.25 with receipt R-00001, read the statement, then submitted and rejected R20 with no ledger entry. Empty queue and success states observed; 15 amount/role tests and TypeScript passed.
+- [x] Recorded statement apply details below; APPLIED.md remains co-developer-owned.
 - [ ] Signed-in contribution submission/verification journey: PENDING; needs a real account and contribution.
 - [ ] Two-account isolation check: PENDING; a second confirmed account with its own group is still needed.
 
@@ -49,13 +49,12 @@ Full scope, completion gates, and unresolved product decisions are in README.md.
 - [x] Verified eight new tables with RLS, four public pool RPCs, and eight correctly denominated account rows for the sole existing organisation, Amabhinca.
 - [ ] Copy the verified apply records below into `supabase/migrations/APPLIED.md`: BLOCKED by platform protection of all files under supabase/migrations, including Markdown. APPLIED.md remains co-developer-owned.
 
-Written ownership note: APPLIED.md changes were explicitly authorised by this
-request, but rejected by the platform. No changes were made to co-developer-owned
-src/v2/lib/, AGENTS.md, source migrations, or financial logic. The current
-types/adapter/useOrg expose only P1 membership/create/join/invite operations.
-Do not invent pool fields or overlap the co-developer's in-progress extension.
-The user was asked whether to wait for that merged contract (default) or
-authorise a coordinated mock extension.
+Written ownership note: APPLIED.md remains co-developer-owned. The merged P2
+contract in `src/v2/lib/pool/` was consumed unchanged; no co-developer-owned
+library, AGENTS.md, source migration, RPC, RLS policy, or financial logic was
+edited. The new screens live in `src/v2/pages/pool/`; the shared App route mount
+was explicitly requested. Browser checks used `VITE_V2_MOCK=1` and made no real
+financial writes.
 
 ### Verified apply records for APPLIED.md
 
@@ -63,13 +62,18 @@ authorise a coordinated mock extension.
 |---|---|---|---|---|
 | `20261207090000_v2_ledger.sql` | v2 Lovable Cloud project (preview/published shared backend) | 2026-12-07 08:04 UTC (apply confirmed) | Lovable (verbatim; ledger first) | `c0ccbfc6cb67` |
 | `20261207091000_v2_pool.sql` | v2 Lovable Cloud project (preview/published shared backend) | 2026-12-07 08:04 UTC (apply confirmed) | Lovable (verbatim; pool second; 8/8 new tables verified) | `ec81a526a245` |
+| `20261207093000_v2_pool_statement.sql` | v2 Lovable Cloud project (preview/published shared backend) | 2026-12-07 08:19 UTC | Lovable (verbatim; statement function verified) | `1fd4f480a1bd` |
 
 - Source commit: `d2c489697c0e0cf1c0880ba14c8245b1750f2945`.
 - Ledger SHA-256: `c0ccbfc6cb67025b799e47597136ef67e868d326b07f6334bce8be093c109960`.
 - Pool SHA-256: `ec81a526a2452b5eee1b9844673a5c05cfca044d14b00e87b461ba0a4a4e8421`.
-- Applied copies: `drizzle/migrations/0001_v2_ledger.sql`, then
-  `drizzle/migrations/0002_v2_pool.sql`; each passed `cmp` with its source file.
-  Both tools reported successful applies, with no SQL errors.
+- Applied copies: `drizzle/migrations/0001_v2_ledger.sql`,
+  `drizzle/migrations/0002_v2_pool.sql`, and
+  `drizzle/migrations/0003_v2_pool_statement.sql`; each passed `cmp` with its
+  source file. All applies succeeded with no SQL errors.
+- Statement SHA-256: `1fd4f480a1bd7993006b7f24a672e27a04c923f29bf058f834435c4ebad88460`.
+  Source commit: `b96cc13`. Catalog check confirmed `member_statement(p_organization uuid)`,
+  stable and security definer.
 - Verified tables: `accounts`, `org_sequences`, `journal_entries`, `journal_lines`,
   `cycles`, `obligations`, `org_payments`, `payment_allocations`.
   RLS is enabled on all eight; authenticated users have SELECT only on the seven
