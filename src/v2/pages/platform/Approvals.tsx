@@ -14,6 +14,7 @@ export default function Approvals() {
   const platform = usePlatformPage();
   const fetching = useIsFetching({ queryKey: ['v2', 'platform', 'requests'] });
   const [selected, setSelected] = useState<{ request: OperatorRequest; approve: boolean } | null>(null);
+  const [approve, setApprove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -73,8 +74,8 @@ export default function Approvals() {
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">Requested {formatPlatformDate(request.requested_at)}</p>
                 <div className="mt-5 grid grid-cols-2 gap-3">
-                  <Button variant="outline" className="h-11 rounded-xl" disabled={busy} onClick={() => { setSelected({ request, approve: false }); setError(null); setNotice(null); }}><X className="mr-1.5 h-4 w-4" />Reject</Button>
-                  <Button className="h-11 rounded-xl" disabled={busy} onClick={() => { setSelected({ request, approve: true }); setError(null); setNotice(null); }}><Check className="mr-1.5 h-4 w-4" />Approve</Button>
+                  <Button variant="outline" className="h-11 rounded-xl" disabled={busy} onClick={() => { setSelected({ request, approve: false }); setApprove(false); setError(null); setNotice(null); }}><X className="mr-1.5 h-4 w-4" />Reject</Button>
+                  <Button className="h-11 rounded-xl" disabled={busy} onClick={() => { setSelected({ request, approve: true }); setApprove(true); setError(null); setNotice(null); }}><Check className="mr-1.5 h-4 w-4" />Approve</Button>
                 </div>
               </li>
             ))}
@@ -85,16 +86,16 @@ export default function Approvals() {
       <Dialog open={Boolean(selected)} onOpenChange={(open) => { if (!open) close(); }}>
         <DialogContent className="w-[calc(100%-2rem)] rounded-2xl">
           <DialogHeader>
-            <DialogTitle>{selected?.approve ? 'Approve operator access?' : 'Reject this request?'}</DialogTitle>
-            <DialogDescription>{selected?.approve ? 'This user will manage platform operators and see aggregate counts only. They will not gain access to member identities or group finance.' : 'No operator access will be granted. The request will be marked as rejected.'}</DialogDescription>
+            <DialogTitle>{approve ? 'Approve operator access?' : 'Reject this request?'}</DialogTitle>
+            <DialogDescription>{approve ? 'This user will manage platform operators and see aggregate counts only. They will not gain access to member identities or group finance.' : 'No operator access will be granted. The request will be marked as rejected.'}</DialogDescription>
           </DialogHeader>
           {selected && <div className="rounded-xl bg-muted p-4"><p className="text-xs text-muted-foreground">User ID</p><p className="mt-1 break-all font-mono text-xs font-semibold">{selected.request.user_id}</p></div>}
           {error && <ErrorBox message={error} />}
           <DialogFooter className="gap-2 sm:space-x-0">
             <Button variant="outline" className="h-11 rounded-xl" disabled={busy} onClick={close}>Cancel</Button>
-            <Button variant={selected?.approve ? 'default' : 'destructive'} className="h-11 rounded-xl" disabled={busy || !selected} onClick={() => void review()}>
+            <Button variant={approve ? 'default' : 'destructive'} className="h-11 rounded-xl" disabled={busy || !selected} onClick={() => void review()}>
               {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UserCheck className="mr-2 h-4 w-4" />}
-              {selected?.approve ? 'Confirm approval' : 'Confirm rejection'}
+              {approve ? 'Confirm approval' : 'Confirm rejection'}
             </Button>
           </DialogFooter>
         </DialogContent>

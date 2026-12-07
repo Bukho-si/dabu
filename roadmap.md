@@ -98,11 +98,24 @@ either applied migration. No SQL apply error occurred.
 
 - [x] Confirm merged main is `7a72643` and platform migration checksum `9e29f4c12eac` matches.
 - [x] Apply `20261207110000_v2_platform.sql` verbatim; applied copy is `drizzle/migrations/0004_v2_platform.sql`.
-- [ ] Verify the platform request table, access rules, RPCs, and byte-identical applied SQL.
-- [ ] Bootstrap the supplied owner account as the first platform operator, once its account is verified.
-- [ ] Build `/platform` dashboard, approvals, and operators screens against `usePlatform()` only.
-- [ ] Test loading, empty, error, request-access, approval, grant, and revoke states at 360 px in mock mode.
-- [ ] Record apply details here; APPLIED.md remains co-developer-owned.
-- [ ] Signed-in owner-console journey: PENDING until the first-operator grant and browser verification.
+- [x] Verified the platform request table, authenticated read policy, all seven RPCs, and byte-identical applied SQL.
+- [x] Bootstrapped the supplied owner account as the first platform operator; it is the sole operator after testing.
+- [x] Built `/platform` dashboard, approvals, and operators screens against `usePlatform()` only.
+- [x] Tested the non-operator access gate, request access, empty queue, approval, direct grant, revocation, invalid UUID input, and self-revoke protection at 360 px with real accounts.
+- [x] Two focused access-rule tests and all 15 existing pool tests passed; TypeScript and the latest preview build passed.
+- [x] Signed-in owner-console journey passed end to end with a temporary confirmed user; no browser, page, or failed-network errors. The test operator was revoked, leaving zero pending requests.
+- [x] Record apply details below; APPLIED.md remains co-developer-owned.
+
+### Verified P5 apply record for APPLIED.md
+
+| File | Environment | Applied at | Applied by | Checksum (sha256, first 12) |
+|---|---|---|---|---|
+| `20261207110000_v2_platform.sql` | v2 Lovable Cloud project (preview/published shared backend) | 2026-12-07 09:21 UTC | Lovable (verbatim) | `9e29f4c12eac` |
+
+- Source commit: `7a72643`; full SHA-256: `9e29f4c12eace3ec472b5980384ad91e480db0d10bad0be9741a18dbbaf214ec`.
+- Applied copy: `drizzle/migrations/0004_v2_platform.sql`; `cmp` passed against the source file.
+- `platform_operator_requests` has RLS enabled and an authenticated read policy limited to the requesting user or an existing operator. All seven platform RPCs are present and security-definer as supplied.
+- First operator: the user-supplied owner account, verified in Auth before the one-time grant. No group-finance or member-identity access was added.
+- Ownership note: the merged `src/v2/lib/platform/` contract, source migration, RPCs, policies, and AGENTS.md were consumed unchanged. Only pages, tests, the explicitly requested shared route mount, generated migration records/types, and this roadmap were changed.
 
 The two-account pool journey and isolation check remain open human steps.

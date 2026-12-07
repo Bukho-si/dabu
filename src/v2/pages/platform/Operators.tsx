@@ -21,6 +21,8 @@ export default function Operators() {
   const fetching = useIsFetching({ queryKey: ['v2', 'platform', 'operators'] });
   const [userId, setUserId] = useState('');
   const [action, setAction] = useState<OperatorAction | null>(null);
+  const [actionType, setActionType] = useState<OperatorAction['type']>('grant');
+  const [actionUserId, setActionUserId] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -35,6 +37,8 @@ export default function Operators() {
       return;
     }
     setError(null);
+    setActionType('grant');
+    setActionUserId(normalized);
     setAction({ type: 'grant', userId: normalized });
   };
 
@@ -72,8 +76,6 @@ export default function Operators() {
     }
   };
 
-  const actionUserId = action?.type === 'grant' ? action.userId : action?.operator.user_id;
-
   return (
     <section aria-labelledby="platform-operators-title">
       <h2 id="platform-operators-title" className="text-lg font-extrabold">Platform operators</h2>
@@ -110,7 +112,7 @@ export default function Operators() {
                       <div className="min-w-0"><p className="break-all font-mono text-xs font-semibold">{operator.user_id}</p><p className="mt-2 text-xs text-muted-foreground">Granted {formatPlatformDate(operator.granted_at)}</p></div>
                       {isSelf && <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-bold">You</span>}
                     </div>
-                    <Button variant="outline" className="mt-4 h-11 w-full rounded-xl" disabled={busy || !canRevoke} title={isSelf ? 'You cannot revoke your own operator access' : undefined} onClick={() => { setAction({ type: 'revoke', operator }); setError(null); setNotice(null); }}><UserMinus className="mr-2 h-4 w-4" />{isSelf ? 'Own access protected' : 'Revoke access'}</Button>
+                    <Button variant="outline" className="mt-4 h-11 w-full rounded-xl" disabled={busy || !canRevoke} title={isSelf ? 'You cannot revoke your own operator access' : undefined} onClick={() => { setActionType('revoke'); setActionUserId(operator.user_id); setAction({ type: 'revoke', operator }); setError(null); setNotice(null); }}><UserMinus className="mr-2 h-4 w-4" />{isSelf ? 'Own access protected' : 'Revoke access'}</Button>
                   </li>
                 );
               })}
@@ -122,16 +124,16 @@ export default function Operators() {
       <Dialog open={Boolean(action)} onOpenChange={(open) => { if (!open) close(); }}>
         <DialogContent className="w-[calc(100%-2rem)] rounded-2xl">
           <DialogHeader>
-            <DialogTitle>{action?.type === 'grant' ? 'Grant operator access?' : 'Revoke operator access?'}</DialogTitle>
-            <DialogDescription>{action?.type === 'grant' ? 'This user will manage platform operators and see aggregate platform counts. They will not gain access to group finance.' : 'This user will immediately lose platform operator access. Their group memberships are not changed.'}</DialogDescription>
+            <DialogTitle>{actionType === 'grant' ? 'Grant operator access?' : 'Revoke operator access?'}</DialogTitle>
+            <DialogDescription>{actionType === 'grant' ? 'This user will manage platform operators and see aggregate platform counts. They will not gain access to group finance.' : 'This user will immediately lose platform operator access. Their group memberships are not changed.'}</DialogDescription>
           </DialogHeader>
           {actionUserId && <div className="rounded-xl bg-muted p-4"><p className="text-xs text-muted-foreground">User ID</p><p className="mt-1 break-all font-mono text-xs font-semibold">{actionUserId}</p></div>}
           {error && <ErrorBox message={error} />}
           <DialogFooter className="gap-2 sm:space-x-0">
             <Button variant="outline" className="h-11 rounded-xl" disabled={busy} onClick={close}>Cancel</Button>
-            <Button variant={action?.type === 'revoke' ? 'destructive' : 'default'} className="h-11 rounded-xl" disabled={busy || !action} onClick={() => void runAction()}>
+            <Button variant={actionType === 'revoke' ? 'destructive' : 'default'} className="h-11 rounded-xl" disabled={busy || !action} onClick={() => void runAction()}>
               {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-              {action?.type === 'grant' ? 'Confirm grant' : 'Confirm revocation'}
+              {actionType === 'grant' ? 'Confirm grant' : 'Confirm revocation'}
             </Button>
           </DialogFooter>
         </DialogContent>
