@@ -93,6 +93,7 @@ update `APPLIED.md`. Git never auto-applies migrations.
 
 ## Current phase
 
-P1: core tenancy, group switcher, create/join. The pool module (cycles,
-contributions, loans) is next. Do not build module screens against tables that
-do not exist yet.
+P2: ledger and contributions pool. P1 tenancy and the six onboarding screens are
+live; the isolation check is pending real accounts. Do not build statements or
+loans against the ledger until the pool migration is applied and a contribution
+has been verified end to end.

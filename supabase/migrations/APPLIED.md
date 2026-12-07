@@ -15,6 +15,8 @@ Rules:
 | File | Environment | Applied at | Applied by | Checksum (sha256, first 12) |
 |---|---|---|---|---|
 | `20261206223000_v2_core.sql` | v2 project (`c--220ddd3a…`) | 2026-12-06 21:15 UTC | Lovable (verbatim; 9/9 tables; RLS test not yet run) | `082618bb2f95` |
+| `20261207090000_v2_ledger.sql` | v2 project (`c--220ddd3a…`) | pending | — | `c0ccbfc6cb67` |
+| `20261207091000_v2_pool.sql` | v2 project (`c--220ddd3a…`) | pending | — | `ec81a526a245` |
 
 ## Verification after applying
 
