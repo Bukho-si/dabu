@@ -45,6 +45,32 @@ flowchart TB
   UI --> DATA --> API --> DB
 ```
 
+## The onboarding journey
+
+One guided path for a brand-new person; a returning member skips straight to the
+group switcher. Same routes as before — the flow, not the URL, is what unifies it.
+
+```mermaid
+flowchart TD
+  W[Welcome: one primary CTA] --> S[Sign in / up]
+  S --> C{Email confirmed}
+  C -- no --> E[Check your email]
+  E --> S
+  C -- yes --> A[/app]
+  A --> Z{Any groups?}
+  Z -- no --> D[Onboarding choice: Create or Join]
+  D -- create --> N[/app/new]
+  D -- join --> J[/app/join]
+  N --> H[/app/:orgId group home]
+  J --> H
+  H --> X{New group?}
+  X -- yes --> K[Checklist: Invite members, Open first cycle]
+  Z -- yes --> SW[Group switcher]
+```
+
+Returning users with groups land on the switcher, not the onboarding choice.
+The platform console (`/platform`) is owner-only and never part of this journey.
+
 ## The modules
 
 | Module | What it does | Screens | Server pieces | Status |
