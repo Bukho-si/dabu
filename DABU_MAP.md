@@ -1,0 +1,123 @@
+# Dabu — application map
+
+A single page to navigate what Dabu is, what is built, and where money flows.
+Keep this truthful: when a module changes, update its status here in the same
+commit. Share it with any co-developer instead of explaining the codebase twice.
+
+Legend:
+
+- ✅ built and applied
+- 🧭 built, awaiting real-data verification
+- ⬜ planned
+
+## Overview
+
+```mermaid
+flowchart TB
+  subgraph UI["Screens (React, src/v2)"]
+    W[Welcome] --- S[Sign in / up]
+    S --- GR[Groups list]
+    GR --- CG[Create group]
+    GR --- JG[Join by code]
+    GR --- GH[Group home + invite code]
+    GH --- CY[Cycles]
+    GH --- CO[Contribute]
+    GH --- VF[Verify payments]
+    GH --- ST[My statement]
+  end
+
+  subgraph DATA["Client data layer (src/v2/lib)"]
+    UO[useOrg]
+    UP[usePool]
+  end
+
+  subgraph API["Server (Supabase RPCs + RLS)"]
+    R1[create_organization<br/>create_invitation<br/>join_organization]
+    R2[open_cycle<br/>submit_payment<br/>verify_payment<br/>reject_payment<br/>member_statement]
+  end
+
+  subgraph DB["Database (public schema)"]
+    T1[organizations<br/>organization_members<br/>invitations<br/>organization_settings]
+    T2[accounts<br/>journal_entries<br/>journal_lines]
+    T3[cycles<br/>obligations<br/>org_payments<br/>payment_allocations]
+  end
+
+  UI --> DATA --> API --> DB
+```
+
+## The modules
+
+| Module | What it does | Screens | Server pieces | Status |
+|---|---|---|---|---|
+| Identity | email/password sign-in and sign-up with confirmation | Welcome, Sign in/up | Supabase auth, `profiles` | ✅ |
+| Tenancy | one person, many groups; active-group context; invites | Groups, Create, Join, Group home | `organizations`, `organization_members`, `invitations`, `create_organization`, `create_invitation`, `join_organization` | ✅ |
+| Ledger | one balanced journal per group; the only place balances live | (none user-facing) | `accounts`, `journal_entries`, `journal_lines`, `private.post_entry` | ✅ |
+| Contributions pool | cycles, obligations, member payments, officer verification, statements | Cycles, Contribute, Verify, Statement | `cycles`, `obligations`, `org_payments`, `payment_allocations`, the four pool RPCs, `member_statement` | 🧭 |
+| Loans | borrow from the pool, repay with principal/interest split | — | `loans`, schedules, repayment and accrual postings | ⬜ |
+| Village funeral | one-off event, cash/bank receipts, handover, close | — | event + obligation + handover tables | ⬜ |
+| Burial society | recurring dues, member registry, statements, no custody | — | dues, benefits, registry | ⬜ |
+| Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
+| Platform | billing, directory, support access | — | plans, subscriptions, directory | ⬜ |
+
+## Where money flows
+
+A contribution never touches a balance until an officer verifies it. Verified
+money posts as a balanced journal entry; statements read the journal, never a
+mutable total.
+
+```mermaid
+flowchart LR
+  M[Member submits] --> P[org_payments : submitted]
+  P --> V{Officer verifies}
+  V -- no --> R[org_payments : rejected<br/>no ledger entry]
+  V -- yes --> A[payment_allocations<br/>settle obligations]
+  A --> J[journal entry]
+  J --> L1[Debit 1010/1020 Bank or Cash]
+  J --> L2[Credit 2010 Member savings]
+  J --> L3[Credit 2020 Member credit<br/>only for overpayment]
+  J --> S[member_statement reads<br/>journal + obligations]
+```
+
+Posting rules (contributions only, for now):
+
+| Event | Debit | Credit |
+|---|---|---|
+| Verified contribution | Bank (1010) / Cash (1020) | Member savings (2010) |
+| Overpayment | Bank / Cash | Member credit (2020) |
+
+## The core data shape
+
+```mermaid
+erDiagram
+  ORGANIZATIONS ||--o{ ORGANIZATION_MEMBERS : has
+  ORGANIZATIONS ||--o{ ACCOUNTS : chart
+  ORGANIZATIONS ||--o{ JOURNAL_ENTRIES : "one journal"
+  JOURNAL_ENTRIES ||--|{ JOURNAL_LINES : lines
+  ORGANIZATIONS ||--o{ CYCLES : runs
+  CYCLES ||--o{ OBLIGATIONS : "per member"
+  ORGANIZATIONS ||--o{ ORG_PAYMENTS : records
+  ORG_PAYMENTS ||--o{ PAYMENT_ALLOCATIONS : settles
+  OBLIGATIONS ||--o{ PAYMENT_ALLOCATIONS : credited
+```
+
+## Rules that keep it safe
+
+- Money is integer minor units (cents); every amount column ends in `_minor`.
+- Financial writes go through RPCs only; the browser never inserts or updates a
+  financial row.
+- Access is proven by row-level security from `auth.uid()` and membership — a
+  client-supplied `organization_id` is a filter, never proof.
+- No `auth.users` foreign keys outside `profiles` (Lovable Cloud restriction).
+- `supabase/migrations/` is the source of truth; `drizzle/migrations/` mirrors
+  what Lovable has applied. They must never drift.
+
+## How to read a status
+
+- ✅ means the schema is applied and the screen is reachable; not that every
+  edge case is certified.
+- 🧭 means the code and schema are in, but no real multi-account journey has run
+  end to end yet.
+- ⬜ means the module exists only as intent — do not build screens against
+  tables that are not applied yet.
+
+Update the table, this diagram, or the flows whenever a module moves status.
