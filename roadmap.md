@@ -29,18 +29,25 @@ Full scope, completion gates, and unresolved product decisions are in README.md.
 - [ ] RLS isolation gate: PENDING. Read-only query engine cannot run v2_core_rls.sql fixtures; verify with two real accounts (create a group each) and the co-developer's read-only check
 - [ ] Walk create group and join with code end to end with a real account
 
-## Current request: P2 ledger, pool, and mock screens
+## Current request: P2 statement migration and four pool screens
 
-- [x] Confirm main is `d2c4896`; ledger checksum `c0ccbfc6cb67` and pool checksum `ec81a526a245` match.
-- [x] Apply ledger first, pool second, verbatim; compare applied copies byte-for-byte with the source SQL.
-- [x] Verify eight new tables with RLS, four public pool RPCs, and eight correctly denominated account rows for the sole existing organisation, Amabhinca.
-- [ ] Copy the verified apply records below into `supabase/migrations/APPLIED.md`: BLOCKED by platform protection of all files under supabase/migrations, including Markdown. The tool rejected the update; APPLIED.md still says pending for P2. Co-developer can copy these records externally.
-- [ ] Cycle list against mock: BLOCKED by the co-developer's unmerged pool types, mock adapter and useOrg extension.
-- [ ] Contribution entry against mock: BLOCKED by the same pool contract.
-- [ ] Treasurer verification queue against mock: BLOCKED by the same pool contract.
-- [ ] Member statement against mock: BLOCKED by the same pool contract; real-ledger statement gate also requires a verified contribution journey.
-- [ ] Signed-in contribution submission/verification journey: PENDING; pool client contract and screens are not yet available.
-- [ ] Two-account isolation check: PENDING; a second confirmed account with its own group is still needed. The supplied two-group script was not run against a single group.
+- [x] Confirm merged main is `b96cc13` and statement migration checksum `1fd4f480a1bd` matches.
+- [ ] Apply `20261207093000_v2_pool_statement.sql` verbatim; verify `member_statement` is available.
+- [ ] Build cycle list and owner/treasurer next-cycle flow against `usePool()`.
+- [ ] Build contribution submission against `usePool()` with locked minor-unit input.
+- [ ] Build officer/verifier payment queue with verify and reject actions.
+- [ ] Build member statement using only `member_statement` totals.
+- [ ] Walk the four screens and their loading, empty, error, success, and role-restricted states in mock mode.
+- [ ] Record statement apply details in roadmap.md; APPLIED.md remains co-developer-owned.
+- [ ] Signed-in contribution submission/verification journey: PENDING; needs a real account and contribution.
+- [ ] Two-account isolation check: PENDING; a second confirmed account with its own group is still needed.
+
+### Earlier P2 ledger and pool apply
+
+- [x] Confirm main was `d2c4896`; ledger checksum `c0ccbfc6cb67` and pool checksum `ec81a526a245` matched.
+- [x] Applied ledger first, pool second, verbatim; compared applied copies byte-for-byte with the source SQL.
+- [x] Verified eight new tables with RLS, four public pool RPCs, and eight correctly denominated account rows for the sole existing organisation, Amabhinca.
+- [ ] Copy the verified apply records below into `supabase/migrations/APPLIED.md`: BLOCKED by platform protection of all files under supabase/migrations, including Markdown. APPLIED.md remains co-developer-owned.
 
 Written ownership note: APPLIED.md changes were explicitly authorised by this
 request, but rejected by the platform. No changes were made to co-developer-owned

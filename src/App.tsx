@@ -49,6 +49,10 @@ import V2Groups from "./v2/pages/Groups";
 import V2CreateGroup from "./v2/pages/CreateGroup";
 import V2JoinGroup from "./v2/pages/JoinGroup";
 import V2GroupHome from "./v2/pages/GroupHome";
+import V2PoolCycles from "./v2/pages/pool/Cycles";
+import V2PoolContribute from "./v2/pages/pool/Contribute";
+import V2PoolVerify from "./v2/pages/pool/Verify";
+import V2PoolStatement from "./v2/pages/pool/Statement";
 
 const queryClient = new QueryClient();
 
@@ -104,6 +108,10 @@ const App = () => (
               <Route path="new" element={<V2CreateGroup />} />
               <Route path="join" element={<V2JoinGroup />} />
               <Route path=":orgId" element={<V2GroupHome />} />
+              <Route path=":orgId/cycles" element={<V2PoolCycles />} />
+              <Route path=":orgId/contribute" element={<V2PoolContribute />} />
+              <Route path=":orgId/verify" element={<V2PoolVerify />} />
+              <Route path=":orgId/statement" element={<V2PoolStatement />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

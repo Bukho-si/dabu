@@ -1827,6 +1827,15 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
       join_organization: { Args: { p_token: string }; Returns: string }
+      member_statement: {
+        Args: { p_organization: string }
+        Returns: {
+          arrears_minor: number
+          contributions_minor: number
+          credit_minor: number
+          savings_minor: number
+        }[]
+      }
       migrate_petrol_loan_to_personal: {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json

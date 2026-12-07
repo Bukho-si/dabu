@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Copy, Check, Loader2, UserPlus } from 'lucide-react';
+import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Shell, ErrorBox } from '@/v2/components/Shell';
@@ -8,8 +8,7 @@ import { BackLink } from '@/v2/components/BackLink';
 import { friendlyError } from '@/v2/components/countries';
 import { useOrg } from '@/v2/lib/org-context';
 import { ROLE_LABELS, TEMPLATE_LABELS } from '@/v2/lib/types';
-
-const MODULES = ['Contributions', 'Payouts', 'Statements'];
+import { canVerifyPayments } from '@/v2/pages/pool/pool-utils';
 
 export default function GroupHome() {
   const { orgId } = useParams();
@@ -91,13 +90,26 @@ export default function GroupHome() {
         </section>
       )}
 
-      <section className="mt-4 grid gap-3">
-        {MODULES.map((m) => (
-          <div key={m} className="flex items-center justify-between rounded-2xl border border-dashed border-border p-4">
-            <span className="font-semibold text-muted-foreground">{m}</span>
+      <section className="mt-6" aria-labelledby="pool-modules">
+        <h2 id="pool-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Contribution pool</h2>
+        <div className="mt-3 grid gap-3">
+          {[
+            { label: 'Contribution cycles', description: 'Open cycles and see due dates', to: 'cycles', icon: CalendarRange, visible: true },
+            { label: 'Make a contribution', description: 'Submit a payment for verification', to: 'contribute', icon: HandCoins, visible: true },
+            { label: 'Verify payments', description: 'Review member submissions', to: 'verify', icon: ShieldCheck, visible: canVerifyPayments(membership.role) },
+            { label: 'My statement', description: 'Savings, credit, arrears, and contributions', to: 'statement', icon: WalletCards, visible: true },
+          ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
+            <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className="mt-0.5 block text-sm text-muted-foreground">{description}</span></span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+            </Link>
+          ))}
+          <div className="flex items-center justify-between rounded-2xl border border-dashed border-border p-4">
+            <span className="font-semibold text-muted-foreground">Payouts</span>
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Next phase</span>
           </div>
-        ))}
+        </div>
       </section>
     </Shell>
   );
