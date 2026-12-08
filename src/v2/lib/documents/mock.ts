@@ -27,6 +27,8 @@ let rules: GroupRules = {
   late_penalty_minor: 0,
   benefit_minor: 0,
   beneficiary_required: true,
+  max_loan_pct_bps: 5000,
+  max_loan_term_days: 30,
 };
 
 export const documentsMockAdapter: DocumentsAdapter = {

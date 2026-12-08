@@ -17,6 +17,8 @@ const DEFAULT_RULES: GroupRules = {
   late_penalty_minor: 0,
   benefit_minor: 0,
   beneficiary_required: true,
+  max_loan_pct_bps: null,
+  max_loan_term_days: null,
 };
 
 export const documentsAdapter: DocumentsAdapter = {
@@ -59,6 +61,8 @@ export const documentsAdapter: DocumentsAdapter = {
       p_late_penalty_minor: rules.late_penalty_minor,
       p_benefit_minor: rules.benefit_minor,
       p_beneficiary_required: rules.beneficiary_required,
+      p_max_loan_pct_bps: rules.max_loan_pct_bps,
+      p_max_loan_term_days: rules.max_loan_term_days,
     });
     if (error) throw new Error(error.message);
   },

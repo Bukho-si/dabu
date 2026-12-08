@@ -19,6 +19,8 @@ export interface GroupRules {
   late_penalty_minor: number;
   benefit_minor: number;
   beneficiary_required: boolean;
+  max_loan_pct_bps?: number | null;
+  max_loan_term_days?: number | null;
 }
 
 export interface DocumentsAdapter {
