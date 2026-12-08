@@ -18,17 +18,19 @@ describe('Dabu pool amount conversion', () => {
 });
 
 describe('Dabu pool role rules', () => {
-  it('allows only owners and treasurers to open cycles', () => {
-    expect(canOpenCycle('owner')).toBe(true);
+  it('allows only treasurers and vice-treasurers to open cycles', () => {
     expect(canOpenCycle('treasurer')).toBe(true);
+    expect(canOpenCycle('vice_treasurer')).toBe(true);
+    expect(canOpenCycle('owner')).toBe(false);
     expect(canOpenCycle('verifier')).toBe(false);
     expect(canOpenCycle('member')).toBe(false);
   });
 
-  it('allows owners, treasurers, and verifiers to process payments', () => {
-    expect(canVerifyPayments('owner')).toBe(true);
+  it('allows only treasurers and vice-treasurers to process payments', () => {
     expect(canVerifyPayments('treasurer')).toBe(true);
-    expect(canVerifyPayments('verifier')).toBe(true);
+    expect(canVerifyPayments('vice_treasurer')).toBe(true);
+    expect(canVerifyPayments('owner')).toBe(false);
+    expect(canVerifyPayments('verifier')).toBe(false);
     expect(canVerifyPayments('member')).toBe(false);
   });
 });

@@ -8,22 +8,38 @@ export const STATUS_MARK: Record<RegisterStatus, { mark: string; label: string }
   not_joined: { mark: '🅾️', label: 'Not joined yet' },
 };
 
-export function canManageRegister(role: OrgRole): boolean {
-  return role === 'owner' || role === 'treasurer';
+export function canAddRegisterMember(role: OrgRole): boolean {
+  return ['owner', 'chairperson', 'vice_chairperson', 'secretary', 'vice_secretary'].includes(role);
 }
 
-/** Pivot server rows into a member × cycle matrix. No money is summed here. */
+export function canRecordRegisterCash(role: OrgRole): boolean {
+  return role === 'treasurer' || role === 'vice_treasurer';
+}
+
+/** Pivot server rows into line-grouped member × cycle matrices. No money is summed here. */
 export function buildMatrix(rows: RegisterRow[]) {
   const cycles = new Map<string, { id: string; sequence: number; due_on: string }>();
-  const members = new Map<string, { id: string; name: string; phone: string | null; cells: Map<string, RegisterStatus> }>();
-  for (const r of rows) {
-    if (r.cycle_id && !cycles.has(r.cycle_id)) cycles.set(r.cycle_id, { id: r.cycle_id, sequence: r.cycle_sequence, due_on: r.due_on });
-    let m = members.get(r.member_id);
-    if (!m) { m = { id: r.member_id, name: r.display_name, phone: r.phone, cells: new Map() }; members.set(r.member_id, m); }
-    if (r.cycle_id) m.cells.set(r.cycle_id, r.status);
+  const members = new Map<string, { id: string; name: string; phone: string | null; lineId: string | null; lineName: string; cells: Map<string, RegisterStatus> }>();
+  for (const row of rows) {
+    if (row.cycle_id && !cycles.has(row.cycle_id)) cycles.set(row.cycle_id, { id: row.cycle_id, sequence: row.cycle_sequence, due_on: row.due_on });
+    let member = members.get(row.member_id);
+    if (!member) {
+      member = { id: row.member_id, name: row.display_name, phone: row.phone, lineId: row.line_id, lineName: row.line_name || 'Unassigned', cells: new Map() };
+      members.set(row.member_id, member);
+    }
+    if (row.cycle_id) member.cells.set(row.cycle_id, row.status);
+  }
+  const sortedMembers = [...members.values()].sort((a, b) => a.name.localeCompare(b.name));
+  const lineGroups = new Map<string, { id: string | null; name: string; members: typeof sortedMembers }>();
+  for (const member of sortedMembers) {
+    const key = member.lineId ?? 'unassigned';
+    let group = lineGroups.get(key);
+    if (!group) { group = { id: member.lineId, name: member.lineName, members: [] }; lineGroups.set(key, group); }
+    group.members.push(member);
   }
   return {
     cycles: [...cycles.values()].sort((a, b) => a.sequence - b.sequence),
-    members: [...members.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    members: sortedMembers,
+    lineGroups: [...lineGroups.values()].sort((a, b) => a.name === 'Unassigned' ? 1 : b.name === 'Unassigned' ? -1 : a.name.localeCompare(b.name)),
   };
 }

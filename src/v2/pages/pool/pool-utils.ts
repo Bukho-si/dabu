@@ -8,11 +8,11 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
 };
 
 export function canOpenCycle(role: OrgRole): boolean {
-  return role === 'owner' || role === 'treasurer';
+  return role === 'treasurer' || role === 'vice_treasurer';
 }
 
 export function canVerifyPayments(role: OrgRole): boolean {
-  return role === 'owner' || role === 'treasurer' || role === 'verifier';
+  return role === 'treasurer' || role === 'vice_treasurer';
 }
 
 /** Convert the entered major-unit amount to cents without floating-point maths. */

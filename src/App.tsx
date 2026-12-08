@@ -54,6 +54,10 @@ import V2PoolContribute from "./v2/pages/pool/Contribute";
 import V2PoolVerify from "./v2/pages/pool/Verify";
 import V2PoolStatement from "./v2/pages/pool/Statement";
 import V2Register from "./v2/pages/register/Register";
+import V2Lines from "./v2/pages/committee/Lines";
+import V2Members from "./v2/pages/committee/Members";
+import V2Funeral from "./v2/pages/funeral/Funeral";
+import V2PublicFuneral from "./v2/pages/funeral/PublicFuneral";
 import V2PlatformLayout from "./v2/pages/platform/PlatformLayout";
 import V2PlatformDashboard from "./v2/pages/platform/Dashboard";
 import V2PlatformApprovals from "./v2/pages/platform/Approvals";
@@ -107,6 +111,7 @@ const App = () => (
             ))}
             <Route path="/admin/loans" element={<Navigate to="/admin/personal-loans" replace />} />
             <Route path="/welcome" element={<V2Welcome />} />
+            <Route path="/f/:token" element={<V2PublicFuneral />} />
             <Route path="/platform" element={<V2RequireAuth />}>
               <Route element={<V2PlatformLayout />}>
                 <Route index element={<V2PlatformDashboard />} />
@@ -125,6 +130,9 @@ const App = () => (
               <Route path=":orgId/verify" element={<V2PoolVerify />} />
               <Route path=":orgId/statement" element={<V2PoolStatement />} />
               <Route path=":orgId/register" element={<V2Register />} />
+              <Route path=":orgId/lines" element={<V2Lines />} />
+              <Route path=":orgId/members" element={<V2Members />} />
+              <Route path=":orgId/funeral" element={<V2Funeral />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

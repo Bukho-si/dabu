@@ -109,7 +109,7 @@ export default function Cycles() {
           <section className="mt-6" aria-labelledby="cycle-list-title">
             <h2 id="cycle-list-title" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">All cycles</h2>
             {pool.cycles.length === 0 ? (
-              <div className="mt-3 rounded-2xl border border-dashed p-6 text-center"><p className="font-semibold">No cycles yet</p><p className="mt-1 text-sm text-muted-foreground">{canOpen ? 'Open the first cycle when your group is ready to contribute.' : 'An owner or treasurer will open the first cycle.'}</p></div>
+              <div className="mt-3 rounded-2xl border border-dashed p-6 text-center"><p className="font-semibold">No cycles yet</p><p className="mt-1 text-sm text-muted-foreground">{canOpen ? 'Open the first cycle when your group is ready to contribute.' : 'A treasurer or vice-treasurer will open the first cycle.'}</p></div>
             ) : (
               <ul className="mt-3 space-y-3">
                 {pool.cycles.map((cycle) => (
