@@ -38,10 +38,10 @@ Rules:
 | `20261208230000_v2_rules_statements.sql` | v2 project (`c--220ddd3a…`) | pending | — | `4c8815806831` |
 | `20261208233000_v2_fifo_exit.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `5c828e53acb0` |
 | `20261208234000_v2_fixes.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `29404a39bd55` |
-| `20261208235000_v2_loan_module.sql` | v2 project (`c--220ddd3a…`) | pending | — | `98401562da51` |
-| `20261209000000_v2_backdating.sql` | v2 project (`c--220ddd3a…`) | pending | — | `a44506c11f55` |
-| `20261209010000_v2_emergency_fees.sql` | v2 project (`c--220ddd3a…`) | pending | — | `ea010c453af8` |
-| `20261209020000_v2_realtime.sql` | v2 project (`c--220ddd3a…`) | pending | — | `4cff04754157` |
+| `20261208235000_v2_loan_module.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `98401562da51` |
+| `20261209000000_v2_backdating.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `a44506c11f55` |
+| `20261209010000_v2_emergency_fees.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `ea010c453af8` |
+| `20261209020000_v2_realtime.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `4cff04754157` |
 
 ## Verification after applying
 
