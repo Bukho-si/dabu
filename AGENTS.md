@@ -157,6 +157,18 @@ the template (pool opens a cycle; burial opens a cycle and sets lines; funeral
 opens an event). The checklist is driven by `organization_setup`, never by
 client-side counts of money.
 
+## Documents and rules contract
+
+Migration: `20261208140000_v2_documents.sql`. Each group holds its own
+constitution / rules / notices (`documents`), versioned with one active per kind,
+and a structured `group_rules` row for cycle frequency, amount, due day, grace,
+penalty and benefit. Client access is through `useDocuments()` in
+`src/v2/lib/documents/useDocuments.ts`.
+
+RPCs: `create_document`, `archive_document`, `list_documents`,
+`get_group_rules`, `set_group_rules`. The starter constitution and disclaimers
+live in `docs/LEGAL_DRAFTS.md` and are drafts for legal review, not binding.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route

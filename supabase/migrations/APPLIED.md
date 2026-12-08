@@ -25,6 +25,7 @@ Rules:
 | `20261208092000_v2_governance.sql` | v2 project (`c--220ddd3a…`) | failed (42P13); fixed in place, re-apply | — | `9ae9740c4eb6` |
 | `20261208100000_v2_funeral.sql` | v2 project (`c--220ddd3a…`) | pending | — | `4b5b9954cd3a` |
 | `20261208120000_v2_onboarding.sql` | v2 project (`c--220ddd3a…`) | pending | — | `fdcfed33485c` |
+| `20261208140000_v2_documents.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5e2fe3bca7fc` |
 
 ## Verification after applying
 
