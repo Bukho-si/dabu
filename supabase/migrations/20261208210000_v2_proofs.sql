@@ -46,3 +46,19 @@ $$;
 revoke all on function public.signed_proof_url(uuid, uuid) from public;
 grant execute on function public.signed_proof_url(uuid, uuid) to authenticated;
 grant execute on function public.signed_proof_url(uuid, uuid) to service_role;
+
+-- Let v2 committee members read the proofs their org's members uploaded, so
+-- the app can sign a link for the treasurer. The uploader's own access is
+-- already covered by the legacy "view your own proofs" policy.
+drop policy if exists "v2 committee view proofs" on storage.objects;
+create policy "v2 committee view proofs"
+on storage.objects for select to authenticated
+using (
+  bucket_id = 'payment-proofs'
+  and exists (
+    select 1 from public.organization_members m
+    where m.user_id is not null
+      and m.user_id::text = (storage.foldername(name))[1]
+      and private.is_committee(m.organization_id)
+  )
+);
