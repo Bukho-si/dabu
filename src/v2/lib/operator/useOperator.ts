@@ -19,6 +19,16 @@ export function useOperator() {
     queryFn: () => adapter.listPlans(),
   });
 
+  const subscriptions = useQuery({
+    queryKey: ['v2', 'operator', 'subscriptions'],
+    queryFn: () => adapter.listSubscriptions(),
+  });
+
+  const invoices = useQuery({
+    queryKey: ['v2', 'operator', 'invoices'],
+    queryFn: () => adapter.listInvoices(),
+  });
+
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['v2', 'operator'] });
 
   const suspendOrganization = useMutation({
@@ -61,8 +71,15 @@ export function useOperator() {
   return {
     tenants: tenants.data ?? [],
     plans: plans.data ?? [],
-    isLoading: tenants.isLoading || plans.isLoading,
-    errors: { tenants: tenants.error ?? null, plans: plans.error ?? null },
+    subscriptions: subscriptions.data ?? [],
+    invoices: invoices.data ?? [],
+    isLoading: tenants.isLoading || plans.isLoading || subscriptions.isLoading || invoices.isLoading,
+    errors: {
+      tenants: tenants.error ?? null,
+      plans: plans.error ?? null,
+      subscriptions: subscriptions.error ?? null,
+      invoices: invoices.error ?? null,
+    },
     isMock: MOCK,
     suspendOrganization: suspendOrganization.mutateAsync,
     activateOrganization: activateOrganization.mutateAsync,

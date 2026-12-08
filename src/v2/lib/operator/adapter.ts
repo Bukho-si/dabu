@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import type { BillingPlan, OperatorAdapter, OperatorRole, TenantRow } from './types';
+import type { BillingPlan, Invoice, OperatorAdapter, OperatorRole, Subscription, TenantRow } from './types';
 
 export const db = supabase as unknown as SupabaseClient;
 
@@ -15,6 +15,18 @@ export const operatorAdapter: OperatorAdapter = {
     const { data, error } = await db.rpc('list_billing_plans');
     if (error) throw new Error(error.message);
     return (data ?? []) as unknown as BillingPlan[];
+  },
+
+  async listSubscriptions(): Promise<Subscription[]> {
+    const { data, error } = await db.rpc('list_subscriptions');
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as Subscription[];
+  },
+
+  async listInvoices(organizationId?: string): Promise<Invoice[]> {
+    const { data, error } = await db.rpc('list_invoices', { p_org: organizationId ?? null });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as Invoice[];
   },
 
   async suspendOrganization(organizationId: string): Promise<void> {

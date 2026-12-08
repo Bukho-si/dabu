@@ -10,6 +10,7 @@ export interface PlatformOverview {
 export interface PlatformOperator {
   user_id: string;
   display_name: string;
+  operator_role: 'owner' | 'operator' | 'support';
   granted_at: string;
 }
 

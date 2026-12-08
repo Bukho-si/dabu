@@ -1,4 +1,4 @@
-import type { BillingPlan, OperatorAdapter, TenantRow } from './types';
+import type { BillingPlan, Invoice, OperatorAdapter, Subscription, TenantRow } from './types';
 
 const now = new Date().toISOString();
 
@@ -41,6 +41,38 @@ export const operatorMockAdapter: OperatorAdapter = {
 
   async listPlans(): Promise<BillingPlan[]> {
     return plans.map((p) => ({ ...p }));
+  },
+
+  async listSubscriptions(): Promise<Subscription[]> {
+    return tenants
+      .filter((t) => t.subscription_status)
+      .map((t) => ({
+        id: t.id,
+        organization_id: t.id,
+        organization_name: t.name,
+        plan_id: null,
+        plan_name: t.plan_name,
+        seat_count: t.seat_count,
+        status: t.subscription_status ?? 'trial',
+        next_renewal_on: null,
+      }));
+  },
+
+  async listInvoices(): Promise<Invoice[]> {
+    return [
+      {
+        id: 'inv-1',
+        organization_id: tenants[0].id,
+        organization_name: tenants[0].name,
+        subscription_id: null,
+        amount_minor: 95000,
+        status: 'paid',
+        due_on: '2026-12-01',
+        paid_on: '2026-12-01',
+        reference: 'MASI-2026-12',
+        created_at: now,
+      },
+    ];
   },
 
   async suspendOrganization(organizationId: string): Promise<void> {

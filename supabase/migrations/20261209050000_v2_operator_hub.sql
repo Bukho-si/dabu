@@ -4,11 +4,35 @@
 -- names, balances, or per-member data. Billing is decoupled from group money:
 -- it tracks Dabu's own SaaS subscription in the operator's company flow.
 --
+-- Privilege matrix:
+--   owner    — everything, including changing operator roles.
+--   operator — view + tenant lifecycle + billing writes (no role changes).
+--   support  — view only (tenant list, plans, invoices, subscriptions, operators).
+--
+-- `billing_plans` is a deliberate platform-catalogue exception: it is the
+-- shared pricing catalogue for the whole platform, so it intentionally has no
+-- `organization_id` (see AGENTS.md). `subscriptions` and `invoices` are
+-- tenant-scoped.
+--
 -- Apply after 20261209040000_v2_suspension_guard.sql.
 
 alter table public.platform_operators
   add column if not exists operator_role text not null default 'operator'
     check (operator_role in ('owner', 'operator', 'support'));
+
+create or replace function private.is_operator_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.platform_operators p
+    where p.user_id = (select auth.uid())
+      and p.operator_role in ('owner', 'operator')
+  );
+$$;
 
 create table if not exists public.billing_plans (
   id uuid primary key default gen_random_uuid(),
@@ -18,6 +42,8 @@ create table if not exists public.billing_plans (
   price_minor bigint not null check (price_minor >= 0),
   created_at timestamptz not null default now()
 );
+grant all on public.billing_plans to service_role;
+alter table public.billing_plans enable row level security;
 
 create table if not exists public.subscriptions (
   id uuid primary key default gen_random_uuid(),
@@ -29,6 +55,8 @@ create table if not exists public.subscriptions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+grant all on public.subscriptions to service_role;
+alter table public.subscriptions enable row level security;
 
 create table if not exists public.invoices (
   id uuid primary key default gen_random_uuid(),
@@ -41,13 +69,8 @@ create table if not exists public.invoices (
   reference text,
   created_at timestamptz not null default now()
 );
-
-alter table public.billing_plans enable row level security;
-alter table public.subscriptions enable row level security;
+grant all on public.invoices to service_role;
 alter table public.invoices enable row level security;
-
-revoke all on public.billing_plans, public.subscriptions, public.invoices from anon, authenticated;
-grant all on public.billing_plans, public.subscriptions, public.invoices to service_role;
 
 -- Seed the tiered bands (prices are placeholders; the operator can adjust).
 insert into public.billing_plans (name, min_members, max_members, price_minor)
@@ -59,7 +82,7 @@ values
 on conflict (name) do nothing;
 
 -- ---------------------------------------------------------------------------
--- Operator RPCs
+-- Reads (any operator, including support)
 -- ---------------------------------------------------------------------------
 
 create or replace function public.operator_tenant_list()
@@ -126,6 +149,73 @@ begin
 end;
 $$;
 
+create or replace function public.list_subscriptions()
+returns table (
+  id uuid,
+  organization_id uuid,
+  organization_name text,
+  plan_id uuid,
+  plan_name text,
+  seat_count integer,
+  status text,
+  next_renewal_on date
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.is_platform_operator() then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+
+  return query
+  select s.id, s.organization_id, o.name, s.plan_id, bp.name, s.seat_count, s.status, s.next_renewal_on
+  from public.subscriptions s
+  join public.organizations o on o.id = s.organization_id
+  left join public.billing_plans bp on bp.id = s.plan_id
+  order by o.name;
+end;
+$$;
+
+create or replace function public.list_invoices(p_org uuid default null)
+returns table (
+  id uuid,
+  organization_id uuid,
+  organization_name text,
+  subscription_id uuid,
+  amount_minor bigint,
+  status text,
+  due_on date,
+  paid_on date,
+  reference text,
+  created_at timestamptz
+)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.is_platform_operator() then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+
+  return query
+  select i.id, i.organization_id, o.name, i.subscription_id, i.amount_minor, i.status,
+         i.due_on, i.paid_on, i.reference, i.created_at
+  from public.invoices i
+  join public.organizations o on o.id = i.organization_id
+  where (p_org is null or i.organization_id = p_org)
+  order by i.created_at desc;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Writes (operator or owner; support is read-only)
+-- ---------------------------------------------------------------------------
+
 create or replace function public.suspend_organization(p_org uuid)
 returns void
 language plpgsql
@@ -133,7 +223,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not private.is_platform_operator() then
+  if not private.is_operator_admin() then
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
@@ -151,7 +241,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not private.is_platform_operator() then
+  if not private.is_operator_admin() then
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
@@ -169,7 +259,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not private.is_platform_operator() then
+  if not private.is_operator_admin() then
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
@@ -192,7 +282,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not private.is_platform_operator() then
+  if not private.is_operator_admin() then
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
@@ -222,7 +312,7 @@ declare
   v_invoice uuid;
   v_sub uuid;
 begin
-  if not private.is_platform_operator() then
+  if not private.is_operator_admin() then
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
@@ -243,7 +333,7 @@ security definer
 set search_path = ''
 as $$
 begin
-  if not private.is_platform_operator() then
+  if not private.is_operator_admin() then
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
@@ -251,17 +341,19 @@ begin
 end;
 $$;
 
+-- Owner-only, with a first-owner bootstrap and last-owner protection.
 create or replace function public.set_operator_role(p_user uuid, p_role text)
 returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_caller_is_owner boolean;
+  v_has_owner boolean;
+  v_target_is_last_owner boolean;
 begin
-  if not exists (
-    select 1 from public.platform_operators
-    where user_id = auth.uid() and operator_role = 'owner'
-  ) then
+  if not private.is_platform_operator() then
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
@@ -269,12 +361,58 @@ begin
     raise exception 'invalid role' using errcode = '22023';
   end if;
 
+  select exists (select 1 from public.platform_operators
+    where user_id = auth.uid() and operator_role = 'owner') into v_caller_is_owner;
+  select exists (select 1 from public.platform_operators
+    where operator_role = 'owner') into v_has_owner;
+
+  -- Bootstrap: with no owner yet, any operator may name the first owner.
+  if v_has_owner and not v_caller_is_owner then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+
+  if p_role <> 'owner' then
+    select exists (
+      select 1 from public.platform_operators
+      where user_id = p_user and operator_role = 'owner'
+        and (select count(*) from public.platform_operators where operator_role = 'owner') = 1
+    ) into v_target_is_last_owner;
+
+    if v_target_is_last_owner then
+      raise exception 'cannot remove the last owner' using errcode = '22023';
+    end if;
+  end if;
+
   update public.platform_operators set operator_role = p_role where user_id = p_user;
+end;
+$$;
+
+-- Recreate the operator list to include the saved role.
+drop function if exists public.platform_list_operators();
+create or replace function public.platform_list_operators()
+returns table (user_id uuid, display_name text, operator_role text, granted_at timestamptz)
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.is_platform_operator() then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+
+  return query
+  select o.user_id, coalesce(nullif(btrim(p.full_name), ''), 'Operator'), o.operator_role, o.granted_at
+  from public.platform_operators o
+  left join public.profiles p on p.user_id = o.user_id
+  order by o.granted_at;
 end;
 $$;
 
 revoke all on function public.operator_tenant_list() from public;
 revoke all on function public.list_billing_plans() from public;
+revoke all on function public.list_subscriptions() from public;
+revoke all on function public.list_invoices(uuid) from public;
 revoke all on function public.suspend_organization(uuid) from public;
 revoke all on function public.activate_organization(uuid) from public;
 revoke all on function public.archive_organization(uuid) from public;
@@ -282,9 +420,13 @@ revoke all on function public.assign_subscription(uuid, uuid, integer, date) fro
 revoke all on function public.record_invoice(uuid, bigint, date, text) from public;
 revoke all on function public.mark_invoice_paid(uuid) from public;
 revoke all on function public.set_operator_role(uuid, text) from public;
+revoke all on function public.platform_list_operators() from public;
+revoke all on function private.is_operator_admin() from public;
 
 grant execute on function public.operator_tenant_list() to authenticated;
 grant execute on function public.list_billing_plans() to authenticated;
+grant execute on function public.list_subscriptions() to authenticated;
+grant execute on function public.list_invoices(uuid) to authenticated;
 grant execute on function public.suspend_organization(uuid) to authenticated;
 grant execute on function public.activate_organization(uuid) to authenticated;
 grant execute on function public.archive_organization(uuid) to authenticated;
@@ -292,9 +434,13 @@ grant execute on function public.assign_subscription(uuid, uuid, integer, date) 
 grant execute on function public.record_invoice(uuid, bigint, date, text) to authenticated;
 grant execute on function public.mark_invoice_paid(uuid) to authenticated;
 grant execute on function public.set_operator_role(uuid, text) to authenticated;
+grant execute on function public.platform_list_operators() to authenticated;
+grant execute on function private.is_operator_admin() to authenticated;
 
 grant execute on function public.operator_tenant_list() to service_role;
 grant execute on function public.list_billing_plans() to service_role;
+grant execute on function public.list_subscriptions() to service_role;
+grant execute on function public.list_invoices(uuid) to service_role;
 grant execute on function public.suspend_organization(uuid) to service_role;
 grant execute on function public.activate_organization(uuid) to service_role;
 grant execute on function public.archive_organization(uuid) to service_role;
@@ -302,3 +448,5 @@ grant execute on function public.assign_subscription(uuid, uuid, integer, date) 
 grant execute on function public.record_invoice(uuid, bigint, date, text) to service_role;
 grant execute on function public.mark_invoice_paid(uuid) to service_role;
 grant execute on function public.set_operator_role(uuid, text) to service_role;
+grant execute on function public.platform_list_operators() to service_role;
+grant execute on function private.is_operator_admin() to service_role;

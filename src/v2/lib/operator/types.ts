@@ -21,9 +21,35 @@ export interface BillingPlan {
   price_minor: number;
 }
 
+export interface Subscription {
+  id: string;
+  organization_id: string;
+  organization_name: string;
+  plan_id: string | null;
+  plan_name: string | null;
+  seat_count: number;
+  status: string;
+  next_renewal_on: string | null;
+}
+
+export interface Invoice {
+  id: string;
+  organization_id: string;
+  organization_name: string;
+  subscription_id: string | null;
+  amount_minor: number;
+  status: 'pending' | 'paid' | 'void';
+  due_on: string | null;
+  paid_on: string | null;
+  reference: string | null;
+  created_at: string;
+}
+
 export interface OperatorAdapter {
   tenantList(): Promise<TenantRow[]>;
   listPlans(): Promise<BillingPlan[]>;
+  listSubscriptions(): Promise<Subscription[]>;
+  listInvoices(organizationId?: string): Promise<Invoice[]>;
   suspendOrganization(organizationId: string): Promise<void>;
   activateOrganization(organizationId: string): Promise<void>;
   archiveOrganization(organizationId: string): Promise<void>;

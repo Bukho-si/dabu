@@ -280,12 +280,20 @@ Migrations: `20261209040000_v2_suspension_guard.sql`,
   membership-officer writes at the database level while reads stay open.
 - Operator RPCs (platform operators only, metadata never member data):
   `operator_tenant_list` (name, template, seat count, status, derived
-  last-activity, plan), `list_billing_plans`, `suspend_organization`,
-  `activate_organization`, `archive_organization`, `assign_subscription`,
-  `record_invoice`, `mark_invoice_paid`, `set_operator_role`.
+  last-activity, plan), `list_billing_plans`, `list_subscriptions`,
+  `list_invoices`, `suspend_organization`, `activate_organization`,
+  `archive_organization`, `assign_subscription`, `record_invoice`,
+  `mark_invoice_paid`, `set_operator_role`.
 - `platform_operators.operator_role` (`owner` | `operator` | `support`);
   `billing_plans` (tiered bands, seeded with placeholder prices),
   `subscriptions`, `invoices` — manual SaaS billing, decoupled from group money.
+- Privilege matrix: `owner` = everything incl. `set_operator_role`;
+  `operator` = view + tenant lifecycle + billing writes; `support` = view only.
+  The first owner is bootstrapped (any operator may name the first owner when no
+  owner exists); the last owner cannot be demoted.
+- **Platform-catalogue exception:** `billing_plans` is the shared pricing
+  catalogue for the whole platform and intentionally has no `organization_id`
+  (it is not a tenant record). `subscriptions` and `invoices` are tenant-scoped.
 - Client access through `useOperator()` in `src/v2/lib/operator/useOperator.ts`.
 
 ## Definition of done for a screen

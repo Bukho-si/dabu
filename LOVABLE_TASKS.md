@@ -9,7 +9,7 @@ Apply verbatim, mirror to `drizzle/migrations`:
 
 1. `20261209030000_v2_join_backfill.sql` — `0209eb4f27dc` (backfill obligations for mid-cycle joins)
 2. `20261209040000_v2_suspension_guard.sql` — `92f11c235223` (suspend locks money writes)
-3. `20261209050000_v2_operator_hub.sql` — `022bc3f525e0` (tenant list, lifecycle, tiered billing)
+3. `20261209050000_v2_operator_hub.sql` — `bcf8cd7a00cd` (tenant list, lifecycle, tiered billing)
 
 ## 2. Build the Operator control room
 
