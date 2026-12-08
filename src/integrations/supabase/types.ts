@@ -591,6 +591,136 @@ export type Database = {
         }
         Relationships: []
       }
+      funeral_contributions: {
+        Row: {
+          amount_minor: number
+          channel: string
+          created_at: string
+          event_id: string
+          id: string
+          member_id: string
+          organization_id: string
+          paid_by_name: string | null
+          receipt_no: string | null
+          recorded_by: string
+          reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          channel: string
+          created_at?: string
+          event_id: string
+          id?: string
+          member_id: string
+          organization_id: string
+          paid_by_name?: string | null
+          receipt_no?: string | null
+          recorded_by: string
+          reference?: string | null
+        }
+        Update: {
+          amount_minor?: number
+          channel?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          member_id?: string
+          organization_id?: string
+          paid_by_name?: string | null
+          receipt_no?: string | null
+          recorded_by?: string
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funeral_contributions_organization_id_event_id_fkey"
+            columns: ["organization_id", "event_id"]
+            isOneToOne: false
+            referencedRelation: "funeral_events"
+            referencedColumns: ["organization_id", "id"]
+          },
+          {
+            foreignKeyName: "funeral_contributions_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      funeral_events: {
+        Row: {
+          created_at: string
+          created_by: string
+          deadline_at: string | null
+          deceased_name: string
+          disbursed_amount_minor: number
+          disbursed_at: string | null
+          disbursed_to_name: string | null
+          disbursement_reference: string | null
+          family_contact_name: string | null
+          family_contact_phone: string | null
+          id: string
+          notice_text: string | null
+          organization_id: string
+          public_token: string
+          status: string
+          target_per_member_minor: number
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          deadline_at?: string | null
+          deceased_name: string
+          disbursed_amount_minor?: number
+          disbursed_at?: string | null
+          disbursed_to_name?: string | null
+          disbursement_reference?: string | null
+          family_contact_name?: string | null
+          family_contact_phone?: string | null
+          id?: string
+          notice_text?: string | null
+          organization_id: string
+          public_token?: string
+          status?: string
+          target_per_member_minor: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          deadline_at?: string | null
+          deceased_name?: string
+          disbursed_amount_minor?: number
+          disbursed_at?: string | null
+          disbursed_to_name?: string | null
+          disbursement_reference?: string | null
+          family_contact_name?: string | null
+          family_contact_phone?: string | null
+          id?: string
+          notice_text?: string | null
+          organization_id?: string
+          public_token?: string
+          status?: string
+          target_per_member_minor?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funeral_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       invitations: {
         Row: {
           created_at: string
@@ -707,6 +837,7 @@ export type Database = {
           credit_minor: number
           debit_minor: number
           entry_id: string
+          event_id: string | null
           id: string
           member_id: string | null
           memo: string | null
@@ -721,6 +852,7 @@ export type Database = {
           credit_minor?: number
           debit_minor?: number
           entry_id: string
+          event_id?: string | null
           id?: string
           member_id?: string | null
           memo?: string | null
@@ -734,6 +866,7 @@ export type Database = {
           credit_minor?: number
           debit_minor?: number
           entry_id?: string
+          event_id?: string | null
           id?: string
           member_id?: string | null
           memo?: string | null
@@ -742,6 +875,13 @@ export type Database = {
           payment_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "journal_lines_event_fk"
+            columns: ["organization_id", "event_id"]
+            isOneToOne: false
+            referencedRelation: "funeral_events"
+            referencedColumns: ["organization_id", "id"]
+          },
           {
             foreignKeyName: "journal_lines_obligation_fk"
             columns: ["organization_id", "obligation_id"]
@@ -960,6 +1100,54 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      member_join_requests: {
+        Row: {
+          display_name: string | null
+          id: string
+          organization_id: string
+          phone: string | null
+          requested_at: string
+          review_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name?: string | null
+          id?: string
+          organization_id: string
+          phone?: string | null
+          requested_at?: string
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          display_name?: string | null
+          id?: string
+          organization_id?: string
+          phone?: string | null
+          requested_at?: string
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_join_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       member_profiles: {
         Row: {
@@ -1352,6 +1540,7 @@ export type Database = {
           currency: string
           id: string
           name: string
+          register_privacy: string
           status: string
           template: Database["public"]["Enums"]["org_template"]
           timezone: string
@@ -1365,6 +1554,7 @@ export type Database = {
           currency?: string
           id?: string
           name: string
+          register_privacy?: string
           status?: string
           template: Database["public"]["Enums"]["org_template"]
           timezone?: string
@@ -1377,6 +1567,7 @@ export type Database = {
           currency?: string
           id?: string
           name?: string
+          register_privacy?: string
           status?: string
           template?: Database["public"]["Enums"]["org_template"]
           timezone?: string
@@ -1857,13 +2048,30 @@ export type Database = {
         Args: { p_name: string; p_organization: string; p_phone?: string }
         Returns: string
       }
+      approve_join_request: {
+        Args: { p_line?: string; p_request: string }
+        Returns: string
+      }
       assign_line: {
         Args: { p_line: string; p_member: string; p_organization: string }
+        Returns: undefined
+      }
+      assign_role: {
+        Args: {
+          p_member: string
+          p_organization: string
+          p_role: Database["public"]["Enums"]["org_role"]
+        }
         Returns: undefined
       }
       backfill_personal_loan_interest: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      claim_ownership: { Args: { p_organization: string }; Returns: undefined }
+      close_funeral_event: {
+        Args: { p_event: string; p_organization: string }
+        Returns: undefined
       }
       create_invitation: {
         Args: {
@@ -1888,6 +2096,35 @@ export type Database = {
         }
         Returns: string
       }
+      disburse_funeral_funds: {
+        Args: {
+          p_amount_minor: number
+          p_event: string
+          p_organization: string
+          p_recipient_name: string
+          p_reference?: string
+        }
+        Returns: undefined
+      }
+      funeral_event_lines: {
+        Args: { p_event: string; p_organization: string }
+        Returns: {
+          collected_minor: number
+          line_id: string
+          line_name: string
+          member_count: number
+          paid_count: number
+        }[]
+      }
+      funeral_event_summary: {
+        Args: { p_event: string; p_organization: string }
+        Returns: {
+          paid_members: number
+          total_collected_minor: number
+          total_disbursed_minor: number
+          total_members: number
+        }[]
+      }
       get_member_statement: {
         Args: { _user_id: string }
         Returns: {
@@ -1897,6 +2134,24 @@ export type Database = {
           entry_type: string
           loan_balance: number
           savings_balance: number
+        }[]
+      }
+      get_public_funeral_event: {
+        Args: { p_token: string }
+        Returns: {
+          deadline_at: string
+          deceased_name: string
+          deposit_instructions: string
+          family_contact_name: string
+          family_contact_phone: string
+          notice_text: string
+          paid_members: number
+          society_name: string
+          status: string
+          target_per_member_minor: number
+          title: string
+          total_collected_minor: number
+          total_members: number
         }[]
       }
       has_any_admin_role: { Args: { _user_id: string }; Returns: boolean }
@@ -1910,6 +2165,14 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
       join_organization: { Args: { p_token: string }; Returns: string }
+      list_lines: {
+        Args: { p_organization: string }
+        Returns: {
+          id: string
+          member_count: number
+          name: string
+        }[]
+      }
       member_register: {
         Args: { p_organization: string }
         Returns: {
@@ -1919,6 +2182,8 @@ export type Database = {
           display_name: string
           due_on: string
           joined_at: string
+          line_id: string
+          line_name: string
           member_id: string
           phone: string
           status: string
@@ -1947,6 +2212,31 @@ export type Database = {
           p_starts_on: string
         }
         Returns: string
+      }
+      open_funeral_event: {
+        Args: {
+          p_deadline?: string
+          p_deceased_name: string
+          p_family_contact_name?: string
+          p_family_contact_phone?: string
+          p_notice_text?: string
+          p_organization: string
+          p_target_minor: number
+          p_title: string
+        }
+        Returns: string
+      }
+      organization_setup: {
+        Args: { p_organization: string }
+        Returns: {
+          committee_assigned: boolean
+          cycle_count: number
+          event_count: number
+          line_count: number
+          member_count: number
+          register_privacy: string
+          template: Database["public"]["Enums"]["org_template"]
+        }[]
       }
       platform_grant_operator: { Args: { p_user: string }; Returns: undefined }
       platform_list_operator_requests: {
@@ -1989,6 +2279,20 @@ export type Database = {
         Args: { _member_user_id: string }
         Returns: undefined
       }
+      record_funeral_contribution: {
+        Args: {
+          p_amount_minor: number
+          p_channel?: string
+          p_event: string
+          p_member: string
+          p_organization: string
+          p_paid_by?: string
+          p_reference?: string
+        }
+        Returns: {
+          receipt_no: string
+        }[]
+      }
       record_payment: {
         Args: {
           p_amount_minor: number
@@ -2001,8 +2305,21 @@ export type Database = {
           receipt_no: string
         }[]
       }
+      reinstate_member: {
+        Args: { p_member: string; p_organization: string }
+        Returns: undefined
+      }
+      reject_join_request: {
+        Args: { p_reason: string; p_request: string }
+        Returns: undefined
+      }
       reject_payment: {
         Args: { p_payment: string; p_reason: string }
+        Returns: undefined
+      }
+      request_join: { Args: { p_organization: string }; Returns: string }
+      set_register_privacy: {
+        Args: { p_mode: string; p_organization: string }
         Returns: undefined
       }
       submit_payment: {
@@ -2015,6 +2332,14 @@ export type Database = {
           p_reference?: string
         }
         Returns: string
+      }
+      suspend_member: {
+        Args: { p_member: string; p_organization: string }
+        Returns: undefined
+      }
+      transfer_ownership: {
+        Args: { p_new_owner: string; p_organization: string }
+        Returns: undefined
       }
       verify_payment: {
         Args: { p_allocations?: Json; p_payment: string }

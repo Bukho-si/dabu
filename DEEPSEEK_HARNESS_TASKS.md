@@ -6,31 +6,31 @@ Lovable's list for itself is `LOVABLE_TASKS.md`. Tick items here when merged.
 
 ## 1. Governance forward-fix (blocking)
 
-- [ ] `20261208092000_v2_governance.sql` failed atomically on apply:
+- [x] `20261208092000_v2_governance.sql` failed atomically on apply:
   `42P13 cannot change return type of existing function` — `member_register(uuid)`
   OUT parameters changed. Hint: `DROP FUNCTION member_register(uuid)` first.
-- [ ] Supply a **new** forward migration (do not edit applied files) that drops and
+- [x] Supply a **new** forward migration (do not edit applied files) that drops and
   recreates `member_register` with line fields, then restores `grant execute`.
-- [ ] Nothing from governance landed: `member_join_requests`,
+- [x] Nothing from governance landed: `member_join_requests`,
   `organizations.register_privacy` and the governance helpers are absent.
-- [ ] Send filename + checksum; Lovable applies verbatim and mirrors to `drizzle/migrations`.
+- [x] Send filename + checksum; Lovable applies verbatim and mirrors to `drizzle/migrations`.
 
 ## 2. Register shows no members before the first cycle
 
 Details: `docs/register-no-cycle-handover.md`.
 
-- [ ] In the same forward fix, replace `cross join cycles` with a member-preserving
+- [x] In the same forward fix, replace `cross join cycles` with a member-preserving
   join (`left join cycles c on true`): one member-only row with null cycle fields
   and null status when no cycle exists. No fake obligations, no "missed" status.
-- [ ] Keep tenant checks and Safe / Full transparency filtering inside the RPC.
-- [ ] Update `src/v2/lib/register/types.ts` and the mock for nullable cycle fields.
+- [x] Keep tenant checks and Safe / Full transparency filtering inside the RPC.
+- [x] Update `src/v2/lib/register/types.ts` and the mock for nullable cycle fields.
   The frontend `buildMatrix` already accepts these rows.
 
 ## 3. Funeral migration (after 1)
 
-- [ ] `20261208100000_v2_funeral.sql` was not attempted; it depends on the
+- [x] `20261208100000_v2_funeral.sql` was not attempted; it depends on the
   governance helpers. Confirm it still applies cleanly after the forward fix.
-- [ ] Then `20261208120000_v2_onboarding.sql`.
+- [x] Then `20261208120000_v2_onboarding.sql`.
 
 ## 4. Records and housekeeping
 
@@ -51,3 +51,10 @@ Details: `docs/register-no-cycle-handover.md`.
 - [ ] First real village funeral: open event, record cash across the three lines,
   watch per-line totals rise, hand over, close.
 - [ ] A real sign-up confirmation email clicked through to `/app`.
+
+## Done 2026-12-08 (Lovable)
+
+Applied verbatim after `3eae79e`, Drizzle copies byte-identical:
+governance `9ae9740c4eb6` (0008), funeral `4b5b9954cd3a` (0009), onboarding `fdcfed33485c` (0010).
+Verified: 3 new tables, 2050 account in both groups, setup/lines/funeral/join RPCs present.
+Note: `member_register` was dropped and recreated without an explicit grant; it relies on the default PUBLIC execute and its own membership check.
