@@ -112,3 +112,12 @@ Note: housekeeping restored the explicit authenticated `member_register` grant. 
 
 ## Loan limits on rules screen
 - [ ] Extend `useDocuments().setGroupRules` / types to pass `p_max_loan_pct_bps` and `p_max_loan_term_days` so Lovable can add the fields.
+
+## Proofs migration blocked (20261208210000_v2_proofs.sql, 3cdbd2bb188f) — NOT applied
+
+`storage.create_signed_url` does not exist in this database (checked `pg_proc`: no signing function in `storage`). Signed URLs on Cloud are made by the Storage API, not SQL. Applying would create an RPC that fails on every call, so it was held.
+Suggested fix: keep the permission check in SQL as `authorize_proof(p_organization, p_payment) returns text` (returns `proof_path` or raises `42501`/`22023`), then the client calls `supabase.storage.from('payment-proofs').createSignedUrl(path, 300)`. For committee members who are not the uploader, add a `storage.objects` SELECT policy on `payment-proofs` allowing committee of the payment's organisation (or move signing into an edge function).
+
+## Applied
+- [x] 20261208200000_v2_slots.sql (8a4f20ccc89a) → drizzle 0018. Members screen has a slots +/− control for treasurer/vice-treasurer.
+- [x] Loan cap and longest-loan fields wired on Constitution & rules.

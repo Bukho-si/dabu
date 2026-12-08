@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { parseInterestRateToBps } from '../stokfella/stokfella-utils';
 import { Link } from 'react-router-dom';
 import { FileText, Loader2, Plus, Archive, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -71,6 +72,8 @@ export default function Documents() {
                 <Fact label="Late penalty" value={formatMoney(docs.rules.late_penalty_minor, currency)} />
                 <Fact label="Benefit" value={formatMoney(docs.rules.benefit_minor, currency)} />
                 <Fact label="Beneficiary needed" value={docs.rules.beneficiary_required ? 'Yes' : 'No'} />
+                <Fact label="Loan cap" value={docs.rules.max_loan_pct_bps != null ? `${docs.rules.max_loan_pct_bps / 100}% of savings` : 'No limit'} />
+                <Fact label="Longest loan" value={docs.rules.max_loan_term_days != null ? `${docs.rules.max_loan_term_days} days` : 'No limit'} />
               </dl>
             )}
           </section>
@@ -170,6 +173,7 @@ function RulesDialog({ rules, onClose, onSave }: { rules: GroupRules; onClose: (
   const [f, setF] = useState({
     cycle_frequency: rules.cycle_frequency, amount: toMajor(rules.amount_per_member_minor), due_day: rules.due_day?.toString() ?? '',
     grace_days: String(rules.grace_days), penalty: toMajor(rules.late_penalty_minor), benefit: toMajor(rules.benefit_minor), beneficiary_required: rules.beneficiary_required,
+    loan_pct: rules.max_loan_pct_bps != null ? String(rules.max_loan_pct_bps / 100) : '', loan_days: rules.max_loan_term_days?.toString() ?? '',
   });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -182,9 +186,13 @@ function RulesDialog({ rules, onClose, onSave }: { rules: GroupRules; onClose: (
     if (amount === null || penalty === null || benefit === null) return setErr('Enter amounts like 50 or 50.00.');
     if (due !== null && (!Number.isInteger(due) || due < 1 || due > 31)) return setErr('Due day must be between 1 and 31.');
     if (!Number.isInteger(grace) || grace < 0) return setErr('Grace period must be 0 or more days.');
+    const loanPct = f.loan_pct.trim() === '' ? null : parseInterestRateToBps(f.loan_pct);
+    if (f.loan_pct.trim() !== '' && (loanPct === null || loanPct <= 0 || loanPct > 10000)) return setErr('Loan cap must be a percentage above 0 and up to 100, or left empty.');
+    const loanDays = f.loan_days.trim() === '' ? null : Number(f.loan_days);
+    if (loanDays !== null && (!Number.isInteger(loanDays) || loanDays < 1)) return setErr('Longest loan must be 1 or more days, or left empty.');
     setBusy(true); setErr(null);
     try {
-      await onSave({ cycle_frequency: f.cycle_frequency, amount_per_member_minor: amount, due_day: due, grace_days: grace, late_penalty_minor: penalty, benefit_minor: benefit, beneficiary_required: f.beneficiary_required });
+      await onSave({ max_loan_pct_bps: loanPct, max_loan_term_days: loanDays, cycle_frequency: f.cycle_frequency, amount_per_member_minor: amount, due_day: due, grace_days: grace, late_penalty_minor: penalty, benefit_minor: benefit, beneficiary_required: f.beneficiary_required });
       toast.success('Rules updated'); onClose();
     } catch (e) { setErr(friendlyError((e as Error).message)); }
     finally { setBusy(false); }
@@ -208,6 +216,9 @@ function RulesDialog({ rules, onClose, onSave }: { rules: GroupRules; onClose: (
           {field('grace_days', 'Grace days', 'numeric')}
           {field('penalty', 'Late penalty', 'decimal')}
           {field('benefit', 'Benefit paid', 'decimal')}
+          {field('loan_pct', 'Loan cap (% of savings)', 'decimal')}
+          {field('loan_days', 'Longest loan (days)', 'numeric')}
+          <p className="col-span-2 text-xs text-muted-foreground">Leave the loan fields empty for no limit.</p>
           <div className="col-span-2 flex items-center justify-between rounded-xl bg-muted p-3"><Label htmlFor="ben">Beneficiary required</Label><Switch id="ben" checked={f.beneficiary_required} onCheckedChange={(v) => setF({ ...f, beneficiary_required: v })} /></div>
         </div>
         {err && <ErrorBox message={err} />}

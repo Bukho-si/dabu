@@ -1659,6 +1659,7 @@ export type Database = {
           organization_id: string
           phone: string | null
           role: Database["public"]["Enums"]["org_role"]
+          slots: number
           status: Database["public"]["Enums"]["org_member_status"]
           updated_at: string
           user_id: string | null
@@ -1674,6 +1675,7 @@ export type Database = {
           organization_id: string
           phone?: string | null
           role?: Database["public"]["Enums"]["org_role"]
+          slots?: number
           status?: Database["public"]["Enums"]["org_member_status"]
           updated_at?: string
           user_id?: string | null
@@ -1688,6 +1690,7 @@ export type Database = {
           organization_id?: string
           phone?: string | null
           role?: Database["public"]["Enums"]["org_role"]
+          slots?: number
           status?: Database["public"]["Enums"]["org_member_status"]
           updated_at?: string
           user_id?: string | null
@@ -2697,6 +2700,10 @@ export type Database = {
           p_max_loan_term_days?: number
           p_organization: string
         }
+        Returns: undefined
+      }
+      set_member_slots: {
+        Args: { p_member: string; p_organization: string; p_slots: number }
         Returns: undefined
       }
       set_register_privacy: {
