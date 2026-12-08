@@ -3,26 +3,30 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
-## 1. Apply the one remaining migration
+## 1. Nothing left to apply
 
-`20261208161000_v2_stokfella.sql` — checksum `123a20b1dc3a`
+All 28 migrations are applied and mirrored (`drizzle/migrations/0000`–`0027`).
+`20261208161000_v2_stokfella.sql` (`123a20b1dc3a`) went in as `0015`, the Stokfella
+launcher card is Live, and the group-home gain-side links are on.
 
-This turns on the Stokfella gain side: `rounds`, `create_round`, `close_round`,
-`list_rounds`, and `disburse_to_member`. Everything else (core through loans and
-operator names) is already applied.
+## 2. Walk the journeys with a real account
 
-## 2. Link Stokfella into the module launcher
+The system is feature-complete. What is missing is not code — it is a person
+using it:
 
-The rounds / payout / loan / repayment screens already exist under
-`src/v2/pages/stokfella/` and call `useStokfella()`. Once the migration above
-applies, link them from the group home and the module launcher so the "Stokfella"
-rectangle is live, not coming soon.
+- [ ] Two accounts, each creating its own group, then the isolation read-back.
+- [ ] One contribution submitted and verified, then read on the statement.
+- [ ] One funeral or emergency event: open, collect across the lines, hand over, close.
+- [ ] One round: create, collect, pay a member out of their own savings.
+- [ ] One loan: issue, repay, penalise, mark defaulted, read the history.
+- [ ] One exit: settle a resigning member with the offset and payout channel choices.
 
-## 3. Verify
+## 3. Keep the suite honest
 
-Run the unit tests (`v2-stokfella-loans.test.ts` and the others) and walk one
-signed-in round journey: create a round, record a contribution, pay out a member,
-issue and repay a loan. Report results.
+- [ ] 10 legacy Hustlers Fund role-matrix tests fail (pre-existing). Either fix
+      the legacy role matrix or retire those assertions so the suite is green.
+- [ ] Later, not blocking: monthly accrual journal entries for
+      `monthly_accruing` interest (currently computed on read).
 
 Everything else on the previous list is done and applied.
 
@@ -44,3 +48,10 @@ Still open:
 - Walk each journey with a real treasurer account (none tested with real accounts yet).
 - Later, not blocking: monthly accrual journal entries for `monthly_accruing` interest (currently computed on read).
 - 10 legacy Hustlers Fund role tests fail (pre-existing, unrelated to v2).
+
+## Housekeeping — 2026-12-08 20:10 UTC (Lovable)
+
+Refreshed this file and `DEEPSEEK_HARNESS_TASKS.md`: the old stokfella apply and
+linking items are closed (applied as `0015`, launcher Live), and the stale
+backend blockers are archived with their checksums. `DABU_MAP.md` now lists every
+module at its real status.

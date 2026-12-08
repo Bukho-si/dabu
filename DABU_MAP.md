@@ -79,9 +79,15 @@ The platform console (`/platform`) is owner-only and never part of this journey.
 | Tenancy | one person, many groups; active-group context; invites | Groups, Create, Join, Group home | `organizations`, `organization_members`, `invitations`, `create_organization`, `create_invitation`, `join_organization` | ✅ |
 | Ledger | one balanced journal per group; the only place balances live | (none user-facing) | `accounts`, `journal_entries`, `journal_lines`, `private.post_entry` | ✅ |
 | Contributions pool | cycles, obligations, member payments, officer verification, statements | Cycles, Contribute, Verify, Statement | `cycles`, `obligations`, `org_payments`, `payment_allocations`, the four pool RPCs, `member_statement` | 🧭 |
-| Loans | borrow from the pool, repay with principal/interest split | — | `loans`, schedules, repayment and accrual postings | ⬜ |
-| Community funeral (formerly village) | one-off event, cash/bank receipts, handover, close | event dashboard, per-line tracker, public `/f/:token` page | `funeral_events`, `funeral_contributions`, account `2050`, `useFuneral`, `get_public_funeral_event` | 🧭 |
-| Burial society | recurring dues, member registry, statements, no custody | register (member × cycle), add member, record cash | `add_member`, `record_payment`, `member_register` | 🧭 |
+| Defaults & arrears | line-by-line arrears register per cycle, WhatsApp-ready | Reports → Defaults tab | `treasurer_arrears_register` | 🧭 |
+| Loans | borrow from the pool, repay with principal/interest split, penalise, default, full history | Loans (issue, repay, penalty, mark defaulted, history timeline) | `org_loans`, `org_loan_repayments`, `issue_loan`, `record_loan_repayment`, `record_loan_penalty`, `mark_loan_defaulted`, `loan_history`, `group_rules` loan caps | 🧭 |
+| Stokfella rounds | cash pools and rotating rounds, paid out of a member's own savings | Stokfella | `rounds`, `create_round`, `close_round`, `list_rounds`, `disburse_to_member` | 🧭 |
+| Committee, roles & lines | who may do what; named lines inside one group | Members, Roles, Lines, join-request approvals | `lines`, `member_join_requests`, `create_line`, `assign_line`, `assign_role`, `request_join`, `approve_join_request`, `suspend_member`, `transfer_ownership` | 🧭 |
+| Community funeral (formerly village) | one-off funeral or emergency collection, cash/bank receipts, handover, close | event dashboard, per-line tracker, public `/f/:token` page | `funeral_events` (`kind`), `funeral_contributions`, account `2050`, `useFuneral`, `get_public_funeral_event` | 🧭 |
+| Burial society | recurring dues, member registry, statements, no custody | register (member × cycle), add member, record cash, end membership | `add_member`, `record_payment`, `member_register`, `settle_member_exit` | 🧭 |
+| Documents & rules | constitution, notices, and the group's money rules | Constitution & rules | `documents`, `group_rules`, `create_document`, `set_group_rules` | 🧭 |
+| Treasurer reports | trial balance, cash book, outstanding loans, audit trail | Reports (committee, read-only) | `treasurer_trial_balance`, `treasurer_cash_book`, `treasurer_outstanding_loans`, `treasurer_audit` | 🧭 |
+| Onboarding checklist | one guided first run per group type | Group home checklist | `organization_setup`, `list_lines` | 🧭 |
 | Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
 | Platform | billing, directory, support access | owner console: dashboards, approvals, operators | `platform_operators`, `platform_operator_requests`, the seven platform RPCs | 🧭 |
 
@@ -122,12 +128,23 @@ flowchart LR
   J --> S[member_statement reads<br/>journal + obligations]
 ```
 
-Posting rules (contributions only, for now):
+Posting rules:
 
 | Event | Debit | Credit |
 |---|---|---|
 | Verified contribution | Bank (1010) / Cash (1020) | Member savings (2010) |
-| Overpayment | Bank / Cash | Member credit (2020) |
+| Overpayment / paid ahead | Bank / Cash | Member credit (2020) |
+| `open_cycle` with credit available | Member credit (2020) | — (obligation settled or reduced) |
+| Joining fee captured | Bank / Cash | Joining fees (4030) |
+| Funeral or emergency collection in | Bank / Cash | Funeral events held (2050) |
+| Funeral handover | Funeral events held (2050) | Bank / Cash |
+| Loan issued | Loan book (1300) | Bank / Cash |
+| Loan repaid | Bank / Cash | Principal (1300) + Interest income (4010) |
+| Loan penalty | — | extra interest, recognised as income (4010) on payment or offset |
+
+Savings (2010) and loan debt (1300/1310) are separate balance-sheet items: a
+statement shows both, and nothing is auto-offset. Only treasurer and
+vice-treasurer move money; everyone else is read-only on funds.
 
 ## The core data shape
 
@@ -159,8 +176,10 @@ erDiagram
 
 - ✅ means the schema is applied and the screen is reachable; not that every
   edge case is certified.
-- 🧭 means the code and schema are in, but no real multi-account journey has run
-  end to end yet.
+- 🧭 means the code and schema are in and the screen is reachable, but no real
+  multi-account journey has run end to end yet. Every module except Earnings is
+  currently in this state: the database is applied and the screens are built,
+  and what is left is a live society walking through them.
 - ⬜ means the module exists only as intent — do not build screens against
   tables that are not applied yet.
 
