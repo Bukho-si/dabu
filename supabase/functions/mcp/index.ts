@@ -3,18 +3,18 @@
 // supabase function: mcp
 // Bundled from src/lib/mcp/index.ts by @lovable.dev/mcp-js.
 // src/lib/mcp/index.ts
-import { auth, defineMcp } from "npm:@lovable.dev/mcp-js@0.24.0";
+import { auth, defineMcp, type ToolContext, type ToolHandlerResult } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/mcp/tools/get-wallet-balances.ts
 import { defineTool } from "npm:@lovable.dev/mcp-js@0.24.0";
 
 // src/lib/mcp/supabase.ts
 import { createClient } from "npm:@supabase/supabase-js@^2.90.1";
-function runtimeEnv(name) {
-  const runtime = globalThis;
+function runtimeEnv(name: string): string | undefined {
+  const runtime = globalThis as typeof globalThis & { process?: { env?: Record<string, string | undefined> } };
   return runtime.Deno?.env?.get?.(name) ?? runtime.process?.env?.[name];
 }
-function configuredEnv(names) {
+function configuredEnv(names: readonly string[]): string | undefined {
   for (const name of names) {
     const value = runtimeEnv(name)?.trim();
     if (value) return value;
@@ -50,7 +50,7 @@ function supabasePublishableKey() {
     "SUPABASE_PUBLISHABLE_KEY, SUPABASE_PUBLISHABLE_KEYS, or SUPABASE_ANON_KEY is required"
   );
 }
-function supabaseForUser(ctx) {
+function supabaseForUser(ctx: ToolContext) {
   const token = ctx.getToken();
   if (!token) throw new Error("supabaseForUser requires a verified OAuth token");
   return createClient(supabaseProjectUrl(), supabasePublishableKey(), {
@@ -58,22 +58,22 @@ function supabaseForUser(ctx) {
     auth: { persistSession: false, autoRefreshToken: false }
   });
 }
-function notAuthenticated() {
+function notAuthenticated(): ToolHandlerResult {
   return {
     content: [{ type: "text", text: "Not authenticated. Sign in to Hustlers Fund first." }],
     isError: true
   };
 }
-function toolError(message) {
+function toolError(message: string): ToolHandlerResult {
   return { content: [{ type: "text", text: message }], isError: true };
 }
-function jsonResult(payload) {
+function jsonResult(payload: Record<string, unknown>): ToolHandlerResult {
   return {
     content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
     structuredContent: payload
   };
 }
-var currency = (value) => `R${Number(value ?? 0).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+var currency = (value: unknown) => `R${Number(value ?? 0).toLocaleString("en-ZA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 // src/lib/mcp/tools/get-wallet-balances.ts
 var get_wallet_balances_default = defineTool({
