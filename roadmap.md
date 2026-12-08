@@ -221,3 +221,12 @@ The two-account pool journey and isolation check remain open human steps.
 - Note to co-developer: `src/v2/lib/register` `recordPayment` gained an optional `paidOn` (passes `p_paid_on`) — Lovable edit in your area, needed for the backdate picker.
 - [ ] Later (not blocking): monthly accruing interest is computed on read; add monthly accrual journal entries if a group runs it.
 - [ ] Walk each with a real treasurer account.
+
+## 2026-12-08 20:10 UTC — status refresh, nothing applied
+- [x] Confirmed the whole stack is applied: 28 migrations, drizzle `0000`–`0027`, checksums recomputed from the repo and matched (`DEEPSEEK_HARNESS_TASKS.md` carries the table).
+- [x] Cleaned `DEEPSEEK_HARNESS_TASKS.md`: resolved loans / governance / stokfella / proofs / review-note blockers moved to an archive; only the open items remain (anon EXECUTE revoke on `member_register` and `detach_deleted_users`, `APPLIED.md` housekeeping, monthly accrual entries, and the human walks).
+- [x] Refreshed `DABU_MAP.md`: loans, stokfella, committee/lines, documents & rules, reports and the onboarding checklist now show at their real status, and the posting table covers 2020 advances, 4030 joining fee, 2050 funeral, and loan issue/repayment/penalty.
+- [x] Closed the stale stokfella items in `LOVABLE_TASKS.md`.
+- [ ] Human: two-account isolation, first verified contribution, first funeral, first round, first loan, first exit. No code left blocking them.
+
+- 2026-12-08: Live walkthrough done with two test accounts — isolation PASSED; contribution, register, funeral, round, loan journeys pass. Fixed: group screens stuck loading for members of 2+ groups. Open (co-dev): late-added members not obligated for already-open cycles; confirm loan cap with savings 0.

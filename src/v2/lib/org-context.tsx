@@ -73,13 +73,16 @@ export function OrgProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!activeMembership) return;
-    setActiveId(activeMembership.organization_id);
+    // Keep a valid choice made meanwhile (e.g. a deep link) instead of overwriting it with a stale fallback.
+    setActiveId((prev) =>
+      prev && memberships.some((m) => m.organization_id === prev) ? prev : activeMembership.organization_id,
+    );
     try {
       localStorage.setItem(ACTIVE_ORG_KEY, activeMembership.organization_id);
     } catch {
       // storage can be unavailable in private mode; the in-memory state is enough
     }
-  }, [activeMembership]);
+  }, [activeMembership, memberships]);
 
   const refresh = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: membershipKey(user?.id) });
