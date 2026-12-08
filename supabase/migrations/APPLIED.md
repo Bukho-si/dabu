@@ -43,6 +43,8 @@ Rules:
 | `20261209010000_v2_emergency_fees.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `ea010c453af8` |
 | `20261209020000_v2_realtime.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `4cff04754157` |
 | `20261209030000_v2_join_backfill.sql` | v2 project (`c--220ddd3a…`) | pending | — | `0209eb4f27dc` |
+| `20261209040000_v2_suspension_guard.sql` | v2 project (`c--220ddd3a…`) | pending | — | `92f11c235223` |
+| `20261209050000_v2_operator_hub.sql` | v2 project (`c--220ddd3a…`) | pending | — | `022bc3f525e0` |
 
 ## Verification after applying
 

@@ -88,6 +88,7 @@ The platform console (`/platform`) is owner-only and never part of this journey.
 | Documents & rules | constitution, notices, and the group's money rules | Constitution & rules | `documents`, `group_rules`, `create_document`, `set_group_rules` | 🧭 |
 | Treasurer reports | trial balance, cash book, outstanding loans, audit trail | Reports (committee, read-only) | `treasurer_trial_balance`, `treasurer_cash_book`, `treasurer_outstanding_loans`, `treasurer_audit` | 🧭 |
 | Onboarding checklist | one guided first run per group type | Group home checklist | `organization_setup`, `list_lines` | 🧭 |
+| Operator hub | multi-tenant directory, suspend/activate/archive, tiered SaaS billing | operator control room | `operator_tenant_list`, `suspend/activate/archive_organization`, `assign_subscription`, `record_invoice`, `billing_plans`, `subscriptions`, `invoices` | 🧭 |
 | Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
 | Platform | billing, directory, support access | owner console: dashboards, approvals, operators | `platform_operators`, `platform_operator_requests`, the seven platform RPCs | 🧭 |
 

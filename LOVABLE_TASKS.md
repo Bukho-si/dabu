@@ -3,17 +3,35 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
-## 1. One migration left to apply
+## 1. Three migrations left to apply (in order)
 
-All migrations through `drizzle/migrations/0027` are applied. Apply this one,
-verbatim, and mirror to drizzle:
+Apply verbatim, mirror to `drizzle/migrations`:
 
-`20261209030000_v2_join_backfill.sql` — checksum `0209eb4f27dc`
+1. `20261209030000_v2_join_backfill.sql` — `0209eb4f27dc` (backfill obligations for mid-cycle joins)
+2. `20261209040000_v2_suspension_guard.sql` — `92f11c235223` (suspend locks money writes)
+3. `20261209050000_v2_operator_hub.sql` — `022bc3f525e0` (tenant list, lifecycle, tiered billing)
 
-It backfills obligations when a member is added with a join date on or before an
-already-open cycle's start, so they read ❌/✅ instead of 🅾️ and their cash
-counts for the week. No screen change needed; the register/record-cash flows are
-unchanged.
+## 2. Build the Operator control room
+
+From `useOperator()` in `src/v2/lib/operator/useOperator.ts`:
+
+- **Tenant directory** — list every society (name, template, seat count, status,
+  derived last-activity, plan) with suspend / activate / archive actions.
+- **Billing** — list plans (tiered bands), assign a plan + seat snapshot,
+  record an invoice and mark it paid. Manual tracking only — no gateway yet.
+- **Operators** — show and change operator roles (owner / operator / support).
+
+The operator screen shows tenant metadata only; there is no member-level data in
+any operator RPC.
+
+## 3. Keep the suite honest
+
+- [ ] 10 legacy Hustlers Fund role-matrix tests fail (pre-existing). Either fix
+      the legacy role matrix or retire those assertions.
+- [ ] Later, not blocking: monthly accrual journal entries for
+      `monthly_accruing` interest (currently computed on read).
+
+Everything else on the previous list is done and applied.
 
 ## 2. Walk the journeys with a real account
 

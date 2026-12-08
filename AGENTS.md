@@ -270,6 +270,24 @@ Migrations: `20261209000000_v2_backdating.sql`,
 - Realtime is enabled on `org_payments`, `cycles` and `obligations`. The client
   subscribes with an `organization_id=eq.<orgId>` filter; RLS still applies.
 
+## Operator hub contract (multi-tenant management + SaaS billing)
+
+Migrations: `20261209040000_v2_suspension_guard.sql`,
+`20261209050000_v2_operator_hub.sql`.
+
+- `private.is_org_active`; `is_money_officer` and `is_member_officer` now also
+  require the organisation to be active, so suspending a society locks money and
+  membership-officer writes at the database level while reads stay open.
+- Operator RPCs (platform operators only, metadata never member data):
+  `operator_tenant_list` (name, template, seat count, status, derived
+  last-activity, plan), `list_billing_plans`, `suspend_organization`,
+  `activate_organization`, `archive_organization`, `assign_subscription`,
+  `record_invoice`, `mark_invoice_paid`, `set_operator_role`.
+- `platform_operators.operator_role` (`owner` | `operator` | `support`);
+  `billing_plans` (tiered bands, seeded with placeholder prices),
+  `subscriptions`, `invoices` — manual SaaS billing, decoupled from group money.
+- Client access through `useOperator()` in `src/v2/lib/operator/useOperator.ts`.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route
