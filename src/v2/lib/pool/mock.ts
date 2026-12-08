@@ -136,6 +136,6 @@ export const poolMockAdapter: PoolAdapter = {
   async signedProofUrl(_organizationId: string, paymentId: string): Promise<SignedProof> {
     const payment = payments.find((p) => p.id === paymentId);
     if (!payment) throw new Error('payment not found');
-    return { signed_url: `https://mock.local/proof/${payment.id}`, path: payment.proof_path ?? '' };
+    return { path: payment.proof_path ?? '' };
   },
 };

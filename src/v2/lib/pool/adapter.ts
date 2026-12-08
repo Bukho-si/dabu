@@ -101,6 +101,6 @@ export const poolAdapter: PoolAdapter = {
     });
     if (error) throw new Error(error.message);
     const row = Array.isArray(data) ? data[0] : data;
-    return row as SignedProof;
+    return { path: (row as { path: string })?.path ?? '' };
   },
 };

@@ -1,9 +1,12 @@
--- Dabu v2 — payment proof viewing (short-lived signed URL)
+-- Dabu v2 — payment proof access (authorize + return the path)
 --
--- Reuses the existing private `payment-proofs` storage bucket from the legacy
--- app. The treasurer (or the member who submitted) gets a short-lived signed
--- URL to open the deposit-slip image. The signed URL is generated server-side,
--- so it works for committee members regardless of the bucket's RLS.
+-- This project has no SQL signing function, so signed_proof_url only performs
+-- the permission check and returns the stored path. The app then creates the
+-- short-lived link itself with the storage-js client:
+--   supabase.storage.from('payment-proofs').createSignedUrl(path, 300)
+--
+-- Reuses the existing private `payment-proofs` bucket from the legacy app.
+-- Committee members or the submitting member may fetch the path.
 --
 -- Apply after 20261208200000_v2_slots.sql.
 
@@ -11,7 +14,7 @@ create or replace function public.signed_proof_url(
   p_organization uuid,
   p_payment uuid
 )
-returns table (signed_url text, path text)
+returns table (path text)
 language plpgsql
 security definer
 set search_path = ''
@@ -36,9 +39,7 @@ begin
     raise exception 'not allowed' using errcode = '42501';
   end if;
 
-  return query
-  select s.signed_url, v_path
-  from storage.create_signed_url('payment-proofs', v_path, 300) s;
+  return query select v_path;
 end;
 $$;
 

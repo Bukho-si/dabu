@@ -201,9 +201,10 @@ Migrations: `20261208200000_v2_slots.sql`, `20261208210000_v2_proofs.sql`.
 - `organization_members.slots` (default 1) scales what a member owes and is paid;
   `set_member_slots` (money officer, logged) changes it; `open_cycle` multiplies
   obligations by slots.
-- `signed_proof_url` returns a short-lived signed URL for a payment's deposit
-  slip from the private `payment-proofs` bucket (reused from legacy). The
-  treasurer opens it; the member who submitted may too. Upload path is
+- `signed_proof_url` authorizes the caller (committee or the submitting member)
+  and returns the stored path from the private `payment-proofs` bucket (reused
+  from legacy). The app creates the short-lived link itself with the storage-js
+  client (`createSignedUrl(path, 300)`). Upload path is
   `payment-proofs/<auth.uid()>/<file>`.
 
 ## Definition of done for a screen

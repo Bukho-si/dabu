@@ -77,7 +77,6 @@ export interface VerifyPaymentResult {
 }
 
 export interface SignedProof {
-  signed_url: string;
   path: string;
 }
 

@@ -33,7 +33,7 @@ Rules:
 | `20261208180000_v2_loan_policy.sql` | v2 project (`c--220ddd3a…`) | pending | — | `35ffc9229a4d` |
 | `20261208190000_v2_reports.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `389b8d8c88c9` |
 | `20261208200000_v2_slots.sql` | v2 project (`c--220ddd3a…`) | pending | — | `8a4f20ccc89a` |
-| `20261208210000_v2_proofs.sql` | v2 project (`c--220ddd3a…`) | pending | — | `3cdbd2bb188f` |
+| `20261208210000_v2_proofs.sql` | v2 project (`c--220ddd3a…`) | failed (no SQL signing fn); fixed in place, re-apply | — | `2a21403d3c2c` |
 
 ## Verification after applying
 
