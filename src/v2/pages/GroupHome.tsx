@@ -1,19 +1,22 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards, Users, MapPin, UsersRound, HeartHandshake } from 'lucide-react';
+import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards, Users, MapPin, UsersRound, HeartHandshake, FileText, CheckCircle2, Circle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Shell, ErrorBox } from '@/v2/components/Shell';
 import { BackLink } from '@/v2/components/BackLink';
 import { friendlyError } from '@/v2/components/countries';
 import { ROLE_LABELS, TEMPLATE_LABELS } from '@/v2/lib/types';
-import { canOpenCycle, canVerifyPayments } from '@/v2/pages/pool/pool-utils';
-import { canAssignRoles, isCommitteeRole } from '@/v2/pages/committee/committee-utils';
+import { canVerifyPayments } from '@/v2/pages/pool/pool-utils';
+import { isCommitteeRole } from '@/v2/pages/committee/committee-utils';
 import { usePoolPage } from '@/v2/pages/pool/usePoolPage';
+import { useOnboarding } from '@/v2/lib/onboarding/useOnboarding';
+import { buildChecklist } from '@/v2/pages/onboarding/checklist';
 
 export default function GroupHome() {
   const page = usePoolPage();
   const { pool, membership, isResolving, error, refresh, createInvitation, retryPool } = page;
+  const onboarding = useOnboarding(membership?.organization_id);
   const [token, setToken] = useState<string | null>(null);
   const [inviting, setInviting] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
@@ -54,12 +57,8 @@ export default function GroupHome() {
   }
 
   const org = membership.organization;
-  const nextSteps = [
-    ...(canInvite ? [{ label: 'Invite members', description: 'Create a one-time code to share with your people.', href: '#invite-members', icon: UserPlus }] : []),
-    ...(canOpenCycle(membership.role) ? [{ label: 'Open your first cycle', description: 'Set the contribution amount and due date.', href: `/app/${org.id}/cycles`, icon: CalendarRange }] : []),
-    ...(canAssignRoles(membership.role) ? [{ label: 'Set up your committee', description: 'Assign chairperson, secretary and treasurer responsibilities.', href: `/app/${org.id}/members`, icon: UsersRound }] : []),
-  ];
-  if (nextSteps.length === 0) nextSteps.push({ label: 'Make your first contribution', description: 'Submit your payment for the group to verify.', href: `/app/${org.id}/contribute`, icon: HandCoins });
+  const steps = onboarding.setup ? buildChecklist(onboarding.setup, membership.role) : [];
+  const allDone = steps.length > 0 && steps.every((x) => x.done);
 
   return (
     <Shell back={<BackLink />}>
@@ -72,6 +71,42 @@ export default function GroupHome() {
           <div><dt className="text-primary-foreground/60">Country</dt><dd className="font-semibold">{org.country}</dd></div>
         </dl>
       </section>
+
+      {!allDone && (
+        <section className="mt-4" aria-labelledby="setup-title">
+          <h2 id="setup-title" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Get your group started</h2>
+          {onboarding.isLoading ? (
+            <div className="mt-3 space-y-3" aria-busy="true"><Skeleton className="h-20 rounded-2xl" /><Skeleton className="h-20 rounded-2xl" /></div>
+          ) : onboarding.errors.setup ? (
+            <div className="mt-3"><ErrorBox message={onboarding.errors.setup.message} /></div>
+          ) : (
+            <ol className="mt-3 grid gap-3">
+              {steps.map((step, index) => {
+                const Mark = step.done ? CheckCircle2 : Circle;
+                const body = (
+                  <>
+                    <Mark className={`h-6 w-6 shrink-0 ${step.done ? 'text-emerald-600' : 'text-muted-foreground'}`} aria-hidden />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-semibold text-muted-foreground">Step {index + 1}{step.done ? ' · Done' : ''}</span>
+                      <span className={`mt-0.5 block font-semibold ${step.done ? 'text-muted-foreground line-through' : ''}`}>{step.label}</span>
+                      <span className="mt-0.5 block text-sm text-muted-foreground">{step.canAct || step.done ? step.description : 'Waiting for the committee member responsible.'}</span>
+                    </span>
+                    {step.canAct && !step.done && <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />}
+                  </>
+                );
+                const cls = 'flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+                return (
+                  <li key={step.key}>
+                    {!step.canAct || step.done ? <div className={cls}>{body}</div>
+                      : step.target.startsWith('#') ? <a href={step.target} className={cls}>{body}</a>
+                      : <Link to={`/app/${org.id}/${step.target}`} className={cls}>{body}</Link>}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+      )}
 
       {canInvite && (
         <section id="invite-members" aria-labelledby="invite-title" className="mt-4 scroll-mt-24 rounded-2xl bg-card p-5 shadow-sm">
@@ -103,6 +138,7 @@ export default function GroupHome() {
             { label: 'Village funeral', description: 'Open an event, collect by line and track the family fund', to: 'funeral', icon: HeartHandshake, visible: true },
             { label: 'Register', description: 'The line-by-line payment sheet — ✅ ❌ 🅾️', to: 'register', icon: Users, visible: true },
             { label: 'Village lines', description: 'Create sections and assign members', to: 'lines', icon: MapPin, visible: isCommitteeRole(membership.role) },
+            { label: 'Constitution & rules', description: 'Group documents and contribution rules', to: 'documents', icon: FileText, visible: true },
             { label: 'Members & committee', description: 'Join requests, roles, suspension and privacy', to: 'members', icon: UsersRound, visible: isCommitteeRole(membership.role) },
           ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
             <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -119,32 +155,7 @@ export default function GroupHome() {
           <div className="space-y-3" aria-busy="true"><Skeleton className="h-5 w-40" /><Skeleton className="h-24 rounded-2xl" /><Skeleton className="h-24 rounded-2xl" /></div>
         ) : pool.errors.cycles ? (
           <ErrorBox message={pool.errors.cycles.message} onRetry={() => void retryPool()} />
-        ) : pool.cycles.length === 0 ? (
-          <>
-            <h2 id="pool-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Get your group started</h2>
-            <ol className="mt-3 grid gap-3">
-              {nextSteps.map(({ label, description, href, icon: Icon }, index) => {
-                const content = (
-                  <>
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-semibold text-muted-foreground">Step {index + 1}</span>
-                      <span className="mt-0.5 block font-semibold">{label}</span>
-                      <span className="mt-0.5 block text-sm text-muted-foreground">{description}</span>
-                    </span>
-                    <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-                  </>
-                );
-                const className = 'flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
-                return (
-                  <li key={label}>
-                    {href.startsWith('#') ? <a href={href} className={className}>{content}</a> : <Link to={href} className={className}>{content}</Link>}
-                  </li>
-                );
-              })}
-            </ol>
-          </>
-        ) : (
+        ) : pool.cycles.length === 0 ? null : (
           <>
             <h2 id="pool-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Contribution pool</h2>
             <div className="mt-3 grid gap-3">

@@ -156,3 +156,10 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] Added regression tests for member-only rows and an empty authorised result.
 - [ ] Co-developer forward migration and nullable typed contract required; handover in `docs/register-no-cycle-handover.md`. Do not rewrite the applied register or pending governance migration. Library, RPC and privacy policy ownership unchanged.
 - [ ] Apply the supplied forward migration verbatim, verify the signed-in add/reload/cash receipt flow and privacy/isolation, then resolve the finding. Frontend preparation alone does not fix the live missing rows.
+
+## Documents & onboarding checklist (2026-12-08)
+- [x] Applied `20261208140000_v2_documents.sql` verbatim (sha256 `5e2fe3bca7fc…`) → `drizzle/migrations/0011_v2_documents.sql` (identical except missing final newline). Co-developer: copy row into `APPLIED.md`.
+- [x] Group home checklist driven by `useOnboarding()` / `organization_setup` per template (pool: cycle; burial: lines + cycle; funeral: event).
+- [x] `/app/:orgId/documents` — constitution / rules / notice versions, archive, structured contribution rules (owner/chair edit).
+- [ ] Walk one signed-in journey per template in the preview.
+- Note: legacy `roles*.test.ts` (10 tests) fail — pre-existing, legacy modules retired; not touched.

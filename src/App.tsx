@@ -57,6 +57,7 @@ import V2Register from "./v2/pages/register/Register";
 import V2Lines from "./v2/pages/committee/Lines";
 import V2Members from "./v2/pages/committee/Members";
 import V2Funeral from "./v2/pages/funeral/Funeral";
+import V2Documents from "./v2/pages/documents/Documents";
 import V2PublicFuneral from "./v2/pages/funeral/PublicFuneral";
 import V2PlatformLayout from "./v2/pages/platform/PlatformLayout";
 import V2PlatformDashboard from "./v2/pages/platform/Dashboard";
@@ -133,6 +134,7 @@ const App = () => (
               <Route path=":orgId/lines" element={<V2Lines />} />
               <Route path=":orgId/members" element={<V2Members />} />
               <Route path=":orgId/funeral" element={<V2Funeral />} />
+              <Route path=":orgId/documents" element={<V2Documents />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

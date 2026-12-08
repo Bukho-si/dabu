@@ -317,6 +317,54 @@ export type Database = {
           },
         ]
       }
+      documents: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          organization_id: string
+          status: string
+          title: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          organization_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          organization_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergency_contributor_payments: {
         Row: {
           amount: number
@@ -716,6 +764,54 @@ export type Database = {
             foreignKeyName: "funeral_events_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_rules: {
+        Row: {
+          amount_per_member_minor: number
+          beneficiary_required: boolean
+          benefit_minor: number
+          cycle_frequency: string
+          due_day: number | null
+          grace_days: number
+          late_penalty_minor: number
+          organization_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_per_member_minor?: number
+          beneficiary_required?: boolean
+          benefit_minor?: number
+          cycle_frequency?: string
+          due_day?: number | null
+          grace_days?: number
+          late_penalty_minor?: number
+          organization_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_per_member_minor?: number
+          beneficiary_required?: boolean
+          benefit_minor?: number
+          cycle_frequency?: string
+          due_day?: number | null
+          grace_days?: number
+          late_penalty_minor?: number
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_rules_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
             referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
@@ -2052,6 +2148,10 @@ export type Database = {
         Args: { p_line?: string; p_request: string }
         Returns: string
       }
+      archive_document: {
+        Args: { p_document: string; p_organization: string }
+        Returns: undefined
+      }
       assign_line: {
         Args: { p_line: string; p_member: string; p_organization: string }
         Returns: undefined
@@ -2072,6 +2172,15 @@ export type Database = {
       close_funeral_event: {
         Args: { p_event: string; p_organization: string }
         Returns: undefined
+      }
+      create_document: {
+        Args: {
+          p_content?: string
+          p_kind: string
+          p_organization: string
+          p_title: string
+        }
+        Returns: string
       }
       create_invitation: {
         Args: {
@@ -2125,6 +2234,18 @@ export type Database = {
           total_members: number
         }[]
       }
+      get_group_rules: {
+        Args: { p_organization: string }
+        Returns: {
+          amount_per_member_minor: number
+          beneficiary_required: boolean
+          benefit_minor: number
+          cycle_frequency: string
+          due_day: number
+          grace_days: number
+          late_penalty_minor: number
+        }[]
+      }
       get_member_statement: {
         Args: { _user_id: string }
         Returns: {
@@ -2165,6 +2286,18 @@ export type Database = {
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
       join_organization: { Args: { p_token: string }; Returns: string }
+      list_documents: {
+        Args: { p_organization: string }
+        Returns: {
+          content: string
+          id: string
+          kind: string
+          status: string
+          title: string
+          updated_at: string
+          version: number
+        }[]
+      }
       list_lines: {
         Args: { p_organization: string }
         Returns: {
@@ -2318,6 +2451,19 @@ export type Database = {
         Returns: undefined
       }
       request_join: { Args: { p_organization: string }; Returns: string }
+      set_group_rules: {
+        Args: {
+          p_amount_per_member_minor: number
+          p_beneficiary_required: boolean
+          p_benefit_minor: number
+          p_cycle_frequency: string
+          p_due_day: number
+          p_grace_days: number
+          p_late_penalty_minor: number
+          p_organization: string
+        }
+        Returns: undefined
+      }
       set_register_privacy: {
         Args: { p_mode: string; p_organization: string }
         Returns: undefined
