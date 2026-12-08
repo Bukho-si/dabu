@@ -230,3 +230,10 @@ The two-account pool journey and isolation check remain open human steps.
 - [ ] Human: two-account isolation, first verified contribution, first funeral, first round, first loan, first exit. No code left blocking them.
 
 - 2026-12-08: Live walkthrough done with two test accounts — isolation PASSED; contribution, register, funeral, round, loan journeys pass. Fixed: group screens stuck loading for members of 2+ groups. Open (co-dev): late-added members not obligated for already-open cycles; confirm loan cap with savings 0.
+
+## 2026-12-08 20:45 UTC — Operator control room handoff
+- [x] Read the uploaded handoff and LOVABLE_TASKS.md; all three source checksums match.
+- [x] Record preflight blockers in DEEPSEEK_HARNESS_TASKS.md; no SQL or app changes made.
+- [ ] Apply join-backfill, suspension guard, then operator hub verbatim. Blocked on co-developer correction/clarification: global plan exception, grant ordering, invoice/role reads and first-owner setup.
+- [ ] Build tenant lifecycle, plan assignment, manual invoice tracking and operator roles through useOperator. Blocked on corrected contract above.
+- [ ] Walk signed-in operator lifecycle/billing/role read-back and suspension enforcement. Blocked on application and screen delivery above.

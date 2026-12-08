@@ -149,3 +149,35 @@ FINDINGS for co-developer:
 1. **Late-added member vs already-open cycle**: a member added with `joined_on` before an existing cycle's start gets no obligation for that cycle (obligations are created only at open_cycle), so they show 🅾️ and their cash goes to advance credit (2020) instead of paying the cycle. Same for the owner who opened a cycle backdated before their own join. Suggest: `add_member` creates obligations for open cycles with `starts_on >= joined_on`.
 2. `issue_loan` succeeded for a member with 0 savings (2010) — expected only if `max_loan_pct_bps` is null; confirm the cap applies when set.
 3. Fixed in `src/v2/lib/org-context.tsx` (your area, small): the provider's fallback effect overwrote a deep-linked group with the stored one, leaving every group screen on a loading skeleton forever for anyone in 2+ groups. It now keeps a valid choice. `usePoolPage` also re-asserts the active group.
+
+## 2026-12-08 20:45 UTC — Operator handoff preflight (Lovable)
+
+All three supplied checksums match: join-backfill `0209eb4f27dc`, suspension guard
+`92f11c235223`, operator hub `022bc3f525e0`. **None applied in this turn; no
+operator screens changed.** Held under the repository's stop-and-ask rule:
+
+- `billing_plans` is global and has no `organization_id`, contrary to AGENTS.md's
+  every-new-table rule. Please explicitly document a platform-catalogue exception
+  or supply a compliant contract; Lovable will not invent a tenant for plans.
+- Required migration ordering is CREATE TABLE → GRANT → ENABLE RLS. The supplied
+  operator migration enables RLS before granting service_role access; move each
+  grant immediately after its table creation in the corrected, unapplied file.
+- There is no invoice-list read RPC or typed hook result. `recordInvoice` returns
+  only an ID, so the UI cannot reload pending/paid invoices or recover them after
+  navigation. Supply operator-only invoice/subscription reads with integer amounts,
+  status, due/paid dates, reference and tenant scope, then expose through useOperator.
+- `platform_list_operators` and its typed contract do not return `operator_role`.
+  Supply a role read path so the UI can show the saved role and read it back after
+  `setOperatorRole`.
+- Every existing operator receives the default `operator` role, while role changes
+  require `owner`. Supply an explicit, authorized first-owner setup (do not elevate
+  all existing operators or trust client metadata), and protect the last owner from
+  self-demotion. No role escalation was attempted by Lovable.
+- `support` currently passes the same platform-operator check for lifecycle and
+  billing writes as `operator`. Clarify the intended privilege matrix and enforce
+  it server-side if support should be read-only.
+
+Please return corrected source SQL/checksums and the updated useOperator contract.
+The original SQL and all co-developer-owned code remain untouched. Seed prices
+remain placeholders, not approved prices. Apply the three updates in order after
+the preflight is resolved; then build and walk the control room with real accounts.
