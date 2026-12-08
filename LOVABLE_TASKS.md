@@ -11,6 +11,15 @@ Applied verbatim as drizzle `0028`–`0030`; source checksums matched:
 2. `20261209040000_v2_suspension_guard.sql` — `92f11c235223` (suspend locks money writes)
 3. `20261209050000_v2_operator_hub.sql` — `bcf8cd7a00cd` (tenant list, lifecycle, tiered billing)
 
+## 1b. One migration left to apply
+
+`20261209060000_v2_security_fixes.sql` — `ace39c651e2b`
+
+Closes the three security follow-ups: operator access-management is owner-only
+(with a no-owner bootstrap and sole-owner revoke protection), `settle_member_exit`
+and the membership writes require an active organisation, and `set_operator_role`
+is serialized with a table lock.
+
 ## 2. Operator control room built and live-tested
 
 From `useOperator()` in `src/v2/lib/operator/useOperator.ts`:
