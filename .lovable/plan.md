@@ -1,77 +1,22 @@
+# Show Register members before the first cycle
 
-# Password Reset Feature
+## Confirmed issue
+The live `member_register` function combines members with cycles using a cross join. Two existing groups have active members and no cycles, so the function returns no rows. `useRegister()` passes that empty result to the screen: saved members disappear and treasurers cannot select them for cash recording.
 
-## Overview
-Add a "Forgot Password" flow to the Auth page so users can reset their password if they forget it. This uses the built-in authentication password reset functionality which sends an email with a secure reset link.
+The current screen wording has changed since the review, but the underlying fault remains. There is no fallback in the adapter. This finding is not resolved yet.
 
-## What Will Happen
+## Proposed fix
+1. **Co-developer: supply a forward migration and matching typed contract.** Make `member_register` return active, authorised members even when no cycles exist. Preserve tenant isolation and the intended Safe / Full transparency visibility rules. Do not edit previously applied migrations or expose members through an unrestricted fallback query.
+2. **Lovable: apply that migration verbatim.** Mirror the applied SQL into `drizzle/migrations` and record the checksum and outcome in `roadmap.md`; leave `APPLIED.md` to the co-developer.
+3. **Lovable: complete the Register presentation.** Keep names and line headings visible with no cycle columns; show the existing no-cycle message. Enable Record cash for treasurer/vice-treasurer when selectable members exist and loading has finished. Keep the genuine empty state for a result with no visible members. Continue to use `useRegister()` exclusively.
+4. **Verify before resolving the finding.** Add regression tests for members with zero cycles, normal cycle statuses, and visibility. Walk a signed-in test journey: add a member before opening a cycle, reload and see that member, then record cash as a treasurer and confirm the receipt and persisted result. Test ordinary-member privacy and cross-group exclusion. Mark the monitoring finding fixed only after the real flow passes.
 
-### User Flow
-1. User clicks "Forgot password?" link on the login form
-2. A dialog opens asking for their email address
-3. User enters email and clicks "Send Reset Link"
-4. They receive an email with a password reset link
-5. Clicking the link takes them to a page where they can set a new password
-6. After resetting, they're redirected to sign in
+## Technical details and coordination
+- Replace `cross join cycles c` with a member-preserving join (for example `left join cycles c on true`). With no cycle, return null cycle fields and no invented payment status or obligation amount.
+- Update the co-developer-owned `RegisterRow` contract and mock to allow nullable `cycle_id`, `cycle_sequence`, `due_on`, and no-cycle `status`. Keep the adapter's RPC-only read path.
+- `buildMatrix` already creates members before checking `cycle_id`; narrow nullable cycle/status fields when adding real cycle columns and cells. Never manufacture a cycle or payment status for an absent cycle.
+- Coordinate with the pending governance forward-fix: the live RPC still has the old return shape, while the repository expects line fields. Any return-shape change requires the co-developer's explicit drop/recreate and restored execution grants; do not independently repair the blocked governance migration.
+- No balance arithmetic, financial-write changes, new dependency, role expansion, legacy-route changes, or real-member test data.
 
-## Changes to Make
-
-### 1. Update Auth Hook (`src/hooks/useAuth.tsx`)
-Add a new `resetPassword` function that calls the authentication password reset method with proper redirect URL.
-
-### 2. Update Auth Page (`src/pages/Auth.tsx`)
-- Add a "Forgot password?" link below the password field in the login form
-- Create a dialog/modal for entering email to receive reset link
-- Handle the reset request with loading state and success/error feedback
-
-### 3. Create Reset Password Page (`src/pages/ResetPassword.tsx`)
-A new page at `/reset-password` that:
-- Detects the reset token from the URL (handled automatically by authentication)
-- Shows a form to enter new password + confirm password
-- Validates passwords match and meet requirements
-- Updates the password using the authentication session
-- Redirects to login on success
-
-### 4. Update App Routes (`src/App.tsx`)
-Add the new `/reset-password` route.
-
-## Technical Details
-
-```text
-+------------------+     +------------------+     +------------------+
-|   Auth Page      |     |  Email Inbox     |     | Reset Password   |
-|                  |     |                  |     |   Page           |
-|  [Forgot pwd?]---+---->| Reset link email +---->| Enter new pwd    |
-|                  |     |                  |     | [Submit]         |
-+------------------+     +------------------+     +--------+---------+
-                                                          |
-                                                          v
-                                                 +------------------+
-                                                 |  Auth Page       |
-                                                 |  (Sign in with   |
-                                                 |   new password)  |
-                                                 +------------------+
-```
-
-### Auth Hook Addition
-```typescript
-const resetPassword = async (email: string) => {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${window.location.origin}/reset-password`,
-  });
-  return { error: error as Error | null };
-};
-```
-
-### UI Components Used
-- Existing `Dialog` component for the forgot password modal
-- Existing `Input`, `Label`, `Button` components for form
-- Toast notifications for feedback
-
-## Files to Create/Modify
-| File | Action |
-|------|--------|
-| `src/hooks/useAuth.tsx` | Add `resetPassword` and `updatePassword` functions |
-| `src/pages/Auth.tsx` | Add forgot password link + dialog |
-| `src/pages/ResetPassword.tsx` | Create new page for setting new password |
-| `src/App.tsx` | Add `/reset-password` route |
+## Approval boundary
+Approval authorises the frontend work and handover, not rewriting the co-developer's migrations. Application and end-to-end verification wait for their reviewed forward migration and contract.
