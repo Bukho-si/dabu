@@ -162,6 +162,13 @@
       "when": 1796751892492,
       "tag": "0022_v2_fifo_exit",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796753400951,
+      "tag": "0023_v2_fixes",
+      "breakpoints": true
     }
   ]
 }

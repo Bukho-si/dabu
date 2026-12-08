@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { Check, Loader2, ShieldCheck, X } from 'lucide-react';
+import { Check, FileImage, Loader2, ShieldCheck, X } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
@@ -24,6 +25,27 @@ export default function Verify() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const lastAction = useRef(0);
+  const [slipFor, setSlipFor] = useState<string | null>(null);
+  const [slipError, setSlipError] = useState<{ id: string; message: string } | null>(null);
+
+  const viewSlip = async (payment: Payment) => {
+    if (slipFor) return;
+    setSlipFor(payment.id);
+    setSlipError(null);
+    const tab = window.open('', '_blank');
+    try {
+      const { path } = await pool.signedProofUrl(payment.id);
+      if (!path) throw new Error('No deposit slip was uploaded for this payment.');
+      const { data, error: signError } = await supabase.storage.from('payment-proofs').createSignedUrl(path, 300);
+      if (signError || !data?.signedUrl) throw new Error(signError?.message ?? 'Could not open the deposit slip.');
+      if (tab) tab.location.href = data.signedUrl; else window.location.assign(data.signedUrl);
+    } catch (cause) {
+      tab?.close();
+      setSlipError({ id: payment.id, message: friendlyError((cause as Error).message) });
+    } finally {
+      setSlipFor(null);
+    }
+  };
   const currency = membership?.organization.currency ?? 'ZAR';
   const allowed = membership ? canVerifyPayments(membership.role) : false;
   const submitted = pool.payments.filter((payment) => payment.status === 'submitted');
@@ -91,6 +113,8 @@ export default function Verify() {
                     <p className="shrink-0 text-lg font-extrabold">{formatMoney(payment.amount_minor, currency)}</p>
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-3 text-sm"><div><dt className="text-xs text-muted-foreground">Method</dt><dd className="mt-0.5 font-semibold">{PAYMENT_METHOD_LABELS[payment.method]}</dd></div><div><dt className="text-xs text-muted-foreground">Reference</dt><dd className="mt-0.5 break-words font-semibold">{payment.reference || 'Not supplied'}</dd></div></dl>
+                  {payment.proof_path && <Button variant="secondary" className="mt-4 h-11 w-full rounded-xl" disabled={slipFor !== null} onClick={() => void viewSlip(payment)}>{slipFor === payment.id ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <FileImage className="mr-1.5 h-4 w-4" />}View deposit slip</Button>}
+                  {slipError?.id === payment.id && <p role="alert" className="mt-2 text-sm text-destructive">{slipError.message}</p>}
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <Button variant="outline" className="h-11 rounded-xl" disabled={busy} onClick={() => openDialog(payment, 'reject')}><X className="mr-1.5 h-4 w-4" />Reject</Button>
                     <Button className="h-11 rounded-xl" disabled={busy} onClick={() => openDialog(payment, 'verify')}><Check className="mr-1.5 h-4 w-4" />Verify</Button>

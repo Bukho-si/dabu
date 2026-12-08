@@ -200,3 +200,8 @@ The two-account pool journey and isolation check remain open human steps.
 - [ ] Slots: answered (shares per member) — handed to co-developer.
 
 - 2026-12-08: Applied proofs (0019), member statuses (0020), rules/statements (0021), FIFO/exit (0022) verbatim. Built Defaults tab + WhatsApp copy, End membership dialog (offset + funeral toggles), statement loan block, loan penalty action. Open: co-dev review notes in DEEPSEEK_HARNESS_TASKS.md; proof slip view in Verify not yet wired.
+
+## 2026-12-08 fixes
+- [x] Applied `20261208234000_v2_fixes.sql` verbatim (`29404a39bd55`, Drizzle `0023`): per-obligation arrears in `member_statement`; penalties become extra interest (no 1310/4020 posting).
+- [x] Exit dialog: payout channel (cash / bank / mobile money).
+- [x] Verify: "View deposit slip" via `signedProofUrl` → `createSignedUrl(path, 300)`.
