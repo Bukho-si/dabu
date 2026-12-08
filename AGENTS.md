@@ -50,6 +50,20 @@ cannot follow these rules, stop and ask; do not improvise around them.
 
 Do not edit the other owner's area without a written note in the same change.
 
+## Housekeeping on every change (memory)
+
+Before pushing any change, the co-developer must:
+
+1. **Update `LOVABLE_TASKS.md`** with the exact next steps for Lovable — the
+   migrations to apply (filename + checksum, in order) and the screens to build.
+   Never leave it stale or listing already-done items.
+2. **Update `DABU_MAP.md`** so every module reflects its real status
+   (`✅` built and applied, `🧭` built awaiting real-data verification, `⬜`
+   planned), and the money-flow/posting table stays current.
+3. Record new migrations in `supabase/migrations/APPLIED.md` (filename,
+   checksum, date, environment), and mark them applied when Lovable reports a
+   clean apply.
+
 ## P1 contract (already written)
 
 Tables: `profiles`, `organizations`, `organization_members`, `invitations`,

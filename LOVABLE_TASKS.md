@@ -3,11 +3,17 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
-## 1. Nothing left to apply
+## 1. One migration left to apply
 
-All 28 migrations are applied and mirrored (`drizzle/migrations/0000`–`0027`).
-`20261208161000_v2_stokfella.sql` (`123a20b1dc3a`) went in as `0015`, the Stokfella
-launcher card is Live, and the group-home gain-side links are on.
+All migrations through `drizzle/migrations/0027` are applied. Apply this one,
+verbatim, and mirror to drizzle:
+
+`20261209030000_v2_join_backfill.sql` — checksum `0209eb4f27dc`
+
+It backfills obligations when a member is added with a join date on or before an
+already-open cycle's start, so they read ❌/✅ instead of 🅾️ and their cash
+counts for the week. No screen change needed; the register/record-cash flows are
+unchanged.
 
 ## 2. Walk the journeys with a real account
 
