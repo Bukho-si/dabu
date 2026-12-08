@@ -94,3 +94,8 @@ Applied verbatim after `3eae79e`, Drizzle copies byte-identical:
 governance `9ae9740c4eb6` (0008), funeral `4b5b9954cd3a` (0009), onboarding `fdcfed33485c` (0010).
 Verified: 3 new tables, 2050 account in both groups, setup/lines/funeral/join RPCs present.
 Note: housekeeping restored the explicit authenticated `member_register` grant. The remaining anonymous-grant cleanup is listed above.
+
+## Stokfella migration blocked (2026-12-08)
+
+- [x] `20261208160000_v2_loans.sql` (`c97a92d76b1a`) applied verbatim as Drizzle `0013`; `org_loans`, `org_loan_repayments`, accounts 1300/1310 on both orgs. Please record in `APPLIED.md`.
+- [ ] `20261208161000_v2_stokfella.sql` cannot apply: `create_round(..., p_purpose text default 'cash', p_frequency text default 'weekly', p_amount_minor bigint)` puts a required parameter after defaulted ones (Postgres 42P13). Move `p_amount_minor` before `p_purpose` (and update the grant/revoke signatures and `src/v2/lib/stokfella/adapter.ts` if it passes positionally), send a new checksum.

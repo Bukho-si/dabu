@@ -164,6 +164,7 @@ export default function GroupHome() {
                 { label: 'Make a contribution', description: 'Submit a payment for verification', to: 'contribute', icon: HandCoins, visible: true },
                 { label: 'Verify payments', description: 'Review member submissions', to: 'verify', icon: ShieldCheck, visible: canVerifyPayments(membership.role) },
                 { label: 'My statement', description: 'Savings, credit, arrears, and contributions', to: 'statement', icon: WalletCards, visible: true },
+                { label: 'Group loans', description: 'Loans against the pool and their repayments', to: 'loans', icon: HandCoins, visible: org.template === 'contribution_pool' },
               ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
                 <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>

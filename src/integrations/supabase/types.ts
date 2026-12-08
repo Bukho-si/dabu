@@ -1408,6 +1408,111 @@ export type Database = {
           },
         ]
       }
+      org_loan_repayments: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          id: string
+          interest_minor: number
+          loan_id: string
+          organization_id: string
+          paid_on: string
+          principal_minor: number
+          recorded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          id?: string
+          interest_minor: number
+          loan_id: string
+          organization_id: string
+          paid_on?: string
+          principal_minor: number
+          recorded_by: string
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          id?: string
+          interest_minor?: number
+          loan_id?: string
+          organization_id?: string
+          paid_on?: string
+          principal_minor?: number
+          recorded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_loan_repayments_organization_id_loan_id_fkey"
+            columns: ["organization_id", "loan_id"]
+            isOneToOne: false
+            referencedRelation: "org_loans"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
+      org_loans: {
+        Row: {
+          created_at: string
+          created_by: string
+          due_on: string
+          id: string
+          interest_rate_bps: number
+          issued_on: string
+          member_id: string
+          organization_id: string
+          principal_minor: number
+          repaid_interest_minor: number
+          repaid_principal_minor: number
+          status: string
+          total_interest_minor: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          due_on: string
+          id?: string
+          interest_rate_bps?: number
+          issued_on?: string
+          member_id: string
+          organization_id: string
+          principal_minor: number
+          repaid_interest_minor?: number
+          repaid_principal_minor?: number
+          status?: string
+          total_interest_minor?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          due_on?: string
+          id?: string
+          interest_rate_bps?: number
+          issued_on?: string
+          member_id?: string
+          organization_id?: string
+          principal_minor?: number
+          repaid_interest_minor?: number
+          repaid_principal_minor?: number
+          status?: string
+          total_interest_minor?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_loans_organization_id_member_id_fkey"
+            columns: ["organization_id", "member_id"]
+            isOneToOne: false
+            referencedRelation: "organization_members"
+            referencedColumns: ["organization_id", "id"]
+          },
+        ]
+      }
       org_notifications: {
         Row: {
           created_at: string
@@ -2289,6 +2394,17 @@ export type Database = {
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
+      issue_loan: {
+        Args: {
+          p_channel?: string
+          p_due_on: string
+          p_interest_rate_bps: number
+          p_member: string
+          p_organization: string
+          p_principal_minor: number
+        }
+        Returns: string
+      }
       join_organization: { Args: { p_token: string }; Returns: string }
       list_documents: {
         Args: { p_organization: string }
@@ -2425,6 +2541,19 @@ export type Database = {
           p_organization: string
           p_paid_by?: string
           p_reference?: string
+        }
+        Returns: {
+          receipt_no: string
+        }[]
+      }
+      record_loan_repayment: {
+        Args: {
+          p_amount_minor: number
+          p_channel?: string
+          p_interest_minor: number
+          p_loan: string
+          p_organization: string
+          p_principal_minor: number
         }
         Returns: {
           receipt_no: string

@@ -180,3 +180,5 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] Isolated signed-in 360 px journey passed with simulated API records: created a R75.25 round, recorded a R500 payout receipt, issued R1,000 at 10% (R100 interest), and recorded the R1,100 repayment. No real financial rows were written.
 - [ ] Keep the Stokfella launcher card and group-home gain-side links offline until the forward fixes apply, the repayment bounds are server-enforced, and the real money journey passes.
 - Ownership note: the co-developer’s migrations and `src/v2/lib/stokfella/` contract were consumed unchanged. New presentation code is under `src/v2/pages/stokfella/`; the shared route mount and tests are the only other application changes.
+
+- 2026-12-08: loans migration applied (0013); Group loans linked on pool groups. Stokfella rounds still blocked on create_round parameter order (see DEEPSEEK_HARNESS_TASKS.md).
