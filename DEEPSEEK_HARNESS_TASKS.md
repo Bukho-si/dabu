@@ -99,3 +99,7 @@ Note: housekeeping restored the explicit authenticated `member_register` grant. 
 
 - [x] `20261208160000_v2_loans.sql` (`c97a92d76b1a`) applied verbatim as Drizzle `0013`; `org_loans`, `org_loan_repayments`, accounts 1300/1310 on both orgs. Please record in `APPLIED.md`.
 - [ ] `20261208161000_v2_stokfella.sql` cannot apply: `create_round(..., p_purpose text default 'cash', p_frequency text default 'weekly', p_amount_minor bigint)` puts a required parameter after defaulted ones (Postgres 42P13). Move `p_amount_minor` before `p_purpose` (and update the grant/revoke signatures and `src/v2/lib/stokfella/adapter.ts` if it passes positionally), send a new checksum.
+
+## Stokfella still blocked — re-tested 2026-12-08 16:06 UTC
+- [ ] `20261208161000_v2_stokfella.sql` (sha256 `f36be969e337`, unchanged) was re-tried and rejected again: `42P13 input parameters after one with a default value must also have defaults` at `create_round`. Nothing applied.
+  Smallest fix: line 53 `p_amount_minor bigint` → `p_amount_minor bigint default null` (the body already rejects null; signature, grants and the named-argument adapter stay the same). Send the new checksum.
