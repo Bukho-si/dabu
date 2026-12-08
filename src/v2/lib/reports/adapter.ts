@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import type {
+  ArrearsRow,
   AuditRow,
   CashBookRow,
   OutstandingLoanRow,
@@ -33,5 +34,14 @@ export const reportsAdapter: ReportsAdapter = {
     const { data, error } = await db.rpc('treasurer_audit', { p_organization: organizationId, p_limit: limit });
     if (error) throw new Error(error.message);
     return (data ?? []) as unknown as AuditRow[];
+  },
+
+  async arrearsRegister(organizationId: string, cycleId?: string): Promise<ArrearsRow[]> {
+    const { data, error } = await db.rpc('treasurer_arrears_register', {
+      p_organization: organizationId,
+      p_cycle: cycleId ?? null,
+    });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as ArrearsRow[];
   },
 };

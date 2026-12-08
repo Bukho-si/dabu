@@ -67,5 +67,6 @@ export interface StokfellaAdapter {
   listLoans(organizationId: string): Promise<Loan[]>;
   issueLoan(input: IssueLoanInput): Promise<string>;
   recordRepayment(input: RecordRepaymentInput): Promise<{ receipt_no: string }>;
+  recordLoanPenalty(organizationId: string, loanId: string, penaltyMinor: number, memo?: string): Promise<void>;
   disburse(input: DisburseInput): Promise<{ receipt_no: string }>;
 }

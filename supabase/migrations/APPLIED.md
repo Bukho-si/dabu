@@ -34,6 +34,9 @@ Rules:
 | `20261208190000_v2_reports.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `389b8d8c88c9` |
 | `20261208200000_v2_slots.sql` | v2 project (`c--220ddd3a…`) | pending | — | `8a4f20ccc89a` |
 | `20261208210000_v2_proofs.sql` | v2 project (`c--220ddd3a…`) | pending (re-apply after storage-policy fix) | — | `0f3f1189c283` |
+| `20261208220000_v2_member_statuses.sql` | v2 project (`c--220ddd3a…`) | pending | — | `68cf8562895e` |
+| `20261208230000_v2_rules_statements.sql` | v2 project (`c--220ddd3a…`) | pending | — | `4c8815806831` |
+| `20261208233000_v2_fifo_exit.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5c828e53acb0` |
 
 ## Verification after applying
 

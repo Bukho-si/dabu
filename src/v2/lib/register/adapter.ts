@@ -31,6 +31,26 @@ export const registerAdapter: RegisterAdapter = {
     if (error) throw new Error(error.message);
   },
 
+  async settleMemberExit(
+    organizationId: string,
+    memberId: string,
+    reason: 'resigned' | 'deceased' | 'expelled',
+    offsetLoan = false,
+    openFuneralEvent = false,
+  ): Promise<{ payout_minor: number; receipt_no: string }> {
+    const { data, error } = await db.rpc('settle_member_exit', {
+      p_organization: organizationId,
+      p_member: memberId,
+      p_reason: reason,
+      p_offset_loan: offsetLoan,
+      p_open_funeral_event: openFuneralEvent,
+      p_channel: 'cash',
+    });
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return row as { payout_minor: number; receipt_no: string };
+  },
+
   async recordPayment(
     organizationId: string,
     memberId: string,

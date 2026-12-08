@@ -33,17 +33,25 @@ export function useReports(organizationId: string | undefined) {
     enabled,
   });
 
+  const arrears = useQuery({
+    queryKey: ['v2', 'reports', 'arrears', organizationId ?? 'none'],
+    queryFn: () => adapter.arrearsRegister(organizationId!),
+    enabled,
+  });
+
   return {
     trialBalance: trialBalance.data ?? [],
     cashBook: cashBook.data ?? [],
     outstandingLoans: outstandingLoans.data ?? [],
     audit: audit.data ?? [],
-    isLoading: trialBalance.isLoading || cashBook.isLoading || outstandingLoans.isLoading || audit.isLoading,
+    arrears: arrears.data ?? [],
+    isLoading: trialBalance.isLoading || cashBook.isLoading || outstandingLoans.isLoading || audit.isLoading || arrears.isLoading,
     errors: {
       trialBalance: trialBalance.error ?? null,
       cashBook: cashBook.error ?? null,
       outstandingLoans: outstandingLoans.error ?? null,
       audit: audit.error ?? null,
+      arrears: arrears.error ?? null,
     },
     isMock: MOCK,
   };

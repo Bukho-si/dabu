@@ -37,9 +37,21 @@ export interface AuditRow {
   after: Record<string, unknown> | null;
 }
 
+export interface ArrearsRow {
+  member_id: string;
+  full_name: string;
+  line_id: string | null;
+  line_name: string | null;
+  slots: number;
+  missed_cycles_count: number;
+  unpaid_cycle_sequences: string[];
+  total_arrears_minor: number;
+}
+
 export interface ReportsAdapter {
   trialBalance(organizationId: string): Promise<TrialBalanceRow[]>;
   cashBook(organizationId: string): Promise<CashBookRow[]>;
   outstandingLoans(organizationId: string): Promise<OutstandingLoanRow[]>;
   audit(organizationId: string, limit?: number): Promise<AuditRow[]>;
+  arrearsRegister(organizationId: string, cycleId?: string): Promise<ArrearsRow[]>;
 }

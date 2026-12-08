@@ -1,4 +1,5 @@
 import type {
+  ArrearsRow,
   AuditRow,
   CashBookRow,
   OutstandingLoanRow,
@@ -41,6 +42,21 @@ export const reportsMockAdapter: ReportsAdapter = {
   async audit(): Promise<AuditRow[]> {
     return [
       { created_at: '2026-12-08T09:00:00Z', actor_user_id: null, action: 'cycle.opened', entity: 'cycle', entity_id: 'c1', after: null },
+    ];
+  },
+
+  async arrearsRegister(): Promise<ArrearsRow[]> {
+    return [
+      {
+        member_id: 'm1',
+        full_name: 'Irene Mpofu',
+        line_id: 'l2',
+        line_name: 'Sipepa Line',
+        slots: 1,
+        missed_cycles_count: 2,
+        unpaid_cycle_sequences: ['3', '4'],
+        total_arrears_minor: 10000,
+      },
     ];
   },
 };

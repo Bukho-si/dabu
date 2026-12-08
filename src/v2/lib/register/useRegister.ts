@@ -31,6 +31,12 @@ export function useRegister(organizationId: string | undefined) {
     onSuccess: invalidate,
   });
 
+  const settleMemberExit = useMutation({
+    mutationFn: (args: { memberId: string; reason: 'resigned' | 'deceased' | 'expelled'; offsetLoan?: boolean; openFuneralEvent?: boolean }) =>
+      adapter.settleMemberExit(organizationId!, args.memberId, args.reason, args.offsetLoan, args.openFuneralEvent),
+    onSuccess: invalidate,
+  });
+
   const recordPayment = useMutation({
     mutationFn: (args: { memberId: string; amountMinor: number; method?: PaymentMethod; reference?: string }) =>
       adapter.recordPayment(organizationId!, args.memberId, args.amountMinor, args.method, args.reference),
@@ -44,6 +50,7 @@ export function useRegister(organizationId: string | undefined) {
     isMock: MOCK,
     addMember: addMember.mutateAsync,
     setMemberSlots: setMemberSlots.mutateAsync,
+    settleMemberExit: settleMemberExit.mutateAsync,
     recordPayment: recordPayment.mutateAsync,
   };
 }

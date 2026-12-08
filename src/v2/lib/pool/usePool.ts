@@ -80,8 +80,16 @@ export function usePool(organizationId: string | undefined) {
     statement: (statement.data ?? {
       savings_minor: 0,
       credit_minor: 0,
+      savings_balance_minor: 0,
+      advance_credit_minor: 0,
       arrears_minor: 0,
       contributions_minor: 0,
+      up_to_date: true,
+      principal_outstanding_minor: 0,
+      interest_outstanding_minor: 0,
+      loan_due_on: null,
+      loan_is_overdue: false,
+      loan_status: null,
     }) as MemberStatement,
     isLoading: cycles.isLoading || obligations.isLoading || payments.isLoading || statement.isLoading,
     errors: {

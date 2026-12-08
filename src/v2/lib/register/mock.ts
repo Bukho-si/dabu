@@ -72,6 +72,16 @@ export const registerMockAdapter: RegisterAdapter = {
     return;
   },
 
+  async settleMemberExit(
+    _organizationId: string,
+    memberId: string,
+    _reason: 'resigned' | 'deceased' | 'expelled',
+  ): Promise<{ payout_minor: number; receipt_no: string }> {
+    const idx = rows.findIndex((r) => r.member_id === memberId);
+    if (idx >= 0) rows.splice(idx, 1);
+    return { payout_minor: 0, receipt_no: 'R-00001' };
+  },
+
   async recordPayment(
     _organizationId: string,
     memberId: string,

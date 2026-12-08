@@ -21,6 +21,10 @@ export interface GroupRules {
   beneficiary_required: boolean;
   max_loan_pct_bps?: number | null;
   max_loan_term_days?: number | null;
+  loan_interest_model?: 'flat_simple' | 'monthly_accruing';
+  loan_late_penalty_minor?: number;
+  funeral_benefit_minor?: number;
+  funeral_waiting_period_days?: number;
 }
 
 export interface DocumentsAdapter {

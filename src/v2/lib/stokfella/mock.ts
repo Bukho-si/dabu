@@ -79,6 +79,11 @@ export const stokfellaMockAdapter: StokfellaAdapter = {
     return { receipt_no: 'R-00001' };
   },
 
+  async recordLoanPenalty(_organizationId: string, loanId: string, penaltyMinor: number): Promise<void> {
+    const loan = loans.find((l) => l.id === loanId);
+    if (loan) loan.total_interest_minor += penaltyMinor;
+  },
+
   async disburse(_input: DisburseInput): Promise<{ receipt_no: string }> {
     return { receipt_no: 'R-00001' };
   },

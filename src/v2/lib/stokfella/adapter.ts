@@ -74,6 +74,16 @@ export const stokfellaAdapter: StokfellaAdapter = {
     return row as { receipt_no: string };
   },
 
+  async recordLoanPenalty(organizationId: string, loanId: string, penaltyMinor: number, memo?: string): Promise<void> {
+    const { error } = await db.rpc('record_loan_penalty', {
+      p_organization: organizationId,
+      p_loan: loanId,
+      p_penalty_minor: penaltyMinor,
+      p_memo: memo ?? null,
+    });
+    if (error) throw new Error(error.message);
+  },
+
   async disburse(input: DisburseInput): Promise<{ receipt_no: string }> {
     const { data, error } = await db.rpc('disburse_to_member', {
       p_organization: input.organizationId,

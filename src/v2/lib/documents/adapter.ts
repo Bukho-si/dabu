@@ -63,6 +63,10 @@ export const documentsAdapter: DocumentsAdapter = {
       p_beneficiary_required: rules.beneficiary_required,
       p_max_loan_pct_bps: rules.max_loan_pct_bps,
       p_max_loan_term_days: rules.max_loan_term_days,
+      p_loan_interest_model: rules.loan_interest_model ?? 'flat_simple',
+      p_loan_late_penalty_minor: rules.loan_late_penalty_minor ?? 0,
+      p_funeral_benefit_minor: rules.funeral_benefit_minor ?? 0,
+      p_funeral_waiting_period_days: rules.funeral_waiting_period_days ?? 90,
     });
     if (error) throw new Error(error.message);
   },

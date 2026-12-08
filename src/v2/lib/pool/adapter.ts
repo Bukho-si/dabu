@@ -50,8 +50,22 @@ export const poolAdapter: PoolAdapter = {
   async memberStatement(organizationId: string): Promise<MemberStatement> {
     const { data, error } = await db.rpc('member_statement', { p_organization: organizationId });
     if (error) throw new Error(error.message);
-    const row = Array.isArray(data) ? data[0] : data;
-    return (row ?? { savings_minor: 0, credit_minor: 0, arrears_minor: 0, contributions_minor: 0 }) as MemberStatement;
+    const row = (Array.isArray(data) ? data[0] : data) as Record<string, unknown> | undefined;
+    const r = row ?? {};
+    return {
+      savings_minor: (r.savings_balance_minor as number) ?? 0,
+      credit_minor: (r.advance_credit_minor as number) ?? 0,
+      savings_balance_minor: (r.savings_balance_minor as number) ?? 0,
+      advance_credit_minor: (r.advance_credit_minor as number) ?? 0,
+      arrears_minor: (r.arrears_minor as number) ?? 0,
+      contributions_minor: (r.contributions_minor as number) ?? 0,
+      up_to_date: (r.up_to_date as boolean) ?? true,
+      principal_outstanding_minor: (r.principal_outstanding_minor as number) ?? 0,
+      interest_outstanding_minor: (r.interest_outstanding_minor as number) ?? 0,
+      loan_due_on: (r.loan_due_on as string) ?? null,
+      loan_is_overdue: (r.loan_is_overdue as boolean) ?? false,
+      loan_status: (r.loan_status as MemberStatement['loan_status']) ?? null,
+    };
   },
 
   async openCycle(input: OpenCycleInput): Promise<string> {

@@ -207,6 +207,36 @@ Migrations: `20261208200000_v2_slots.sql`, `20261208210000_v2_proofs.sql`.
   client (`createSignedUrl(path, 300)`). Upload path is
   `payment-proofs/<auth.uid()>/<file>`.
 
+## Banking-grade separation, arrears, exit and advances contract
+
+Migrations: `20261208220000_v2_member_statuses.sql` (enum only),
+`20261208230000_v2_rules_statements.sql`, `20261208233000_v2_fifo_exit.sql`.
+
+- `org_member_status` gains `resigned`, `deceased`, `expelled`. Members are
+  archived, never deleted.
+- `group_rules` gains `loan_interest_model` (`flat_simple` default |
+  `monthly_accruing`), `loan_late_penalty_minor`, `funeral_benefit_minor`,
+  `funeral_waiting_period_days`. `monthly_accruing` = simple interest on the
+  outstanding principal per whole month since issue.
+- `member_statement` returns separate `savings_balance_minor` (2010),
+  `advance_credit_minor` (2020), and `active_loan` columns with derived
+  `is_overdue` (due_on < today and outstanding > 0). 2010 is never offset
+  against 1300/1310 automatically.
+- `record_loan_penalty` (money officer) posts Dr 1310 / Cr 4020 and increases
+  the loan's outstanding interest.
+- `treasurer_arrears_register` lists open obligations past `due_on`, grouped by
+  line, with missed-cycle sequences and total arrears.
+- FIFO: `verify_payment` already allocates obligations oldest-first
+  (`order by due_on`); `record_payment` inherits it. `open_cycle` now draws down
+  advance credit (2020) against the new obligation (full → paid, partial →
+  reduces amount_due).
+- `settle_member_exit` (treasurer/owner) computes savings and outstanding loans,
+  optionally offsets the loan, pays the net, archives the member, and can open
+  the funeral event for a death.
+
+Client access: `useReports().arrears`, `useStokfella().recordLoanPenalty`,
+`useRegister().settleMemberExit`, and the reshaped `usePool().statement`.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route

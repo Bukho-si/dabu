@@ -20,6 +20,13 @@ export interface RegisterAdapter {
   listRegister(organizationId: string): Promise<RegisterRow[]>;
   addMember(organizationId: string, name: string, phone?: string): Promise<string>;
   setMemberSlots(organizationId: string, memberId: string, slots: number): Promise<void>;
+  settleMemberExit(
+    organizationId: string,
+    memberId: string,
+    reason: 'resigned' | 'deceased' | 'expelled',
+    offsetLoan?: boolean,
+    openFuneralEvent?: boolean,
+  ): Promise<{ payout_minor: number; receipt_no: string }>;
   recordPayment(
     organizationId: string,
     memberId: string,

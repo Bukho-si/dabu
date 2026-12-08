@@ -43,10 +43,20 @@ export interface Payment {
 }
 
 export interface MemberStatement {
+  /** @deprecated alias of savings_balance_minor */
   savings_minor: number;
+  /** @deprecated alias of advance_credit_minor */
   credit_minor: number;
+  savings_balance_minor: number;
+  advance_credit_minor: number;
   arrears_minor: number;
   contributions_minor: number;
+  up_to_date: boolean;
+  principal_outstanding_minor: number;
+  interest_outstanding_minor: number;
+  loan_due_on: string | null;
+  loan_is_overdue: boolean;
+  loan_status: 'active' | 'repaid' | 'defaulted' | null;
 }
 
 export interface OpenCycleInput {

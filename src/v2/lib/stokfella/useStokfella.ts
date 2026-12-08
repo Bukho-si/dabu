@@ -50,6 +50,12 @@ export function useStokfella(organizationId: string | undefined) {
     onSuccess: invalidate,
   });
 
+  const recordLoanPenalty = useMutation({
+    mutationFn: (args: { loanId: string; penaltyMinor: number; memo?: string }) =>
+      adapter.recordLoanPenalty(organizationId!, args.loanId, args.penaltyMinor, args.memo),
+    onSuccess: invalidate,
+  });
+
   const disburse = useMutation({
     mutationFn: (input: DisburseInput) => adapter.disburse(input),
     onSuccess: invalidate,
@@ -65,6 +71,7 @@ export function useStokfella(organizationId: string | undefined) {
     closeRound: closeRound.mutateAsync,
     issueLoan: issueLoan.mutateAsync,
     recordRepayment: recordRepayment.mutateAsync,
+    recordLoanPenalty: recordLoanPenalty.mutateAsync,
     disburse: disburse.mutateAsync,
   };
 }

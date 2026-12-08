@@ -56,11 +56,20 @@ function deriveStatement(): MemberStatement {
   const due = obligations
     .filter((o) => o.status === 'open')
     .reduce((sum, o) => sum + o.amount_due_minor, 0);
+  const arrears = Math.max(0, due - contributions);
   return {
     savings_minor: contributions,
     credit_minor: 0,
-    arrears_minor: Math.max(0, due - contributions),
+    savings_balance_minor: contributions,
+    advance_credit_minor: 0,
+    arrears_minor: arrears,
     contributions_minor: contributions,
+    up_to_date: arrears <= 0,
+    principal_outstanding_minor: 0,
+    interest_outstanding_minor: 0,
+    loan_due_on: null,
+    loan_is_overdue: false,
+    loan_status: null,
   };
 }
 

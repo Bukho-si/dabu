@@ -29,6 +29,10 @@ let rules: GroupRules = {
   beneficiary_required: true,
   max_loan_pct_bps: 5000,
   max_loan_term_days: 30,
+  loan_interest_model: 'flat_simple',
+  loan_late_penalty_minor: 0,
+  funeral_benefit_minor: 0,
+  funeral_waiting_period_days: 90,
 };
 
 export const documentsMockAdapter: DocumentsAdapter = {
