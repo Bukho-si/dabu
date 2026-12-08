@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards, Users, MapPin, UsersRound, HeartHandshake, FileText, CheckCircle2, Circle, RefreshCcw } from 'lucide-react';
+import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards, Users, MapPin, UsersRound, HeartHandshake, FileText, CheckCircle2, Circle, RefreshCcw, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Shell, ErrorBox } from '@/v2/components/Shell';
@@ -140,6 +140,7 @@ export default function GroupHome() {
             { label: 'Village lines', description: 'Create sections and assign members', to: 'lines', icon: MapPin, visible: isCommitteeRole(membership.role) },
             { label: 'Constitution & rules', description: 'Group documents and contribution rules', to: 'documents', icon: FileText, visible: true },
             { label: 'Members & committee', description: 'Join requests, roles, suspension and privacy', to: 'members', icon: UsersRound, visible: isCommitteeRole(membership.role) },
+            { label: 'Treasurer reports', description: 'Trial balance, cash book, loans and audit trail', to: 'reports', icon: BarChart3, visible: isCommitteeRole(membership.role) },
           ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
             <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
