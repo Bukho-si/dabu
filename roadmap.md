@@ -234,6 +234,16 @@ The two-account pool journey and isolation check remain open human steps.
 ## 2026-12-08 20:45 UTC — Operator control room handoff
 - [x] Read the uploaded handoff and LOVABLE_TASKS.md; all three source checksums match.
 - [x] Record preflight blockers in DEEPSEEK_HARNESS_TASKS.md; no SQL or app changes made.
-- [ ] Apply join-backfill, suspension guard, then operator hub verbatim. Blocked on co-developer correction/clarification: global plan exception, grant ordering, invoice/role reads and first-owner setup.
-- [ ] Build tenant lifecycle, plan assignment, manual invoice tracking and operator roles through useOperator. Blocked on corrected contract above.
-- [ ] Walk signed-in operator lifecycle/billing/role read-back and suspension enforcement. Blocked on application and screen delivery above.
+- [x] Superseded: corrected three-migration handoff applied verbatim on 2026-12-08.
+- [x] Superseded: tenant lifecycle, billing and role screens built through useOperator.
+- [x] Live operator walks completed; two uncovered authorization paths require co-developer forward fixes below.
+
+## Corrected operator handoff — 2026-12-08
+- [x] Apply and verify join-backfill 0209eb4f27dc, suspension guard 92f11c235223, operator hub bcf8cd7a00cd in order, byte-identical.
+- [x] Build society directory/lifecycle, subscriptions/manual invoices and role read-back.
+- [x] Verify signed-in control room using approved temporary operators; grants revoked.
+- [x] Record outcome in DEEPSEEK_HARNESS_TASKS.md and DABU_MAP.md.
+Ownership note: shared App route additions are requested by the handoff; APPLIED.md apply records updated without altering source SQL. No co-developer library changes planned.
+- User approved temporary test operator access for live write verification; revoke access afterward and retain clearly named test billing records.
+
+- [ ] Co-developer forward-fix: legacy operator access RPCs permit support privilege escalation; member-exit owner path bypasses society suspension. Ownership prevents Lovable re-authoring RPCs; applied SQL stays unchanged.

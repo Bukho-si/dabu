@@ -135,6 +135,34 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_plans: {
+        Row: {
+          created_at: string
+          id: string
+          max_members: number | null
+          min_members: number
+          name: string
+          price_minor: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          max_members?: number | null
+          min_members?: number
+          name: string
+          price_minor: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          max_members?: number | null
+          min_members?: number
+          name?: string
+          price_minor?: number
+        }
+        Relationships: []
+      }
       contribution_cycles: {
         Row: {
           closes_on: string
@@ -891,6 +919,58 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      invoices: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          due_on: string | null
+          id: string
+          organization_id: string
+          paid_on: string | null
+          reference: string | null
+          status: string
+          subscription_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          due_on?: string | null
+          id?: string
+          organization_id: string
+          paid_on?: string | null
+          reference?: string | null
+          status?: string
+          subscription_id?: string | null
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          due_on?: string | null
+          id?: string
+          organization_id?: string
+          paid_on?: string | null
+          reference?: string | null
+          status?: string
+          subscription_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
             referencedColumns: ["id"]
           },
         ]
@@ -2161,17 +2241,20 @@ export type Database = {
         Row: {
           granted_at: string
           granted_by: string | null
+          operator_role: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           granted_at?: string
           granted_by?: string | null
+          operator_role?: string
           user_id: string
         }
         Update: {
           granted_at?: string
           granted_by?: string | null
+          operator_role?: string
           user_id?: string
         }
         Relationships: []
@@ -2255,6 +2338,55 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          created_at: string
+          id: string
+          next_renewal_on: string | null
+          organization_id: string
+          plan_id: string | null
+          seat_count: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          next_renewal_on?: string | null
+          organization_id: string
+          plan_id?: string | null
+          seat_count?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          next_renewal_on?: string | null
+          organization_id?: string
+          plan_id?: string | null
+          seat_count?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "billing_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2320,6 +2452,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      activate_organization: { Args: { p_org: string }; Returns: undefined }
       add_manual_petrol_to_personal: {
         Args: {
           _amount: number
@@ -2346,6 +2479,7 @@ export type Database = {
         Args: { p_document: string; p_organization: string }
         Returns: undefined
       }
+      archive_organization: { Args: { p_org: string }; Returns: undefined }
       assign_line: {
         Args: { p_line: string; p_member: string; p_organization: string }
         Returns: undefined
@@ -2355,6 +2489,15 @@ export type Database = {
           p_member: string
           p_organization: string
           p_role: Database["public"]["Enums"]["org_role"]
+        }
+        Returns: undefined
+      }
+      assign_subscription: {
+        Args: {
+          p_next_renewal_on?: string
+          p_org: string
+          p_plan: string
+          p_seat_count: number
         }
         Returns: undefined
       }
@@ -2531,6 +2674,16 @@ export type Database = {
         Returns: string
       }
       join_organization: { Args: { p_token: string }; Returns: string }
+      list_billing_plans: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          max_members: number
+          min_members: number
+          name: string
+          price_minor: number
+        }[]
+      }
       list_documents: {
         Args: { p_organization: string }
         Returns: {
@@ -2541,6 +2694,21 @@ export type Database = {
           title: string
           updated_at: string
           version: number
+        }[]
+      }
+      list_invoices: {
+        Args: { p_org?: string }
+        Returns: {
+          amount_minor: number
+          created_at: string
+          due_on: string
+          id: string
+          organization_id: string
+          organization_name: string
+          paid_on: string
+          reference: string
+          status: string
+          subscription_id: string
         }[]
       }
       list_lines: {
@@ -2563,6 +2731,19 @@ export type Database = {
           status: string
         }[]
       }
+      list_subscriptions: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          next_renewal_on: string
+          organization_id: string
+          organization_name: string
+          plan_id: string
+          plan_name: string
+          seat_count: number
+          status: string
+        }[]
+      }
       loan_history: {
         Args: { p_loan: string; p_organization: string }
         Returns: {
@@ -2574,6 +2755,7 @@ export type Database = {
           principal_minor: number
         }[]
       }
+      mark_invoice_paid: { Args: { p_invoice: string }; Returns: undefined }
       mark_loan_defaulted: {
         Args: { p_loan: string; p_organization: string }
         Returns: undefined
@@ -2638,6 +2820,20 @@ export type Database = {
         }
         Returns: string
       }
+      operator_tenant_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country: string
+          id: string
+          last_activity_at: string
+          name: string
+          plan_name: string
+          seat_count: number
+          status: string
+          subscription_status: string
+          template: string
+        }[]
+      }
       organization_setup: {
         Args: { p_organization: string }
         Returns: {
@@ -2665,6 +2861,7 @@ export type Database = {
         Returns: {
           display_name: string
           granted_at: string
+          operator_role: string
           user_id: string
         }[]
       }
@@ -2706,6 +2903,15 @@ export type Database = {
         Returns: {
           receipt_no: string
         }[]
+      }
+      record_invoice: {
+        Args: {
+          p_amount_minor: number
+          p_due_on?: string
+          p_org: string
+          p_reference?: string
+        }
+        Returns: string
       }
       record_joining_fee: {
         Args: { p_channel?: string; p_member: string; p_organization: string }
@@ -2786,6 +2992,10 @@ export type Database = {
         Args: { p_member: string; p_organization: string; p_slots: number }
         Returns: undefined
       }
+      set_operator_role: {
+        Args: { p_role: string; p_user: string }
+        Returns: undefined
+      }
       set_register_privacy: {
         Args: { p_mode: string; p_organization: string }
         Returns: undefined
@@ -2825,6 +3035,7 @@ export type Database = {
         Args: { p_member: string; p_organization: string }
         Returns: undefined
       }
+      suspend_organization: { Args: { p_org: string }; Returns: undefined }
       transfer_ownership: {
         Args: { p_new_owner: string; p_organization: string }
         Returns: undefined

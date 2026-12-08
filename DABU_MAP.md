@@ -69,7 +69,7 @@ flowchart TD
 ```
 
 Returning users with groups land on the switcher, not the onboarding choice.
-The platform console (`/platform`) is owner-only and never part of this journey.
+The platform console (`/platform`) is operator-only and never part of this journey; support screens are read-only.
 
 ## The modules
 
@@ -88,7 +88,7 @@ The platform console (`/platform`) is owner-only and never part of this journey.
 | Documents & rules | constitution, notices, and the group's money rules | Constitution & rules | `documents`, `group_rules`, `create_document`, `set_group_rules` | 🧭 |
 | Treasurer reports | trial balance, cash book, outstanding loans, audit trail | Reports (committee, read-only) | `treasurer_trial_balance`, `treasurer_cash_book`, `treasurer_outstanding_loans`, `treasurer_audit` | 🧭 |
 | Onboarding checklist | one guided first run per group type | Group home checklist | `organization_setup`, `list_lines` | 🧭 |
-| Operator hub | multi-tenant directory, suspend/activate/archive, tiered SaaS billing | operator control room | `operator_tenant_list`, `suspend/activate/archive_organization`, `assign_subscription`, `record_invoice`, `billing_plans`, `subscriptions`, `invoices` | 🧭 |
+| Operator hub | multi-tenant directory, lifecycle, separate manual SaaS billing and operator roles | `/platform/societies`, `/platform/billing`, Operators | `useOperator`, tenant/lifecycle RPCs, invoice/subscription reads, role read-back | ✅ — live-tested; security forward fixes pending below |
 | Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
 | Platform | billing, directory, support access | owner console: dashboards, approvals, operators | `platform_operators`, `platform_operator_requests`, the seven platform RPCs | 🧭 |
 
@@ -185,3 +185,9 @@ erDiagram
   tables that are not applied yet.
 
 Update the table, this diagram, or the flows whenever a module moves status.
+
+## Operator verification — 2026-12-08 21:04 UTC
+
+Three corrected migrations applied as `0028`–`0030`, byte-identical. Control-room core journeys verified with temporary accounts (both operator grants revoked): plan/seat snapshot, invoice/payment persistence, lifecycle/archive, first-owner bootstrap, role read-back, support UI restrictions and last-owner demotion refusal. Backdated new members are obligated for eligible already-open cycles.
+
+**Security gate remains open:** legacy operator grant/review/revoke RPCs still use the broad platform-operator helper, so support can escalate; the group-owner branch in settle_member_exit bypasses the suspension guard. Co-developer forward fixes needed before calling the whole least-privilege model complete. Seeded prices remain unapproved placeholders.

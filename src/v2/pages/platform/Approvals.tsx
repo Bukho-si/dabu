@@ -9,9 +9,13 @@ import { friendlyError } from '@/v2/components/countries';
 import type { OperatorRequest } from '@/v2/lib/platform/types';
 import { formatPlatformDate } from './platform-utils';
 import { usePlatformPage } from './PlatformLayout';
+import { useAuth } from '@/hooks/useAuth';
+import { operatorAccess } from './operator-access';
 
 export default function Approvals() {
   const platform = usePlatformPage();
+  const { user } = useAuth();
+  const access = operatorAccess(user?.id, platform.operators, !platform.errors.operators);
   const fetching = useIsFetching({ queryKey: ['v2', 'platform', 'requests'] });
   const [selected, setSelected] = useState<{ request: OperatorRequest; approve: boolean } | null>(null);
   const [approve, setApprove] = useState(false);
@@ -30,7 +34,7 @@ export default function Approvals() {
 
   const review = async () => {
     const now = Date.now();
-    if (!selected || busy || now - lastAction.current < 500) return;
+    if (!selected || !access.canManageAccess || busy || now - lastAction.current < 500) return;
     lastAction.current = now;
     setBusy(true);
     setError(null);
@@ -74,8 +78,8 @@ export default function Approvals() {
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">Requested {formatPlatformDate(request.requested_at)}</p>
                 <div className="mt-5 grid grid-cols-2 gap-3">
-                  <Button variant="outline" className="h-11 rounded-xl" disabled={busy} onClick={() => { setSelected({ request, approve: false }); setApprove(false); setError(null); setNotice(null); }}><X className="mr-1.5 h-4 w-4" />Reject</Button>
-                  <Button className="h-11 rounded-xl" disabled={busy} onClick={() => { setSelected({ request, approve: true }); setApprove(true); setError(null); setNotice(null); }}><Check className="mr-1.5 h-4 w-4" />Approve</Button>
+                  <Button variant="outline" className="h-11 rounded-xl" disabled={busy || !access.canManageAccess} onClick={() => { setSelected({ request, approve: false }); setApprove(false); setError(null); setNotice(null); }}><X className="mr-1.5 h-4 w-4" />Reject</Button>
+                  <Button className="h-11 rounded-xl" disabled={busy || !access.canManageAccess} onClick={() => { setSelected({ request, approve: true }); setApprove(true); setError(null); setNotice(null); }}><Check className="mr-1.5 h-4 w-4" />Approve</Button>
                 </div>
               </li>
             ))}

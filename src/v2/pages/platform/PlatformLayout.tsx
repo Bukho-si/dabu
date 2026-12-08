@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { LayoutDashboard, Loader2, ShieldCheck, UserCheck, Users } from 'lucide-react';
+import { Building2, Receipt, LayoutDashboard, Loader2, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import { NavLink, Outlet, useOutletContext } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,8 @@ import { BackLink } from '@/v2/components/BackLink';
 import { ErrorBox, Shell } from '@/v2/components/Shell';
 import { friendlyError } from '@/v2/components/countries';
 import { usePlatform } from '@/v2/lib/platform/usePlatform';
+import { useAuth } from '@/hooks/useAuth';
+import { operatorAccess } from './operator-access';
 
 export type PlatformPageContext = ReturnType<typeof usePlatform> & {
   refresh: () => Promise<void>;
@@ -19,6 +21,8 @@ export function usePlatformPage(): PlatformPageContext {
 
 export default function PlatformLayout() {
   const platform = usePlatform();
+  const { user } = useAuth();
+  const access = operatorAccess(user?.id, platform.operators, !platform.errors.operators);
   const queryClient = useQueryClient();
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: ['v2', 'platform'] });
@@ -42,11 +46,11 @@ export default function PlatformLayout() {
           <header>
             <div className="flex items-center gap-2">
               <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Dabu platform</p>
-              <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-bold text-foreground">Operator</span>
+              <span className="rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-bold text-foreground">{access.role ?? 'Operator'}</span>
               {platform.isMock && <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">Demo</span>}
             </div>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight">Owner console</h1>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">Manage platform access and review aggregate activity. Group finance and member identities stay private.</p>
+            <h1 className="mt-2 text-2xl font-extrabold">Dabu control room</h1>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">Societies · Dabu billing · Platform access</p>
           </header>
           <PlatformNavigation pendingCount={platform.requests.filter((request) => request.status === 'pending').length} />
           <div className="mt-6">
@@ -61,12 +65,14 @@ export default function PlatformLayout() {
 function PlatformNavigation({ pendingCount }: { pendingCount: number }) {
   const items = [
     { to: '/platform', end: true, label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/platform/societies', end: false, label: 'Societies', icon: Building2 },
+    { to: '/platform/billing', end: false, label: 'Billing', icon: Receipt },
     { to: '/platform/approvals', end: false, label: 'Approvals', icon: UserCheck },
     { to: '/platform/operators', end: false, label: 'Operators', icon: Users },
   ];
 
   return (
-    <nav aria-label="Platform owner sections" className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1">
+    <nav aria-label="Platform owner sections" className="mt-6 grid grid-cols-5 gap-1 rounded-2xl bg-muted p-1">
       {items.map(({ to, end, label, icon: Icon }) => (
         <NavLink
           key={to}

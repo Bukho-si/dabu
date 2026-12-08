@@ -197,6 +197,27 @@
       "when": 1796759804590,
       "tag": "0027_v2_realtime",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796763204034,
+      "tag": "0028_v2_join_backfill",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796763218044,
+      "tag": "0029_v2_suspension_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796763263666,
+      "tag": "0030_v2_operator_hub",
+      "breakpoints": true
     }
   ]
 }

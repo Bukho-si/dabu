@@ -3,15 +3,15 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
-## 1. Three migrations left to apply (in order)
+## 1. Three migrations applied (2026-12-08)
 
-Apply verbatim, mirror to `drizzle/migrations`:
+Applied verbatim as drizzle `0028`–`0030`; source checksums matched:
 
 1. `20261209030000_v2_join_backfill.sql` — `0209eb4f27dc` (backfill obligations for mid-cycle joins)
 2. `20261209040000_v2_suspension_guard.sql` — `92f11c235223` (suspend locks money writes)
 3. `20261209050000_v2_operator_hub.sql` — `bcf8cd7a00cd` (tenant list, lifecycle, tiered billing)
 
-## 2. Build the Operator control room
+## 2. Operator control room built and live-tested
 
 From `useOperator()` in `src/v2/lib/operator/useOperator.ts`:
 
@@ -79,3 +79,12 @@ Refreshed this file and `DEEPSEEK_HARNESS_TASKS.md`: the old stokfella apply and
 linking items are closed (applied as `0015`, launcher Live), and the stale
 backend blockers are archived with their checksums. `DABU_MAP.md` now lists every
 module at its real status.
+
+## Corrected handoff outcome — 2026-12-08 21:04 UTC (Lovable)
+
+- All three updates applied in order, byte-identical; APPLIED.md records these applies.
+- `/platform/societies` directory/lifecycle and `/platform/billing` plans, subscriptions, invoices are built through useOperator. Operator saved-role controls and first-owner setup are built.
+- Live test operator: plan assignment, R12.34 invoice pending → paid → reload, suspend → activate → archive, first-owner appointment, support role save/reload, last-owner demotion refusal. 360px and desktop checked; 72 Dabu tests pass, preview build OK.
+- Both temporary operator grants revoked. Two clearly named archived test societies remain; original operator role unchanged.
+- Do NOT certify full least privilege: legacy platform_grant_operator/review/revoke still accept support, and settle_member_exit owner fallback bypasses suspension. Forward fixes required from co-developer; detailed reproduction in DEEPSEEK_HARNESS_TASKS.md.
+- No src/v2/lib or AGENTS.md edits. Shared App routes added per requested handoff.

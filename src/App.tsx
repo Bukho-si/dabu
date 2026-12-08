@@ -66,6 +66,7 @@ import V2PlatformLayout from "./v2/pages/platform/PlatformLayout";
 import V2PlatformDashboard from "./v2/pages/platform/Dashboard";
 import V2PlatformApprovals from "./v2/pages/platform/Approvals";
 import V2PlatformOperators from "./v2/pages/platform/Operators";
+import V2ControlRoom from "./v2/pages/platform/ControlRoom";
 import { OrgProvider } from "./v2/lib/org-context";
 
 const queryClient = new QueryClient();
@@ -122,6 +123,8 @@ const App = () => (
                 <Route index element={<V2PlatformDashboard />} />
                 <Route path="approvals" element={<V2PlatformApprovals />} />
                 <Route path="operators" element={<V2PlatformOperators />} />
+                <Route path="societies" element={<V2ControlRoom key="societies" />} />
+                <Route path="billing" element={<V2ControlRoom key="billing" billing />} />
               </Route>
             </Route>
             <Route path="/app/signin" element={<V2SignIn />} />

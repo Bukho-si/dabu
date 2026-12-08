@@ -181,3 +181,35 @@ Please return corrected source SQL/checksums and the updated useOperator contrac
 The original SQL and all co-developer-owned code remain untouched. Seed prices
 remain placeholders, not approved prices. Apply the three updates in order after
 the preflight is resolved; then build and walk the control room with real accounts.
+
+## Corrected operator handoff — 2026-12-08 21:04 UTC (Lovable)
+
+### Applied, in order, byte-identical
+
+| Source file | SHA-256 first 12 | Applied copy | Environment |
+|---|---|---|---|
+| 20261209030000_v2_join_backfill.sql | 0209eb4f27dc | 0028_v2_join_backfill.sql | shared preview/published Lovable Cloud |
+| 20261209040000_v2_suspension_guard.sql | 92f11c235223 | 0029_v2_suspension_guard.sql | shared preview/published Lovable Cloud |
+| 20261209050000_v2_operator_hub.sql | bcf8cd7a00cd | 0030_v2_operator_hub.sql | shared preview/published Lovable Cloud |
+
+All three catalog changes confirmed; APPLIED.md updated for these applies only. Previous 20:45 blockers superseded by this corrected handoff.
+
+### Delivered and verified
+
+- `/platform/societies`: metadata-only search/filter, suspend/activate/archive, plan assignment, invoice action.
+- `/platform/billing`: placeholder tier prices, subscriptions/renewal/seat snapshot, invoice entry and pending → paid read-back after reload. Exact-cent input; 500ms locking.
+- Operators: saved role, first-owner appointment, change-role confirmation; UI hides access management from support/operator and protects the last owner.
+- Live journeys with approved temporary accounts: created test society, assigned Small/1 seat, rejected 12.345, saved R12.34 with TEST-OPERATOR-1234 reference, marked paid and reloaded, suspended/activated/archived and reloaded. Role bootstrap/read-back and database last-owner demotion rejection passed.
+- Support reads passed; seven new lifecycle/billing/role write RPCs rejected support. Support UI shows no write buttons. Treasurer cycle and secretary add_member rejected while suspended; statement/register reads passed.
+- Backdated add_member now gets an obligation for an already-open eligible cycle.
+- 72 Dabu tests pass (11 files); preview build OK; screenshots checked at 360px and desktop; no page errors in main journey.
+- Both temporary platform-operator grants explicitly revoked and read back absent. Original user operator role unchanged. Test auth accounts are session-managed. Retained archived groups: `a4c0494f-55f4-4bb2-8405-afa17a087bf1` (TEST Operator Hub 2026-12-08) and `06d34cf1-c543-4939-b614-a0db61689006` (TEST Suspended Owner Exit 2026-12-08). Test invoice remains paid, 1234 cents.
+- Ownership note: only requested pages/components/tests, shared App routes and status docs changed; no src/v2/lib or AGENTS.md changes. APPLIED.md entries added under the requested apply-record rule; source SQL untouched.
+
+### Blocking security follow-ups — co-developer forward migrations needed
+
+- [ ] **Legacy access-management RPCs bypass the new matrix.** Live definitions of `platform_grant_operator`, `platform_review_operator_request`, and `platform_revoke_operator` still check only `private.is_platform_operator()`. A support JWT successfully invoked grant on an already-existing test operator (no new grant); support could therefore grant an ordinary account default operator rights, approve requests, or revoke another operator including the sole owner. Gate all sibling access-management paths appropriately (owner-only, with a deliberate no-owner bootstrap if required), protect sole owner on revoke as well as demotion. Do not rely on Lovable's hidden buttons.
+- [ ] **Suspension bypass in member exit.** `settle_member_exit` permits `is_money_officer OR has_org_role(owner)`; the owner branch ignores `is_org_active`. A group owner successfully settled/archived a freshly added test member while suspended (zero payout; real members untouched). Require active org for the complete authorization expression, and audit every sibling money/membership write for direct role-helper bypasses.
+- [ ] Concurrency audit: `set_operator_role` owner checks/counts are not serialized. First-owner appointment and sole-owner protection need transaction-safe locking under simultaneous role changes. Not concurrency-tested.
+
+The three supplied migrations are applied; the control room's core flows work. **Do not label the entire least-privilege/suspension model complete until these forward fixes are applied and re-tested.** Lovable will apply co-developer SQL verbatim. Monthly accrual posting and previously recorded legacy test failures remain out of this scope.
