@@ -13,8 +13,9 @@ export function usePoolPage() {
   const ready = Boolean(membership && org.activeOrg?.id === membership.organization_id);
 
   useEffect(() => {
-    if (membership) org.setActiveOrg(membership.organization_id);
-  }, [membership, org.setActiveOrg]);
+    // Re-assert when another effect resets the active group (deep link while a different group is stored).
+    if (membership && org.activeOrg?.id !== membership.organization_id) org.setActiveOrg(membership.organization_id);
+  }, [membership, org.activeOrg?.id, org.setActiveOrg]);
 
   // The active organisation comes only from useOrg; the URL is a lookup key.
   const pool = usePool(ready ? org.activeOrg?.id : undefined);

@@ -131,3 +131,21 @@ moved to the archive; only the items in sections 1–3 remain open. Checksums
 recomputed from the repo and matched against what is applied. `DABU_MAP.md`
 refreshed to the same truth, and `LOVABLE_TASKS.md`'s stale stokfella items
 closed.
+
+## 2026-12-08 — Live walkthrough with two test accounts (Lovable)
+
+Test groups left in the live DB (clearly named): `TEST Agent Society A` (776b2f65-34e4-458c-be3f-82e2cb72ece5, burial_society) and `TEST Agent Society B` (cf24d605-2477-41b0-b4a1-5ac2a4956a41). Test auth users are removed automatically; their member rows remain.
+
+PASSED (real JWTs, live RLS):
+- Isolation: B sees 0 rows of A's organizations / members / payments; B gets `not allowed` on A's member_register, open_cycle, member_statement, verify_payment, funeral_event_summary. A sees nothing of B. anon cannot read organizations. **Two-account isolation gate: PASSED.**
+- Invitation one-time token: join works, reuse rejected.
+- Role gates: owner cannot open cycles; secretary cannot record cash; treasurer can.
+- Pool: open_cycle → submit_payment (bank) → verify_payment → receipt R-00001, statement returned.
+- Register: secretary add_member (joined_on backdated) → treasurer record_payment (paid_on backdated) R-00002.
+- Funeral: open event → contribution paid by third party R-00003 → summary 1/3 paid, R20 → anon public page returns aggregates only.
+- Rounds: create_round + list_rounds. Loans: issue_loan R10. Trial balance returns.
+
+FINDINGS for co-developer:
+1. **Late-added member vs already-open cycle**: a member added with `joined_on` before an existing cycle's start gets no obligation for that cycle (obligations are created only at open_cycle), so they show 🅾️ and their cash goes to advance credit (2020) instead of paying the cycle. Same for the owner who opened a cycle backdated before their own join. Suggest: `add_member` creates obligations for open cycles with `starts_on >= joined_on`.
+2. `issue_loan` succeeded for a member with 0 savings (2010) — expected only if `max_loan_pct_bps` is null; confirm the cap applies when set.
+3. Fixed in `src/v2/lib/org-context.tsx` (your area, small): the provider's fallback effect overwrote a deep-linked group with the stored one, leaving every group screen on a loading skeleton forever for anyone in 2+ groups. It now keeps a valid choice. `usePoolPage` also re-asserts the active group.

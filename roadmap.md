@@ -228,3 +228,5 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] Refreshed `DABU_MAP.md`: loans, stokfella, committee/lines, documents & rules, reports and the onboarding checklist now show at their real status, and the posting table covers 2020 advances, 4030 joining fee, 2050 funeral, and loan issue/repayment/penalty.
 - [x] Closed the stale stokfella items in `LOVABLE_TASKS.md`.
 - [ ] Human: two-account isolation, first verified contribution, first funeral, first round, first loan, first exit. No code left blocking them.
+
+- 2026-12-08: Live walkthrough done with two test accounts — isolation PASSED; contribution, register, funeral, round, loan journeys pass. Fixed: group screens stuck loading for members of 2+ groups. Open (co-dev): late-added members not obligated for already-open cycles; confirm loan cap with savings 0.
