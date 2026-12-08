@@ -209,3 +209,5 @@ The two-account pool journey and isolation check remain open human steps.
 ## Preview connection check (2026-12-08)
 - [x] Restore erased helper types in the SDK-generated MCP module through the Vite generation hooks; retain SDK ownership, typechecking and existing authenticated read-only behavior.
 - [x] MCP manifest extraction succeeded with the five existing tools; no services enabled or financial rules changed. The published connection revision still requires republishing.
+
+- Applied `20261208235000_v2_loan_module.sql` (checksum `98401562da51`, Drizzle 0024). Loans screen: "Mark defaulted" (money officers, confirm dialog) and "View history" timeline with running balance. Untested with a real account.

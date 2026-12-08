@@ -14,6 +14,8 @@ import { GainPageFrame } from './GainPageFrame';
 import { IssueLoanDialog } from './IssueLoanDialog';
 import { RepaymentDialog } from './RepaymentDialog';
 import { PenaltyDialog } from './PenaltyDialog';
+import { LoanDetailDialog } from './LoanDetailDialog';
+import { DefaultLoanDialog } from './DefaultLoanDialog';
 import { canManageGainMoney, formatInterestRate, isGainSideTemplate, LOAN_STATUS_LABELS } from './stokfella-utils';
 
 export default function Loans() {
@@ -29,6 +31,8 @@ export default function Loans() {
   const [issueOpen, setIssueOpen] = useState(false);
   const [selectedLoan, setSelectedLoan] = useState<Loan | null>(null);
   const [penaltyLoan, setPenaltyLoan] = useState<Loan | null>(null);
+  const [detailLoan, setDetailLoan] = useState<Loan | null>(null);
+  const [defaultLoan, setDefaultLoan] = useState<Loan | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const currency = membership?.organization.currency ?? 'ZAR';
   const activeMembers = committee.members.filter((member) => member.status === 'active');
@@ -70,6 +74,8 @@ export default function Loans() {
                       </dl>
                       {loan.status === 'active' && loan.due_on < new Date().toISOString().slice(0, 10) && <p className="mt-4 rounded-xl bg-destructive/10 p-3 text-xs font-semibold text-destructive">Overdue — stays open until the sharing date while subs are paid.</p>}
                       {canManage && loan.status === 'active' && <div className="mt-5 grid grid-cols-2 gap-2"><Button variant="outline" className="h-11 rounded-xl" onClick={() => { setNotice(null); setSelectedLoan(loan); }}>Record repayment</Button><Button variant="outline" className="h-11 rounded-xl" onClick={() => { setNotice(null); setPenaltyLoan(loan); }}>Add penalty</Button></div>}
+                      {canManage && loan.status === 'active' && <Button variant="ghost" className="mt-2 h-11 w-full rounded-xl text-destructive" onClick={() => { setNotice(null); setDefaultLoan(loan); }}>Mark defaulted</Button>}
+                      <Button variant="secondary" className="mt-2 h-11 w-full rounded-xl" onClick={() => setDetailLoan(loan)}>View history</Button>
                     </li>
                   ))}
                 </ul>
@@ -82,6 +88,8 @@ export default function Loans() {
             <>
               {canManage && <IssueLoanDialog open={issueOpen} organizationId={organizationId} currency={currency} members={activeMembers} onClose={() => setIssueOpen(false)} onIssue={stokfella.issueLoan} onDone={(name) => { setIssueOpen(false); setNotice(`Loan issued to ${name}.`); }} />}
               {canManage && <RepaymentDialog loan={selectedLoan} memberName={selectedLoan ? memberName(selectedLoan) : ''} organizationId={organizationId} currency={currency} onClose={() => setSelectedLoan(null)} onRecord={stokfella.recordRepayment} onDone={(receipt) => { setSelectedLoan(null); setNotice(`Repayment recorded. Receipt ${receipt}.`); }} />}
+              <LoanDetailDialog loan={detailLoan} memberName={detailLoan ? memberName(detailLoan) : ''} organizationId={organizationId} currency={currency} onClose={() => setDetailLoan(null)} />
+              {canManage && <DefaultLoanDialog loan={defaultLoan} memberName={defaultLoan ? memberName(defaultLoan) : ''} onClose={() => setDefaultLoan(null)} onConfirm={stokfella.markLoanDefaulted} onDone={() => { setDefaultLoan(null); setNotice('Loan marked defaulted. The decision is in the audit trail.'); }} />}
               {canManage && <PenaltyDialog loan={penaltyLoan} memberName={penaltyLoan ? memberName(penaltyLoan) : ''} currency={currency} onClose={() => setPenaltyLoan(null)} onRecord={stokfella.recordLoanPenalty} onDone={() => { setPenaltyLoan(null); setNotice('Penalty recorded and added to the interest owed.'); }} />}
             </>
           )}
