@@ -26,6 +26,7 @@ export interface RegisterAdapter {
     reason: 'resigned' | 'deceased' | 'expelled',
     offsetLoan?: boolean,
     openFuneralEvent?: boolean,
+    channel?: 'cash' | 'bank' | 'mobile_money',
   ): Promise<{ payout_minor: number; receipt_no: string }>;
   recordPayment(
     organizationId: string,

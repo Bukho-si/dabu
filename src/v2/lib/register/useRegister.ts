@@ -32,8 +32,8 @@ export function useRegister(organizationId: string | undefined) {
   });
 
   const settleMemberExit = useMutation({
-    mutationFn: (args: { memberId: string; reason: 'resigned' | 'deceased' | 'expelled'; offsetLoan?: boolean; openFuneralEvent?: boolean }) =>
-      adapter.settleMemberExit(organizationId!, args.memberId, args.reason, args.offsetLoan, args.openFuneralEvent),
+    mutationFn: (args: { memberId: string; reason: 'resigned' | 'deceased' | 'expelled'; offsetLoan?: boolean; openFuneralEvent?: boolean; channel?: 'cash' | 'bank' | 'mobile_money' }) =>
+      adapter.settleMemberExit(organizationId!, args.memberId, args.reason, args.offsetLoan, args.openFuneralEvent, args.channel),
     onSuccess: invalidate,
   });
 

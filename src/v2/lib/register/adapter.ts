@@ -37,6 +37,7 @@ export const registerAdapter: RegisterAdapter = {
     reason: 'resigned' | 'deceased' | 'expelled',
     offsetLoan = false,
     openFuneralEvent = false,
+    channel: 'cash' | 'bank' | 'mobile_money' = 'cash',
   ): Promise<{ payout_minor: number; receipt_no: string }> {
     const { data, error } = await db.rpc('settle_member_exit', {
       p_organization: organizationId,
@@ -44,7 +45,7 @@ export const registerAdapter: RegisterAdapter = {
       p_reason: reason,
       p_offset_loan: offsetLoan,
       p_open_funeral_event: openFuneralEvent,
-      p_channel: 'cash',
+      p_channel: channel,
     });
     if (error) throw new Error(error.message);
     const row = Array.isArray(data) ? data[0] : data;
