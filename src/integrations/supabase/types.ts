@@ -778,6 +778,8 @@ export type Database = {
           due_day: number | null
           grace_days: number
           late_penalty_minor: number
+          max_loan_pct_bps: number | null
+          max_loan_term_days: number | null
           organization_id: string
           updated_at: string
           updated_by: string | null
@@ -791,6 +793,8 @@ export type Database = {
           due_day?: number | null
           grace_days?: number
           late_penalty_minor?: number
+          max_loan_pct_bps?: number | null
+          max_loan_term_days?: number | null
           organization_id: string
           updated_at?: string
           updated_by?: string | null
@@ -803,6 +807,8 @@ export type Database = {
           due_day?: number | null
           grace_days?: number
           late_penalty_minor?: number
+          max_loan_pct_bps?: number | null
+          max_loan_term_days?: number | null
           organization_id?: string
           updated_at?: string
           updated_by?: string | null
@@ -2432,6 +2438,8 @@ export type Database = {
           due_day: number
           grace_days: number
           late_penalty_minor: number
+          max_loan_pct_bps: number
+          max_loan_term_days: number
         }[]
       }
       get_member_statement: {
@@ -2685,6 +2693,8 @@ export type Database = {
           p_due_day: number
           p_grace_days: number
           p_late_penalty_minor: number
+          p_max_loan_pct_bps?: number
+          p_max_loan_term_days?: number
           p_organization: string
         }
         Returns: undefined
@@ -2711,6 +2721,53 @@ export type Database = {
       transfer_ownership: {
         Args: { p_new_owner: string; p_organization: string }
         Returns: undefined
+      }
+      treasurer_audit: {
+        Args: { p_limit?: number; p_organization: string }
+        Returns: {
+          action: string
+          actor_user_id: string
+          after: Json
+          created_at: string
+          entity: string
+          entity_id: string
+        }[]
+      }
+      treasurer_cash_book: {
+        Args: { p_organization: string }
+        Returns: {
+          account_code: string
+          credit_minor: number
+          debit_minor: number
+          entry_date: string
+          memo: string
+        }[]
+      }
+      treasurer_outstanding_loans: {
+        Args: { p_organization: string }
+        Returns: {
+          display_name: string
+          due_on: string
+          loan_id: string
+          principal_minor: number
+          remaining_interest_minor: number
+          remaining_principal_minor: number
+          repaid_interest_minor: number
+          repaid_principal_minor: number
+          status: string
+          total_interest_minor: number
+        }[]
+      }
+      treasurer_trial_balance: {
+        Args: { p_organization: string }
+        Returns: {
+          balance_minor: number
+          code: string
+          credit_minor: number
+          debit_minor: number
+          name: string
+          type: Database["public"]["Enums"]["account_type"]
+        }[]
       }
       verify_payment: {
         Args: { p_allocations?: Json; p_payment: string }

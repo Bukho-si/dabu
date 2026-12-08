@@ -191,3 +191,10 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] Applied `20261208161000_v2_stokfella.sql` verbatim (sha256 `123a20b1dc3a…`) as Drizzle `0015`; copy identical except missing final newline.
 - [x] Stokfella card marked Live on /welcome; "Stokfella rounds" link on contribution-pool group home. 55 Dabu tests pass.
 - [ ] Human: first real round and payout.
+
+## Loan policy + treasurer reports (Dec 8)
+- [x] Applied `20261208180000_v2_loan_policy.sql` (35ffc9229a4d, drizzle 0016) and `20261208190000_v2_reports.sql` (389b8d8c88c9, drizzle 0017), byte-identical.
+- [x] `/app/:orgId/reports` (committee only) via `useReports()`; linked from group home.
+- [ ] Loan-limit fields in the Constitution & rules edit dialog (needs `useDocuments` contract to pass the two new params).
+- [ ] Proofs: private `payment-proofs` bucket already exists (legacy) — co-developer to wire upload + signed URL.
+- [ ] Slots: answered (shares per member) — handed to co-developer.

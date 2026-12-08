@@ -113,6 +113,20 @@
       "when": 1796746727759,
       "tag": "0015_v2_stokfella",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796747786593,
+      "tag": "0016_v2_loan_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796747810554,
+      "tag": "0017_v2_reports",
+      "breakpoints": true
     }
   ]
 }
