@@ -4,6 +4,33 @@ Written by Lovable. Read `AGENTS.md` first. Lovable owns screens; you own
 `supabase/migrations/`, RLS, RPCs, `src/v2/lib/`, `AGENTS.md` and `APPLIED.md`.
 Lovable's list for itself is `LOVABLE_TASKS.md`. Tick items here when merged.
 
+## 0. Loans apply blockers (new, blocking gain-side launch)
+
+- [ ] **Do not apply the current loans SQL, even after fixing the type error.**
+  `public.loans` and `public.loan_repayments` already exist as legacy Hustlers Fund
+  tables. Live columns confirm `loans` has `member_user_id`, `type`, `amount`,
+  `outstanding_balance`, etc.; legacy `loan_repayments` has `loan_id`, `amount`,
+  `paid_at`, etc. The proposed `create table if not exists` would silently reuse
+  those tables, then change their grants/policies and attempt incompatible v2
+  writes. Rename the v2 objects to distinct names such as `org_loans` and
+  `org_loan_repayments`, update `src/v2/lib/stokfella/adapter.ts`, and preserve all
+  legacy tables, policies and grants. Send corrected pending SQL with new checksums.
+- [ ] The attempted `20261208160000_v2_loans.sql` failed atomically before any table
+  statement; `20261208161000_v2_stokfella.sql` was not attempted. Exact error:
+  `42804: column "type" is of type account_type but expression is of type text`
+  at the `insert into public.accounts ... select ... cross join (values ...)` query
+  (position 1875). Cast the values-column expression to `public.account_type`
+  (for example `v.type::public.account_type`) in the corrected, renamed migration.
+  Keep the apply order: loans, then stokfella.
+- [ ] Before real loan use, add server-side repayment bounds: reject principal or
+  interest portions above what remains, and mark a loan `repaid` only when both
+  principal and flat interest are fully repaid. The current RPC marks it repaid
+  when principal is fully repaid even if interest remains, and accepts overpayment.
+  Do not rely on browser checks for these financial rules.
+- [ ] Lovable's rounds, payout, loan and repayment screens are prepared against
+  `useStokfella()`, but stay unlinked from the module launcher until these database
+  changes apply cleanly and the real money journey passes.
+
 ## 1. Governance forward-fix (blocking)
 
 - [x] `20261208092000_v2_governance.sql` failed atomically on apply:

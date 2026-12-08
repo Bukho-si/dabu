@@ -58,6 +58,8 @@ import V2Lines from "./v2/pages/committee/Lines";
 import V2Members from "./v2/pages/committee/Members";
 import V2Funeral from "./v2/pages/funeral/Funeral";
 import V2Documents from "./v2/pages/documents/Documents";
+import V2Stokfella from "./v2/pages/stokfella/Stokfella";
+import V2GroupLoans from "./v2/pages/stokfella/Loans";
 import V2PublicFuneral from "./v2/pages/funeral/PublicFuneral";
 import V2PlatformLayout from "./v2/pages/platform/PlatformLayout";
 import V2PlatformDashboard from "./v2/pages/platform/Dashboard";
@@ -136,6 +138,8 @@ const App = () => (
               <Route path=":orgId/members" element={<V2Members />} />
               <Route path=":orgId/funeral" element={<V2Funeral />} />
               <Route path=":orgId/documents" element={<V2Documents />} />
+              <Route path=":orgId/stokfella" element={<V2Stokfella />} />
+              <Route path=":orgId/loans" element={<V2GroupLoans />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
