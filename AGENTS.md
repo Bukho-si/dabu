@@ -169,6 +169,21 @@ RPCs: `create_document`, `archive_document`, `list_documents`,
 `get_group_rules`, `set_group_rules`. The starter constitution and disclaimers
 live in `docs/LEGAL_DRAFTS.md` and are drafts for legal review, not binding.
 
+## Stokfella and loans contract (gain side)
+
+Migrations: `20261208160000_v2_loans.sql`, `20261208161000_v2_stokfella.sql`.
+
+- `loans` / `loan_repayments` with `issue_loan` and `record_loan_repayment`
+  (flat simple interest; money officers only).
+- `rounds` with `kind` (`cash_pool` | `rotating`), `purpose` (grocery, livestock,
+  meat, cash, …), `frequency`, `amount_minor`. RPCs: `create_round`,
+  `close_round`, `list_rounds`.
+- `disburse_to_member` pays a member out of their **own savings** (distribution)
+  — never more than their savings balance, so a round never creates debt.
+
+Client access is through `useStokfella()` in `src/v2/lib/stokfella/useStokfella.ts`.
+Loans are gain-side only — never on the burial/funeral (death) side.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route
