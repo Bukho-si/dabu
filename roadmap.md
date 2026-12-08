@@ -197,4 +197,4 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] `/app/:orgId/reports` (committee only) via `useReports()`; linked from group home.
 - [ ] Loan-limit fields in the Constitution & rules edit dialog (needs `useDocuments` contract to pass the two new params).
 - [ ] Proofs: private `payment-proofs` bucket already exists (legacy) — co-developer to wire upload + signed URL.
-- [ ] Slots: waiting on owner's answer.
+- [ ] Slots: answered (shares per member) — handed to co-developer.

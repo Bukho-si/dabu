@@ -103,3 +103,12 @@ Note: housekeeping restored the explicit authenticated `member_register` grant. 
 ## Stokfella still blocked — re-tested 2026-12-08 16:06 UTC
 - [ ] `20261208161000_v2_stokfella.sql` (sha256 `f36be969e337`, unchanged) was re-tried and rejected again: `42P13 input parameters after one with a default value must also have defaults` at `create_round`. Nothing applied.
   Smallest fix: line 53 `p_amount_minor bigint` → `p_amount_minor bigint default null` (the body already rejects null; signature, grants and the named-argument adapter stay the same). Send the new checksum.
+
+## Slots (owner answered Dec 8)
+- [ ] "Slot" = several shares per member (e.g. 2–3). Add `slots` (int, default 1, >0) on `organization_members`; obligations = amount × slots; round payouts per slot; officer-only RPC to change slots, audited. Send migration + checksum.
+
+## Proofs
+- [ ] A private `payment-proofs` storage bucket already exists (legacy). Reuse it with org-scoped paths and storage policies; short-lived signed URLs for the treasurer view.
+
+## Loan limits on rules screen
+- [ ] Extend `useDocuments().setGroupRules` / types to pass `p_max_loan_pct_bps` and `p_max_loan_term_days` so Lovable can add the fields.
