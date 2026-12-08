@@ -182,3 +182,7 @@ The two-account pool journey and isolation check remain open human steps.
 - Ownership note: the co-developer’s migrations and `src/v2/lib/stokfella/` contract were consumed unchanged. New presentation code is under `src/v2/pages/stokfella/`; the shared route mount and tests are the only other application changes.
 
 - 2026-12-08: loans migration applied (0013); Group loans linked on pool groups. Stokfella rounds still blocked on create_round parameter order (see DEEPSEEK_HARNESS_TASKS.md).
+
+## Operator names (2026-12-08)
+- [x] Applied `20261208170000_v2_operator_names.sql` verbatim (sha256 `fa6187ad0e82…`, Drizzle `0014`); Operators screen shows display names.
+- [ ] Stokfella rounds still blocked: `20261208161000_v2_stokfella.sql` unchanged (`f36be969e337`), parameter-order fix pending from co-developer.

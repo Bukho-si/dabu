@@ -2504,6 +2504,7 @@ export type Database = {
       platform_list_operators: {
         Args: Record<PropertyKey, never>
         Returns: {
+          display_name: string
           granted_at: string
           user_id: string
         }[]

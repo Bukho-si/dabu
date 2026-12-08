@@ -109,7 +109,7 @@ export default function Operators() {
                 return (
                   <li key={operator.user_id} className="rounded-2xl bg-card p-5 shadow-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0"><p className="break-all font-mono text-xs font-semibold">{operator.user_id}</p><p className="mt-2 text-xs text-muted-foreground">Granted {formatPlatformDate(operator.granted_at)}</p></div>
+                      <div className="min-w-0"><p className="font-semibold">{operator.display_name}</p><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{operator.user_id}</p><p className="mt-2 text-xs text-muted-foreground">Granted {formatPlatformDate(operator.granted_at)}</p></div>
                       {isSelf && <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-bold">You</span>}
                     </div>
                     <Button variant="outline" className="mt-4 h-11 w-full rounded-xl" disabled={busy || !canRevoke} title={isSelf ? 'You cannot revoke your own operator access' : undefined} onClick={() => { setActionType('revoke'); setActionUserId(operator.user_id); setAction({ type: 'revoke', operator }); setError(null); setNotice(null); }}><UserMinus className="mr-2 h-4 w-4" />{isSelf ? 'Own access protected' : 'Revoke access'}</Button>
