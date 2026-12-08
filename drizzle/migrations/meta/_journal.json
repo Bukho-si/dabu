@@ -218,6 +218,13 @@
       "when": 1796763263666,
       "tag": "0030_v2_operator_hub",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796764536164,
+      "tag": "0031_v2_security_fixes",
+      "breakpoints": true
     }
   ]
 }

@@ -213,3 +213,8 @@ All three catalog changes confirmed; APPLIED.md updated for these applies only. 
 - [ ] Concurrency audit: `set_operator_role` owner checks/counts are not serialized. First-owner appointment and sole-owner protection need transaction-safe locking under simultaneous role changes. Not concurrency-tested.
 
 The three supplied migrations are applied; the control room's core flows work. **Do not label the entire least-privilege/suspension model complete until these forward fixes are applied and re-tested.** Lovable will apply co-developer SQL verbatim. Monthly accrual posting and previously recorded legacy test failures remain out of this scope.
+
+## 2026-12-08 21:15 UTC — security fixes applied
+- Applied `20261209060000_v2_security_fixes.sql` verbatim (checksum `ace39c651e2b`, Drizzle `0031`).
+- Closes: operator grant/review/revoke owner-only with no-owner bootstrap and last-owner protection; settle_member_exit + suspend/reinstate/assign_role/transfer_ownership require an active organisation; set_operator_role serialized with a table lock.
+- No screen changes needed. Remaining open (non-blocking): anon EXECUTE revoke on member_register / detach_deleted_users, monthly_accruing posting (deferred), 10 legacy test failures, real-person walkthroughs.

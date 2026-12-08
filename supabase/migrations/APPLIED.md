@@ -45,7 +45,7 @@ Rules:
 | `20261209030000_v2_join_backfill.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 20:54 UTC | Lovable (verbatim; verified) | `0209eb4f27dc` |
 | `20261209040000_v2_suspension_guard.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 20:54 UTC | Lovable (verbatim; verified) | `92f11c235223` |
 | `20261209050000_v2_operator_hub.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 20:54 UTC | Lovable (verbatim; verified) | `bcf8cd7a00cd` |
-| `20261209060000_v2_security_fixes.sql` | v2 project (`c--220ddd3a…`) | pending | — | `ace39c651e2b` |
+| `20261209060000_v2_security_fixes.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 21:15 UTC | Lovable (verbatim; verified) | `ace39c651e2b` |
 
 ## Verification after applying
 
