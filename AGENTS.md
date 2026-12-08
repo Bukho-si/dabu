@@ -108,6 +108,42 @@ not_joined — ✅ / ❌ / — / 🅾️ of the paper sheet).
 Client access is through `useRegister()` in `src/v2/lib/register/useRegister.ts`.
 Members may be added without a login; they are registry rows, not auth users.
 
+## P3 contract (committee roles, lines, governance)
+
+Migrations: `20261208090000_v2_roles.sql` (enum values only),
+`20261208091000_v2_lines.sql`, `20261208092000_v2_governance.sql`.
+
+- Roles: owner, chairperson, vice_chairperson, secretary, vice_secretary,
+  treasurer, vice_treasurer, committee_member, member.
+- **Only treasurer and vice_treasurer move money.** Everyone else is read-only
+  on funds, for transparency.
+- chairperson / vice_chairperson approve and suspend members; secretary /
+  vice_secretary add members and keep the register; owner assigns roles and
+  transfers ownership (the committee can `claim_ownership`).
+- `lines` is a grouping dimension inside a tenant (Nkwalini, Sipepa, Mkhethwa);
+  members have a `line_id`. Reporting runs per line or society-wide.
+- `register_privacy` on organisations: `safe` (members see only their own row,
+  default) or `full_transparency`.
+
+RPCs: `create_line`, `assign_line`, `request_join`, `approve_join_request`,
+`reject_join_request`, `suspend_member`, `reinstate_member`, `assign_role`,
+`transfer_ownership`, `claim_ownership`, `set_register_privacy`.
+
+## P4a contract (once-off village funeral)
+
+Migration: `20261208100000_v2_funeral.sql`. A funeral is a campaign inside a
+tenant: every line contributes separately toward the shared fund, handed over
+once. Account `2050` "Funeral events held" is the restricted liability.
+
+RPCs: `open_funeral_event`, `record_funeral_contribution` (payer ≠ member, via
+`paid_by`), `disburse_funeral_funds`, `close_funeral_event`,
+`funeral_event_summary`, `funeral_event_lines`, and
+`get_public_funeral_event` (anon-safe: aggregates + deposit details only).
+
+Client access is through `useFuneral()` in `src/v2/lib/funeral/useFuneral.ts`.
+The public page reads only `get_public_funeral_event`; never expose arrears,
+non-payer names, or per-member status to `anon`.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route

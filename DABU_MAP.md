@@ -80,10 +80,28 @@ The platform console (`/platform`) is owner-only and never part of this journey.
 | Ledger | one balanced journal per group; the only place balances live | (none user-facing) | `accounts`, `journal_entries`, `journal_lines`, `private.post_entry` | ✅ |
 | Contributions pool | cycles, obligations, member payments, officer verification, statements | Cycles, Contribute, Verify, Statement | `cycles`, `obligations`, `org_payments`, `payment_allocations`, the four pool RPCs, `member_statement` | 🧭 |
 | Loans | borrow from the pool, repay with principal/interest split | — | `loans`, schedules, repayment and accrual postings | ⬜ |
-| Village funeral | one-off event, cash/bank receipts, handover, close | — | event + obligation + handover tables | ⬜ |
+| Village funeral | one-off event, cash/bank receipts, handover, close | event dashboard, per-line tracker, public `/f/:token` page | `funeral_events`, `funeral_contributions`, account `2050`, `useFuneral`, `get_public_funeral_event` | 🧭 |
 | Burial society | recurring dues, member registry, statements, no custody | register (member × cycle), add member, record cash | `add_member`, `record_payment`, `member_register` | 🧭 |
 | Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
 | Platform | billing, directory, support access | owner console: dashboards, approvals, operators | `platform_operators`, `platform_operator_requests`, the seven platform RPCs | 🧭 |
+
+## Committee roles and lines
+
+One tenant can have named **lines** (Nkwalini, Sipepa, Mkhethwa) — a grouping
+dimension, not separate books. Members belong to a line; reporting runs per line
+or village-wide. A funeral is a shared campaign: every line contributes
+separately toward the same fund.
+
+Roles, per group, assigned by the owner:
+
+- **Chair / Vice-Chair** — approve and suspend members; read-only on money.
+- **Secretary / Vice-Secretary** — add members, keep the register; read-only on money.
+- **Treasurer / Vice-Treasurer** — the only roles that move money: record cash, verify, cycles, bank details, disbursements.
+- **Committee Member** — read-only visibility of the register and reports.
+- **Member** — own contributions and statement only.
+
+`register_privacy` defaults to `safe`: members see only their own row plus the
+aggregate; the committee can switch to `full_transparency`.
 
 ## Where money flows
 

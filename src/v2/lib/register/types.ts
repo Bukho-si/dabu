@@ -7,6 +7,8 @@ export interface RegisterRow {
   display_name: string;
   phone: string | null;
   joined_at: string;
+  line_id: string | null;
+  line_name: string | null;
   cycle_id: string;
   cycle_sequence: number;
   due_on: string;

@@ -1,6 +1,16 @@
 export type OrgTemplate = 'contribution_pool' | 'burial_society' | 'village_funeral';
 
-export type OrgRole = 'owner' | 'treasurer' | 'verifier' | 'member';
+export type OrgRole =
+  | 'owner'
+  | 'chairperson'
+  | 'vice_chairperson'
+  | 'secretary'
+  | 'vice_secretary'
+  | 'treasurer'
+  | 'vice_treasurer'
+  | 'committee_member'
+  | 'verifier'
+  | 'member';
 
 export type MemberStatus = 'active' | 'suspended' | 'left';
 
@@ -56,7 +66,13 @@ export const TEMPLATE_LABELS: Record<OrgTemplate, string> = {
 
 export const ROLE_LABELS: Record<OrgRole, string> = {
   owner: 'Owner',
+  chairperson: 'Chairperson',
+  vice_chairperson: 'Vice-Chairperson',
+  secretary: 'Secretary',
+  vice_secretary: 'Vice-Secretary',
   treasurer: 'Treasurer',
+  vice_treasurer: 'Vice-Treasurer',
+  committee_member: 'Committee Member',
   verifier: 'Verifier',
   member: 'Member',
 };
