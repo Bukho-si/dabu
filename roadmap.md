@@ -205,3 +205,7 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] Applied `20261208234000_v2_fixes.sql` verbatim (`29404a39bd55`, Drizzle `0023`): per-obligation arrears in `member_statement`; penalties become extra interest (no 1310/4020 posting).
 - [x] Exit dialog: payout channel (cash / bank / mobile money).
 - [x] Verify: "View deposit slip" via `signedProofUrl` → `createSignedUrl(path, 300)`.
+
+## Preview connection check (2026-12-08)
+- [x] Restore erased helper types in the SDK-generated MCP module through the Vite generation hooks; retain SDK ownership, typechecking and existing authenticated read-only behavior.
+- [x] MCP manifest extraction succeeded with the five existing tools; no services enabled or financial rules changed. The published connection revision still requires republishing.
