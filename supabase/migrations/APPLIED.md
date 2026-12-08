@@ -28,7 +28,7 @@ Rules:
 | `20261208140000_v2_documents.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `5e2fe3bca7fc` |
 | `20261208150000_v2_housekeeping.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5bb5d55c07d1` |
 | `20261208160000_v2_loans.sql` | v2 project (`c--220ddd3a…`) | failed (42804 + legacy collision); fixed in place, re-apply | — | `c97a92d76b1a` |
-| `20261208161000_v2_stokfella.sql` | v2 project (`c--220ddd3a…`) | failed (default-before-non-default); fixed in place, re-apply | — | `123a20b1dc3a` |
+| `20261208161000_v2_stokfella.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim, after default fix) | `123a20b1dc3a` |
 | `20261208170000_v2_operator_names.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `fa6187ad0e82` |
 | `20261208180000_v2_loan_policy.sql` | v2 project (`c--220ddd3a…`) | pending | — | `35ffc9229a4d` |
 | `20261208190000_v2_reports.sql` | v2 project (`c--220ddd3a…`) | pending | — | `389b8d8c88c9` |
