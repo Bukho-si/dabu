@@ -29,6 +29,7 @@ Rules:
 | `20261208150000_v2_housekeeping.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5bb5d55c07d1` |
 | `20261208160000_v2_loans.sql` | v2 project (`c--220ddd3a…`) | failed (42804 + legacy collision); fixed in place, re-apply | — | `c97a92d76b1a` |
 | `20261208161000_v2_stokfella.sql` | v2 project (`c--220ddd3a…`) | pending | — | `f36be969e337` |
+| `20261208170000_v2_operator_names.sql` | v2 project (`c--220ddd3a…`) | pending | — | `fa6187ad0e82` |
 
 ## Verification after applying
 

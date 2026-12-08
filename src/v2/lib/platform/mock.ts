@@ -8,7 +8,7 @@ import type {
 const now = new Date().toISOString();
 
 let operators: PlatformOperator[] = [
-  { user_id: '00000000-0000-0000-0000-000000000099', granted_at: now },
+  { user_id: '00000000-0000-0000-0000-000000000099', display_name: 'Demo Operator', granted_at: now },
 ];
 
 let requests: OperatorRequest[] = [
@@ -60,13 +60,13 @@ export const platformMockAdapter: PlatformAdapter = {
     if (!request) throw new Error('request not found');
     request.status = approve ? 'approved' : 'rejected';
     if (approve) {
-      operators.push({ user_id: request.user_id, granted_at: now });
+      operators.push({ user_id: request.user_id, display_name: 'Operator', granted_at: now });
     }
   },
 
   async grantOperator(userId: string): Promise<void> {
     if (!operators.some((o) => o.user_id === userId)) {
-      operators.push({ user_id: userId, granted_at: now });
+      operators.push({ user_id: userId, display_name: 'Operator', granted_at: now });
     }
   },
 
