@@ -12,14 +12,26 @@ export const registerAdapter: RegisterAdapter = {
     return (data ?? []) as unknown as RegisterRow[];
   },
 
-  async addMember(organizationId: string, name: string, phone?: string): Promise<string> {
+  async addMember(organizationId: string, name: string, phone?: string, joinedOn?: string | null): Promise<string> {
     const { data, error } = await db.rpc('add_member', {
       p_organization: organizationId,
       p_name: name,
       p_phone: phone ?? null,
+      p_joined_on: joinedOn ?? null,
     });
     if (error) throw new Error(error.message);
     return data as unknown as string;
+  },
+
+  async recordJoiningFee(organizationId: string, memberId: string, channel: PaymentMethod = 'cash'): Promise<{ receipt_no: string }> {
+    const { data, error } = await db.rpc('record_joining_fee', {
+      p_organization: organizationId,
+      p_member: memberId,
+      p_channel: channel,
+    });
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return row as { receipt_no: string };
   },
 
   async setMemberSlots(organizationId: string, memberId: string, slots: number): Promise<void> {

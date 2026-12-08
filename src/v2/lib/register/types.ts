@@ -18,7 +18,8 @@ export interface RegisterRow {
 
 export interface RegisterAdapter {
   listRegister(organizationId: string): Promise<RegisterRow[]>;
-  addMember(organizationId: string, name: string, phone?: string): Promise<string>;
+  addMember(organizationId: string, name: string, phone?: string, joinedOn?: string | null): Promise<string>;
+  recordJoiningFee(organizationId: string, memberId: string, channel?: PaymentMethod): Promise<{ receipt_no: string }>;
   setMemberSlots(organizationId: string, memberId: string, slots: number): Promise<void>;
   settleMemberExit(
     organizationId: string,

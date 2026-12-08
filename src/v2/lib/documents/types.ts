@@ -25,6 +25,8 @@ export interface GroupRules {
   loan_late_penalty_minor?: number;
   funeral_benefit_minor?: number;
   funeral_waiting_period_days?: number;
+  joining_fee_enabled?: boolean;
+  joining_fee_minor?: number;
 }
 
 export interface DocumentsAdapter {

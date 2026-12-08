@@ -68,6 +68,10 @@ export const registerMockAdapter: RegisterAdapter = {
     return id;
   },
 
+  async recordJoiningFee(_organizationId: string, _memberId: string): Promise<{ receipt_no: string }> {
+    return { receipt_no: 'R-00001' };
+  },
+
   async setMemberSlots(_organizationId: string, _memberId: string, _slots: number): Promise<void> {
     return;
   },

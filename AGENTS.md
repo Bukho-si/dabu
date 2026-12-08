@@ -222,8 +222,9 @@ Migrations: `20261208220000_v2_member_statuses.sql` (enum only),
   `advance_credit_minor` (2020), and `active_loan` columns with derived
   `is_overdue` (due_on < today and outstanding > 0). 2010 is never offset
   against 1300/1310 automatically.
-- `record_loan_penalty` (money officer) posts Dr 1310 / Cr 4020 and increases
-  the loan's outstanding interest.
+- `record_loan_penalty` (money officer) adds to the loan's outstanding interest
+  (recognised as income on payment); `mark_loan_defaulted` sets a loan defaulted
+  manually.
 - `treasurer_arrears_register` lists open obligations past `due_on`, grouped by
   line, with missed-cycle sequences and total arrears.
 - FIFO: `verify_payment` already allocates obligations oldest-first
@@ -236,6 +237,24 @@ Migrations: `20261208220000_v2_member_statuses.sql` (enum only),
 
 Client access: `useReports().arrears`, `useStokfella().recordLoanPenalty`,
 `useRegister().settleMemberExit`, and the reshaped `usePool().statement`.
+
+## Backdating, emergency events, joining fee and realtime contract
+
+Migrations: `20261209000000_v2_backdating.sql`,
+`20261209010000_v2_emergency_fees.sql`, `20261209020000_v2_realtime.sql`.
+
+- Officers backdate money records: `verify_payment`, `record_payment` and
+  `record_funeral_contribution` take an optional entry/paid date; `add_member`
+  takes a `joined_on`. The journal carries the business date; `created_at` still
+  records entry time. `open_cycle` only obligates members who had joined by the
+  cycle start (late joiners read 🅾️, not ❌).
+- `funeral_events.kind` is `funeral` (default) or `emergency`; one collection
+  and handover flow for both.
+- Joining fee is optional: `group_rules.joining_fee_enabled` + `joining_fee_minor`,
+  `organization_members.joining_fee_due_minor` set by `add_member`, and
+  `record_joining_fee` to capture payment (posts to 4030).
+- Realtime is enabled on `org_payments`, `cycles` and `obligations`. The client
+  subscribes with an `organization_id=eq.<orgId>` filter; RLS still applies.
 
 ## Definition of done for a screen
 

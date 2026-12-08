@@ -33,6 +33,8 @@ let rules: GroupRules = {
   loan_late_penalty_minor: 0,
   funeral_benefit_minor: 0,
   funeral_waiting_period_days: 90,
+  joining_fee_enabled: false,
+  joining_fee_minor: 0,
 };
 
 export const documentsMockAdapter: DocumentsAdapter = {

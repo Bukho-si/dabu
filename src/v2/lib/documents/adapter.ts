@@ -67,6 +67,8 @@ export const documentsAdapter: DocumentsAdapter = {
       p_loan_late_penalty_minor: rules.loan_late_penalty_minor ?? 0,
       p_funeral_benefit_minor: rules.funeral_benefit_minor ?? 0,
       p_funeral_waiting_period_days: rules.funeral_waiting_period_days ?? 90,
+      p_joining_fee_enabled: rules.joining_fee_enabled ?? false,
+      p_joining_fee_minor: rules.joining_fee_minor ?? 0,
     });
     if (error) throw new Error(error.message);
   },

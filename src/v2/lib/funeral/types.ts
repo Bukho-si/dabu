@@ -1,11 +1,13 @@
 export type FuneralStatus = 'collecting' | 'disbursed' | 'closed';
 export type FuneralChannel = 'cash' | 'bank' | 'mobile_money';
+export type FuneralKind = 'funeral' | 'emergency';
 
 export interface FuneralEvent {
   id: string;
   organization_id: string;
   title: string;
   deceased_name: string;
+  kind: FuneralKind;
   family_contact_name: string | null;
   family_contact_phone: string | null;
   target_per_member_minor: number;
@@ -56,6 +58,7 @@ export interface OpenFuneralInput {
   title: string;
   deceasedName: string;
   targetMinor: number;
+  kind?: FuneralKind;
   deadline?: string | null;
   familyContactName?: string;
   familyContactPhone?: string;
@@ -70,6 +73,7 @@ export interface RecordFuneralContributionInput {
   channel?: FuneralChannel;
   paidBy?: string;
   reference?: string;
+  paidOn?: string | null;
 }
 
 export interface FuneralAdapter {

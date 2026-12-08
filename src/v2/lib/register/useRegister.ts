@@ -20,8 +20,14 @@ export function useRegister(organizationId: string | undefined) {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['v2', 'register'] });
 
   const addMember = useMutation({
-    mutationFn: (args: { name: string; phone?: string }) =>
-      adapter.addMember(organizationId!, args.name, args.phone),
+    mutationFn: (args: { name: string; phone?: string; joinedOn?: string | null }) =>
+      adapter.addMember(organizationId!, args.name, args.phone, args.joinedOn),
+    onSuccess: invalidate,
+  });
+
+  const recordJoiningFee = useMutation({
+    mutationFn: (args: { memberId: string; channel?: PaymentMethod }) =>
+      adapter.recordJoiningFee(organizationId!, args.memberId, args.channel),
     onSuccess: invalidate,
   });
 
@@ -49,6 +55,7 @@ export function useRegister(organizationId: string | undefined) {
     error: register.error ?? null,
     isMock: MOCK,
     addMember: addMember.mutateAsync,
+    recordJoiningFee: recordJoiningFee.mutateAsync,
     setMemberSlots: setMemberSlots.mutateAsync,
     settleMemberExit: settleMemberExit.mutateAsync,
     recordPayment: recordPayment.mutateAsync,
