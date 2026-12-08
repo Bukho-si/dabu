@@ -134,3 +134,18 @@ The two-account pool journey and isolation check remain open human steps.
 - Applied `20261207140000_v2_register.sql` verbatim (sha256 5d64a47ef57b…); mirrored byte-identical as `drizzle/migrations/0005_v2_register.sql`. APPLIED.md row pending (co-developer-owned).
 - Built `/app/:orgId/register`: member × cycle matrix (✅ ❌ — 🅾️), Add member + Record cash gated to owner/treasurer, via `useRegister()` only.
 - Open: real cash-record journey not yet walked; lines-as-groups vs branches decision pending.
+
+## Current request: P3/P4a committee, lines and village funeral
+- [x] Applied `20261208090000_v2_roles.sql` and `20261208091000_v2_lines.sql` verbatim, in that order. Applied copies `0006_v2_roles.sql` and `0007_v2_lines.sql` passed byte-for-byte comparison. Checksums: roles `0b5425af285e`, lines `a56459789dc5`.
+- [ ] Governance and funeral apply BLOCKED: `20261208092000_v2_governance.sql` failed atomically with PostgreSQL `42P13: cannot change return type of existing function`; detail `Row type defined by OUT parameters is different`; hint `Use DROP FUNCTION member_register(uuid) first`. A catalog check confirmed that `member_join_requests`, `funeral_events`, and `organizations.register_privacy` remain absent. `20261208100000_v2_funeral.sql` was not attempted because it depends on the governance helpers. Co-developer forward-fix required; do not edit the supplied SQL on Lovable's side.
+- [x] Built line creation and member line assignment for the membership committee through a page-owned React Query/RPC adapter; no co-developer-owned library files changed.
+- [x] Built the members dashboard: member creation, join-request approval/rejection with line assignment, suspension/reinstatement, owner role assignment, and owner/chair register-privacy controls.
+- [x] Built treasurer/vice-treasurer funeral event opening, payer-aware line-filtered cash entry, server-supplied per-line/village totals, family handover, closure, and aggregate-only WhatsApp summary.
+- [x] Built `/f/:token` using only `get_public_funeral_event`; no member names, arrears, non-payers or individual payments are displayed.
+- [x] Grouped the register by line and kept member visibility dependent on the server privacy result. Split member creation from cash-recording role gates.
+- [x] Restricted pool cycle and verification controls to treasurer and vice_treasurer only; removed stale owner/verifier UI copy.
+- [x] Added `/app/:orgId/lines`, `/members`, `/funeral`, and public `/f/:token`; added group-home links without removing legacy routes.
+- [x] 24 focused amount/role/register tests passed; TypeScript passed; latest preview build is OK.
+- [x] At 360 px, an isolated network-stubbed journey passed: owner group/lines/members/register rendered; treasurer opened an event, recorded R50 for one member in each of Nkwalini/Sipepa/Mkhethwa with a distinct payer note, saw R150 village and R50 line totals, generated the WhatsApp card, recorded family handover, closed the event, and read the public page. No page errors or failed responses; no real financial rows were written.
+- [ ] First REAL funeral journey remains PENDING on the governance/funeral forward-fix and application. The isolated UI journey is not evidence that the real RPCs or ledger postings passed.
+- [ ] Copy the roles/lines apply records into co-developer-owned `supabase/migrations/APPLIED.md`; record the failed governance apply there if desired.

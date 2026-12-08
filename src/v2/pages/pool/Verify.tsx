@@ -72,7 +72,7 @@ export default function Verify() {
   return (
     <PoolPageFrame page={page} title="Verify payments" description="Check submitted deposits against the group’s bank or cash records before accepting them.">
       {!allowed ? (
-        <div className="rounded-2xl bg-card p-6 text-center shadow-sm"><ShieldCheck className="mx-auto h-7 w-7 text-muted-foreground" /><p className="mt-3 font-semibold">Officer access required</p><p className="mt-1 text-sm text-muted-foreground">Only owners, treasurers, and verifiers can process payments.</p></div>
+        <div className="rounded-2xl bg-card p-6 text-center shadow-sm"><ShieldCheck className="mx-auto h-7 w-7 text-muted-foreground" /><p className="mt-3 font-semibold">Officer access required</p><p className="mt-1 text-sm text-muted-foreground">Only treasurers and vice-treasurers can process payments.</p></div>
       ) : pool.isLoading ? (
         <div className="space-y-3" aria-busy="true"><Skeleton className="h-36 rounded-2xl" /><Skeleton className="h-36 rounded-2xl" /></div>
       ) : pool.errors.payments ? (

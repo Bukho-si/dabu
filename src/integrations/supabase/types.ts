@@ -779,6 +779,39 @@ export type Database = {
           },
         ]
       }
+      lines: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          organization_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          organization_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lines_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       loan_repayments: {
         Row: {
           amount: number
@@ -1227,6 +1260,7 @@ export type Database = {
           display_name: string
           id: string
           joined_at: string
+          line_id: string | null
           organization_id: string
           phone: string | null
           role: Database["public"]["Enums"]["org_role"]
@@ -1241,6 +1275,7 @@ export type Database = {
           display_name?: string
           id?: string
           joined_at?: string
+          line_id?: string | null
           organization_id: string
           phone?: string | null
           role?: Database["public"]["Enums"]["org_role"]
@@ -1254,6 +1289,7 @@ export type Database = {
           display_name?: string
           id?: string
           joined_at?: string
+          line_id?: string | null
           organization_id?: string
           phone?: string | null
           role?: Database["public"]["Enums"]["org_role"]
@@ -1262,6 +1298,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "organization_members_line_id_fkey"
+            columns: ["line_id"]
+            isOneToOne: false
+            referencedRelation: "lines"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "organization_members_organization_id_fkey"
             columns: ["organization_id"]
@@ -1814,6 +1857,10 @@ export type Database = {
         Args: { p_name: string; p_organization: string; p_phone?: string }
         Returns: string
       }
+      assign_line: {
+        Args: { p_line: string; p_member: string; p_organization: string }
+        Returns: undefined
+      }
       backfill_personal_loan_interest: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1825,6 +1872,10 @@ export type Database = {
           p_organization: string
           p_role?: Database["public"]["Enums"]["org_role"]
         }
+        Returns: string
+      }
+      create_line: {
+        Args: { p_name: string; p_organization: string }
         Returns: string
       }
       create_organization: {
@@ -2018,7 +2069,17 @@ export type Database = {
       org_obligation_status: "open" | "paid" | "waived"
       org_payment_method: "bank" | "mobile_money" | "cash"
       org_payment_status: "submitted" | "verified" | "rejected"
-      org_role: "owner" | "treasurer" | "verifier" | "member"
+      org_role:
+        | "owner"
+        | "treasurer"
+        | "verifier"
+        | "member"
+        | "chairperson"
+        | "vice_chairperson"
+        | "secretary"
+        | "vice_secretary"
+        | "vice_treasurer"
+        | "committee_member"
       org_template: "contribution_pool" | "burial_society" | "village_funeral"
       payment_method: "eft" | "cash_atm"
       payment_status:
@@ -2214,7 +2275,18 @@ export const Constants = {
       org_obligation_status: ["open", "paid", "waived"],
       org_payment_method: ["bank", "mobile_money", "cash"],
       org_payment_status: ["submitted", "verified", "rejected"],
-      org_role: ["owner", "treasurer", "verifier", "member"],
+      org_role: [
+        "owner",
+        "treasurer",
+        "verifier",
+        "member",
+        "chairperson",
+        "vice_chairperson",
+        "secretary",
+        "vice_secretary",
+        "vice_treasurer",
+        "committee_member",
+      ],
       org_template: ["contribution_pool", "burial_society", "village_funeral"],
       payment_method: ["eft", "cash_atm"],
       payment_status: [

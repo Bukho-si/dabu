@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards, Users } from 'lucide-react';
+import { Copy, Check, ChevronRight, Loader2, UserPlus, CalendarRange, HandCoins, ShieldCheck, WalletCards, Users, MapPin, UsersRound, HeartHandshake } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Shell, ErrorBox } from '@/v2/components/Shell';
 import { BackLink } from '@/v2/components/BackLink';
 import { friendlyError } from '@/v2/components/countries';
 import { ROLE_LABELS, TEMPLATE_LABELS } from '@/v2/lib/types';
-import { canVerifyPayments } from '@/v2/pages/pool/pool-utils';
+import { canOpenCycle, canVerifyPayments } from '@/v2/pages/pool/pool-utils';
+import { canAssignRoles, isCommitteeRole } from '@/v2/pages/committee/committee-utils';
 import { usePoolPage } from '@/v2/pages/pool/usePoolPage';
 
 export default function GroupHome() {
@@ -53,15 +54,12 @@ export default function GroupHome() {
   }
 
   const org = membership.organization;
-  const canManage = membership.role === 'owner' || membership.role === 'treasurer';
-  const nextSteps = canManage
-    ? [
-        { label: 'Invite members', description: 'Create a one-time code to share with your people.', href: '#invite-members', icon: UserPlus },
-        { label: 'Open your first cycle', description: 'Set the contribution amount and due date.', href: `/app/${org.id}/cycles`, icon: CalendarRange },
-      ]
-    : [
-        { label: 'Make your first contribution', description: 'Submit your payment for the group to verify.', href: `/app/${org.id}/contribute`, icon: HandCoins },
-      ];
+  const nextSteps = [
+    ...(canInvite ? [{ label: 'Invite members', description: 'Create a one-time code to share with your people.', href: '#invite-members', icon: UserPlus }] : []),
+    ...(canOpenCycle(membership.role) ? [{ label: 'Open your first cycle', description: 'Set the contribution amount and due date.', href: `/app/${org.id}/cycles`, icon: CalendarRange }] : []),
+    ...(canAssignRoles(membership.role) ? [{ label: 'Set up your committee', description: 'Assign chairperson, secretary and treasurer responsibilities.', href: `/app/${org.id}/members`, icon: UsersRound }] : []),
+  ];
+  if (nextSteps.length === 0) nextSteps.push({ label: 'Make your first contribution', description: 'Submit your payment for the group to verify.', href: `/app/${org.id}/contribute`, icon: HandCoins });
 
   return (
     <Shell back={<BackLink />}>
@@ -97,6 +95,24 @@ export default function GroupHome() {
           {inviteError && <div className="mt-3"><ErrorBox message={inviteError} /></div>}
         </section>
       )}
+
+      <section className="mt-6" aria-labelledby="village-modules">
+        <h2 id="village-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Village society</h2>
+        <div className="mt-3 grid gap-3">
+          {[
+            { label: 'Village funeral', description: 'Open an event, collect by line and track the family fund', to: 'funeral', icon: HeartHandshake, visible: true },
+            { label: 'Register', description: 'The line-by-line payment sheet — ✅ ❌ 🅾️', to: 'register', icon: Users, visible: true },
+            { label: 'Village lines', description: 'Create sections and assign members', to: 'lines', icon: MapPin, visible: isCommitteeRole(membership.role) },
+            { label: 'Members & committee', description: 'Join requests, roles, suspension and privacy', to: 'members', icon: UsersRound, visible: isCommitteeRole(membership.role) },
+          ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
+            <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
+              <span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className="mt-0.5 block text-sm text-muted-foreground">{description}</span></span>
+              <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section className="mt-6" aria-label="Group onboarding and contribution pool">
         {pool.isLoading ? (
@@ -137,7 +153,6 @@ export default function GroupHome() {
                 { label: 'Make a contribution', description: 'Submit a payment for verification', to: 'contribute', icon: HandCoins, visible: true },
                 { label: 'Verify payments', description: 'Review member submissions', to: 'verify', icon: ShieldCheck, visible: canVerifyPayments(membership.role) },
                 { label: 'My statement', description: 'Savings, credit, arrears, and contributions', to: 'statement', icon: WalletCards, visible: true },
-                { label: 'Register', description: 'Who paid each cycle — ✅ ❌ 🅾️', to: 'register', icon: Users, visible: true },
               ].filter((item) => item.visible).map(({ label, description, to, icon: Icon }) => (
                 <Link key={to} to={`/app/${org.id}/${to}`} className="flex items-center gap-4 rounded-2xl bg-card p-4 shadow-sm ring-1 ring-transparent transition hover:ring-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary text-accent"><Icon className="h-5 w-5" /></span>
