@@ -80,7 +80,7 @@ The platform console (`/platform`) is owner-only and never part of this journey.
 | Ledger | one balanced journal per group; the only place balances live | (none user-facing) | `accounts`, `journal_entries`, `journal_lines`, `private.post_entry` | ✅ |
 | Contributions pool | cycles, obligations, member payments, officer verification, statements | Cycles, Contribute, Verify, Statement | `cycles`, `obligations`, `org_payments`, `payment_allocations`, the four pool RPCs, `member_statement` | 🧭 |
 | Loans | borrow from the pool, repay with principal/interest split | — | `loans`, schedules, repayment and accrual postings | ⬜ |
-| Village funeral | one-off event, cash/bank receipts, handover, close | event dashboard, per-line tracker, public `/f/:token` page | `funeral_events`, `funeral_contributions`, account `2050`, `useFuneral`, `get_public_funeral_event` | 🧭 |
+| Community funeral (formerly village) | one-off event, cash/bank receipts, handover, close | event dashboard, per-line tracker, public `/f/:token` page | `funeral_events`, `funeral_contributions`, account `2050`, `useFuneral`, `get_public_funeral_event` | 🧭 |
 | Burial society | recurring dues, member registry, statements, no custody | register (member × cycle), add member, record cash | `add_member`, `record_payment`, `member_register` | 🧭 |
 | Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
 | Platform | billing, directory, support access | owner console: dashboards, approvals, operators | `platform_operators`, `platform_operator_requests`, the seven platform RPCs | 🧭 |

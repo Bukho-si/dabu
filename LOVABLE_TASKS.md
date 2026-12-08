@@ -4,6 +4,14 @@ Read `AGENTS.md` first. Apply these in order, verbatim, and mirror each to
 `drizzle/migrations`. Do not rewrite SQL; if a migration errors, stop and report
 the exact message for a forward-fix.
 
+## 0. Welcome screen module grid
+
+Render `/welcome` from the catalog in `src/v2/lib/modules.ts` — one card per
+module with its `title`, `description`, `icon`, and a status badge from
+`status` (`live` vs `coming_soon`). Do not hardcode the list; map `icon` to the
+lucide component. "Coming soon" cards must not be tappable as if live.
+
+
 ## 1. Apply pending migrations (in order)
 
 1. `20261208092000_v2_governance.sql` — checksum `cf02c3964baa`

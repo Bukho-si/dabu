@@ -61,7 +61,7 @@ export interface OrgAdapter {
 export const TEMPLATE_LABELS: Record<OrgTemplate, string> = {
   contribution_pool: 'Contributions pool',
   burial_society: 'Burial society',
-  village_funeral: 'Village funeral fund',
+  village_funeral: 'Community funeral',
 };
 
 export const ROLE_LABELS: Record<OrgRole, string> = {
