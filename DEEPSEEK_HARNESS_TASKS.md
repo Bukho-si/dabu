@@ -121,3 +121,9 @@ Suggested fix: keep the permission check in SQL as `authorize_proof(p_organizati
 ## Applied
 - [x] 20261208200000_v2_slots.sql (8a4f20ccc89a) → drizzle 0018. Members screen has a slots +/− control for treasurer/vice-treasurer.
 - [x] Loan cap and longest-loan fields wired on Constitution & rules.
+
+## Review notes on the five-rule build (applied as 0019–0022, 2026-12-08)
+
+- [ ] `member_statement.arrears_minor`: subtracts allocations from *all* obligations (paid ones too) from the sum of *open* obligations, so a member with paid history can show negative arrears and `up_to_date = true` while behind. Restrict the allocation subquery to `o2.status = 'open'`.
+- [ ] `settle_member_exit` offset credits outstanding interest to `4010`, but `record_loan_penalty` debits `1310`. After a penalty, offsetting leaves `1310` with a stranded balance. Credit the penalty part to `1310` (or post penalties cash-basis like repayments).
+- [ ] `settle_member_exit` always pays via cash (`p_channel` default); the adapter hard-codes `'cash'`. Expose channel if bank payouts are needed.

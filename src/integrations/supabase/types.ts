@@ -776,8 +776,12 @@ export type Database = {
           benefit_minor: number
           cycle_frequency: string
           due_day: number | null
+          funeral_benefit_minor: number
+          funeral_waiting_period_days: number
           grace_days: number
           late_penalty_minor: number
+          loan_interest_model: string
+          loan_late_penalty_minor: number
           max_loan_pct_bps: number | null
           max_loan_term_days: number | null
           organization_id: string
@@ -791,8 +795,12 @@ export type Database = {
           benefit_minor?: number
           cycle_frequency?: string
           due_day?: number | null
+          funeral_benefit_minor?: number
+          funeral_waiting_period_days?: number
           grace_days?: number
           late_penalty_minor?: number
+          loan_interest_model?: string
+          loan_late_penalty_minor?: number
           max_loan_pct_bps?: number | null
           max_loan_term_days?: number | null
           organization_id: string
@@ -805,8 +813,12 @@ export type Database = {
           benefit_minor?: number
           cycle_frequency?: string
           due_day?: number | null
+          funeral_benefit_minor?: number
+          funeral_waiting_period_days?: number
           grace_days?: number
           late_penalty_minor?: number
+          loan_interest_model?: string
+          loan_late_penalty_minor?: number
           max_loan_pct_bps?: number | null
           max_loan_term_days?: number | null
           organization_id?: string
@@ -2439,8 +2451,12 @@ export type Database = {
           benefit_minor: number
           cycle_frequency: string
           due_day: number
+          funeral_benefit_minor: number
+          funeral_waiting_period_days: number
           grace_days: number
           late_penalty_minor: number
+          loan_interest_model: string
+          loan_late_penalty_minor: number
           max_loan_pct_bps: number
           max_loan_term_days: number
         }[]
@@ -2547,10 +2563,16 @@ export type Database = {
       member_statement: {
         Args: { p_organization: string }
         Returns: {
+          advance_credit_minor: number
           arrears_minor: number
           contributions_minor: number
-          credit_minor: number
-          savings_minor: number
+          interest_outstanding_minor: number
+          loan_due_on: string
+          loan_is_overdue: boolean
+          loan_status: string
+          principal_outstanding_minor: number
+          savings_balance_minor: number
+          up_to_date: boolean
         }[]
       }
       migrate_petrol_loan_to_personal: {
@@ -2649,6 +2671,15 @@ export type Database = {
           receipt_no: string
         }[]
       }
+      record_loan_penalty: {
+        Args: {
+          p_loan: string
+          p_memo?: string
+          p_organization: string
+          p_penalty_minor: number
+        }
+        Returns: undefined
+      }
       record_loan_repayment: {
         Args: {
           p_amount_minor: number
@@ -2694,8 +2725,12 @@ export type Database = {
           p_benefit_minor: number
           p_cycle_frequency: string
           p_due_day: number
+          p_funeral_benefit_minor?: number
+          p_funeral_waiting_period_days?: number
           p_grace_days: number
           p_late_penalty_minor: number
+          p_loan_interest_model?: string
+          p_loan_late_penalty_minor?: number
           p_max_loan_pct_bps?: number
           p_max_loan_term_days?: number
           p_organization: string
@@ -2709,6 +2744,26 @@ export type Database = {
       set_register_privacy: {
         Args: { p_mode: string; p_organization: string }
         Returns: undefined
+      }
+      settle_member_exit: {
+        Args: {
+          p_channel?: string
+          p_member: string
+          p_offset_loan?: boolean
+          p_open_funeral_event?: boolean
+          p_organization: string
+          p_reason: string
+        }
+        Returns: {
+          payout_minor: number
+          receipt_no: string
+        }[]
+      }
+      signed_proof_url: {
+        Args: { p_organization: string; p_payment: string }
+        Returns: {
+          path: string
+        }[]
       }
       submit_payment: {
         Args: {
@@ -2728,6 +2783,19 @@ export type Database = {
       transfer_ownership: {
         Args: { p_new_owner: string; p_organization: string }
         Returns: undefined
+      }
+      treasurer_arrears_register: {
+        Args: { p_cycle?: string; p_organization: string }
+        Returns: {
+          full_name: string
+          line_id: string
+          line_name: string
+          member_id: string
+          missed_cycles_count: number
+          slots: number
+          total_arrears_minor: number
+          unpaid_cycle_sequences: string[]
+        }[]
       }
       treasurer_audit: {
         Args: { p_limit?: number; p_organization: string }
@@ -2825,7 +2893,13 @@ export type Database = {
       loan_type: "petrol" | "personal"
       member_status: "pending" | "active" | "suspended" | "exited"
       org_cycle_status: "open" | "closed"
-      org_member_status: "active" | "suspended" | "left"
+      org_member_status:
+        | "active"
+        | "suspended"
+        | "left"
+        | "resigned"
+        | "deceased"
+        | "expelled"
       org_obligation_status: "open" | "paid" | "waived"
       org_payment_method: "bank" | "mobile_money" | "cash"
       org_payment_status: "submitted" | "verified" | "rejected"
@@ -3031,7 +3105,14 @@ export const Constants = {
       loan_type: ["petrol", "personal"],
       member_status: ["pending", "active", "suspended", "exited"],
       org_cycle_status: ["open", "closed"],
-      org_member_status: ["active", "suspended", "left"],
+      org_member_status: [
+        "active",
+        "suspended",
+        "left",
+        "resigned",
+        "deceased",
+        "expelled",
+      ],
       org_obligation_status: ["open", "paid", "waived"],
       org_payment_method: ["bank", "mobile_money", "cash"],
       org_payment_status: ["submitted", "verified", "rejected"],

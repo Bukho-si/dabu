@@ -198,3 +198,5 @@ The two-account pool journey and isolation check remain open human steps.
 - [ ] Loan-limit fields in the Constitution & rules edit dialog (needs `useDocuments` contract to pass the two new params).
 - [ ] Proofs: private `payment-proofs` bucket already exists (legacy) — co-developer to wire upload + signed URL.
 - [ ] Slots: answered (shares per member) — handed to co-developer.
+
+- 2026-12-08: Applied proofs (0019), member statuses (0020), rules/statements (0021), FIFO/exit (0022) verbatim. Built Defaults tab + WhatsApp copy, End membership dialog (offset + funeral toggles), statement loan block, loan penalty action. Open: co-dev review notes in DEEPSEEK_HARNESS_TASKS.md; proof slip view in Verify not yet wired.

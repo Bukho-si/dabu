@@ -134,6 +134,34 @@
       "when": 1796748613500,
       "tag": "0018_v2_slots",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796751788684,
+      "tag": "0019_v2_proofs",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796751798503,
+      "tag": "0020_v2_member_statuses",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796751848640,
+      "tag": "0021_v2_rules_statements",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796751892492,
+      "tag": "0022_v2_fifo_exit",
+      "breakpoints": true
     }
   ]
 }
