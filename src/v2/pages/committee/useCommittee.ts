@@ -20,6 +20,7 @@ export interface CommitteeMember {
   display_name: string;
   phone: string | null;
   role: OrgRole;
+  slots?: number;
   status: MemberStatus;
   line_id: string | null;
   joined_at: string;
@@ -59,7 +60,7 @@ export function useCommittee(organizationId: string | undefined) {
     queryFn: async () => {
       const { data, error } = await db
         .from('organization_members')
-        .select('id, organization_id, user_id, display_name, phone, role, status, line_id, joined_at')
+        .select('id, organization_id, user_id, display_name, phone, role, status, line_id, joined_at, slots')
         .eq('organization_id', organizationId)
         .order('display_name');
       if (error) throw new Error(error.message);
@@ -135,6 +136,14 @@ export function useCommittee(organizationId: string | undefined) {
     onSuccess: invalidate,
   });
 
+  const setSlots = useMutation({
+    mutationFn: async ({ memberId, slots }: { memberId: string; slots: number }) => {
+      const { error } = await db.rpc('set_member_slots', { p_organization: organizationId, p_member: memberId, p_slots: slots });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['v2', 'committee'] }),
+  });
+
   const suspendMember = useMutation({
     mutationFn: async (memberId: string) => {
       const { error } = await db.rpc('suspend_member', { p_organization: organizationId, p_member: memberId });
@@ -185,6 +194,7 @@ export function useCommittee(organizationId: string | undefined) {
     approveRequest: approveRequest.mutateAsync,
     rejectRequest: rejectRequest.mutateAsync,
     suspendMember: suspendMember.mutateAsync,
+    setSlots: setSlots.mutateAsync,
     reinstateMember: reinstateMember.mutateAsync,
     assignRole: assignRole.mutateAsync,
     setPrivacy: setPrivacy.mutateAsync,

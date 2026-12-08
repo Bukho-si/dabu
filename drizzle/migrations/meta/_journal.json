@@ -127,6 +127,13 @@
       "when": 1796747810554,
       "tag": "0017_v2_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796748613500,
+      "tag": "0018_v2_slots",
+      "breakpoints": true
     }
   ]
 }
