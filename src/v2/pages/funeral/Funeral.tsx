@@ -15,7 +15,7 @@ import { usePoolPage } from '@/v2/pages/pool/usePoolPage';
 import { formatDate, formatMoney } from '@/v2/pages/pool/pool-utils';
 import { isCommitteeRole } from '@/v2/pages/committee/committee-utils';
 import { useCommittee, type CommitteeMember } from '@/v2/pages/committee/useCommittee';
-import { buildWhatsAppCard, canManageFuneral } from './funeral-utils';
+import { buildWhatsAppCard, canManageFuneral, eventKindCopy } from './funeral-utils';
 import { OpenEventDialog } from './OpenEventDialog';
 import { ContributionDialog } from './ContributionDialog';
 import { DisburseDialog } from './DisburseDialog';
@@ -76,7 +76,7 @@ export default function Funeral() {
   };
 
   return (
-    <PoolPageFrame page={page} title="Village funeral" description="One shared bereavement fund, collected line by line and handed over to the family with a clear record.">
+    <PoolPageFrame page={page} title="Community collections" description="Funerals and emergencies: one shared fund, collected line by line and handed over with a clear record.">
       {funeral.errors.events ? (
         <ErrorBox message={friendlyError(funeral.errors.events.message)} onRetry={() => window.location.reload()} />
       ) : funeral.events.length === 0 && funeral.isLoading ? (
@@ -85,12 +85,12 @@ export default function Funeral() {
         <>
           {error && <div className="mb-4"><ErrorBox message={error} /></div>}
           {notice && <p role="status" className="mb-4 rounded-2xl border border-success/30 bg-success/5 p-4 text-sm font-semibold">{notice}</p>}
-          {canManage && <Button className="h-12 w-full rounded-xl" onClick={() => { setShowOpen(true); setNotice(null); }}><Plus className="mr-2 h-4 w-4" />Open funeral event</Button>}
+          {canManage && <Button className="h-12 w-full rounded-xl" onClick={() => { setShowOpen(true); setNotice(null); }}><Plus className="mr-2 h-4 w-4" />Open funeral or emergency</Button>}
 
-          {funeral.events.length > 1 && <div className="mt-4"><label htmlFor="funeral-event" className="mb-1 block text-xs font-semibold text-muted-foreground">Funeral event</label><select id="funeral-event" className={selectClass} value={selectedEvent?.id ?? ''} onChange={(event) => { setSelectedEventId(event.target.value); setNotice(null); setError(null); }}>{funeral.events.map((event) => <option key={event.id} value={event.id}>{event.title} · {event.status}</option>)}</select></div>}
+          {funeral.events.length > 1 && <div className="mt-4"><label htmlFor="funeral-event" className="mb-1 block text-xs font-semibold text-muted-foreground">Collection</label><select id="funeral-event" className={selectClass} value={selectedEvent?.id ?? ''} onChange={(event) => { setSelectedEventId(event.target.value); setNotice(null); setError(null); }}>{funeral.events.map((event) => <option key={event.id} value={event.id}>{eventKindCopy(event.kind).label}: {event.title} · {event.status}</option>)}</select></div>}
 
           {!selectedEvent ? (
-            <div className="mt-5 rounded-2xl border border-dashed p-8 text-center"><CalendarHeart className="mx-auto h-8 w-8 text-muted-foreground" /><p className="mt-3 font-semibold">No funeral event open</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{canManage ? 'Open an event when the committee announces a bereavement.' : 'Your treasurer will open an event when a collection begins.'}</p></div>
+            <div className="mt-5 rounded-2xl border border-dashed p-8 text-center"><CalendarHeart className="mx-auto h-8 w-8 text-muted-foreground" /><p className="mt-3 font-semibold">No collection open</p><p className="mt-1 text-sm leading-6 text-muted-foreground">{canManage ? 'Open a funeral or emergency collection when the committee announces one.' : 'Your treasurer will open an event when a collection begins.'}</p></div>
           ) : (
             <>
               <EventHeader event={selectedEvent} currency={currency} />
@@ -127,7 +127,7 @@ export default function Funeral() {
 }
 
 function EventHeader({ event, currency }: { event: FuneralEvent; currency: string }) {
-  return <section className="mt-5 rounded-2xl bg-primary p-5 text-primary-foreground shadow-lg"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-accent">{event.status === 'collecting' ? 'Collecting' : event.status === 'disbursed' ? 'Handed over' : 'Closed'}</p><h2 className="mt-1 text-xl font-extrabold">{event.title}</h2><p className="mt-1 text-sm text-primary-foreground/70">In loving memory of {event.deceased_name}</p></div><CalendarHeart className="h-6 w-6 shrink-0 text-accent" /></div><dl className="mt-4 grid grid-cols-2 gap-3 text-sm"><div><dt className="text-primary-foreground/60">Per member</dt><dd className="mt-0.5 font-semibold">{formatMoney(event.target_per_member_minor, currency)}</dd></div><div><dt className="text-primary-foreground/60">Deadline</dt><dd className="mt-0.5 font-semibold">{event.deadline_at ? formatDate(event.deadline_at) : 'Not set'}</dd></div></dl>{event.notice_text && <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-primary-foreground/80">{event.notice_text}</p>}</section>;
+  return <section className="mt-5 rounded-2xl bg-primary p-5 text-primary-foreground shadow-lg"><div className="flex items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wider text-accent">{event.status === 'collecting' ? 'Collecting' : event.status === 'disbursed' ? 'Handed over' : 'Closed'}</p><h2 className="mt-1 text-xl font-extrabold">{event.title}</h2><p className="mt-1 text-sm text-primary-foreground/70">{eventKindCopy(event.kind).tagline(event.deceased_name)}</p></div><KindBadge kind={event.kind} /></div><dl className="mt-4 grid grid-cols-2 gap-3 text-sm"><div><dt className="text-primary-foreground/60">Per member</dt><dd className="mt-0.5 font-semibold">{formatMoney(event.target_per_member_minor, currency)}</dd></div><div><dt className="text-primary-foreground/60">Deadline</dt><dd className="mt-0.5 font-semibold">{event.deadline_at ? formatDate(event.deadline_at) : 'Not set'}</dd></div></dl>{event.notice_text && <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-primary-foreground/80">{event.notice_text}</p>}</section>;
 }
 
 function WhatsAppDialog({ text, onClose }: { text: string | null; onClose: () => void }) {
@@ -135,4 +135,10 @@ function WhatsAppDialog({ text, onClose }: { text: string | null; onClose: () =>
   const copy = async () => { if (!text) return; await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); };
   const share = async () => { if (text && navigator.share) await navigator.share({ text }); };
   return <Dialog open={Boolean(text)} onOpenChange={(open) => { if (!open) onClose(); }}><DialogContent className="w-[calc(100%-2rem)] rounded-2xl"><DialogHeader><DialogTitle>WhatsApp village update</DialogTitle><DialogDescription>Only verified totals and the public link are included. No arrears or non-payer names.</DialogDescription></DialogHeader><Textarea value={text ?? ''} readOnly className="max-h-72 min-h-52 rounded-xl text-sm" aria-label="WhatsApp summary" /><DialogFooter className="gap-2 sm:space-x-0">{typeof navigator !== 'undefined' && 'share' in navigator && <Button variant="outline" className="h-11 rounded-xl" onClick={() => void share()}>Share</Button>}<Button className="h-11 rounded-xl" onClick={() => void copy()}>{copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}{copied ? 'Copied' : 'Copy update'}</Button></DialogFooter></DialogContent></Dialog>;
+}
+
+function KindBadge({ kind }: { kind: FuneralEvent['kind'] }) {
+  const copy = eventKindCopy(kind);
+  const Icon = copy.icon;
+  return <span className="flex shrink-0 flex-col items-center gap-1 text-accent"><Icon className="h-6 w-6" aria-hidden="true" /><span className="text-[10px] font-bold uppercase tracking-wider">{copy.label}</span></span>;
 }

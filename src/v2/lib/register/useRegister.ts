@@ -44,8 +44,8 @@ export function useRegister(organizationId: string | undefined) {
   });
 
   const recordPayment = useMutation({
-    mutationFn: (args: { memberId: string; amountMinor: number; method?: PaymentMethod; reference?: string }) =>
-      adapter.recordPayment(organizationId!, args.memberId, args.amountMinor, args.method, args.reference),
+    mutationFn: (args: { memberId: string; amountMinor: number; method?: PaymentMethod; reference?: string; paidOn?: string | null }) =>
+      adapter.recordPayment(organizationId!, args.memberId, args.amountMinor, args.method, args.reference, args.paidOn),
     onSuccess: invalidate,
   });
 

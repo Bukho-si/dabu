@@ -211,3 +211,13 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] MCP manifest extraction succeeded with the five existing tools; no services enabled or financial rules changed. The published connection revision still requires republishing.
 
 - Applied `20261208235000_v2_loan_module.sql` (checksum `98401562da51`, Drizzle 0024). Loans screen: "Mark defaulted" (money officers, confirm dialog) and "View history" timeline with running balance. Untested with a real account.
+
+## 2026-12-08 — backdating, emergency, joining fee, realtime
+- [x] Applied `20261209000000_v2_backdating.sql` (`a44506c11f55`, Drizzle 0025), `20261209010000_v2_emergency_fees.sql` (`ea010c453af8`, 0026), `20261209020000_v2_realtime.sql` (`4cff04754157`, 0027) verbatim. APPLIED.md stays the co-developer's to update.
+- [x] Date pickers (default today) on Record cash, Add member, and funeral/emergency contributions.
+- [x] Funeral screen: Funeral / Emergency choice when opening; label and icon follow the kind.
+- [x] Rules: joining fee switch + amount. Register: "Record joining fee" (money officers, only when the fee is on).
+- [x] Live updates on org_payments, cycles, obligations via every pool-frame screen (Verify, Cycles, Register, …).
+- Note to co-developer: `src/v2/lib/register` `recordPayment` gained an optional `paidOn` (passes `p_paid_on`) — Lovable edit in your area, needed for the backdate picker.
+- [ ] Later (not blocking): monthly accruing interest is computed on read; add monthly accrual journal entries if a group runs it.
+- [ ] Walk each with a real treasurer account.

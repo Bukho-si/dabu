@@ -73,6 +73,7 @@ export default function Documents() {
                 <Fact label="Benefit" value={formatMoney(docs.rules.benefit_minor, currency)} />
                 <Fact label="Beneficiary needed" value={docs.rules.beneficiary_required ? 'Yes' : 'No'} />
                 <Fact label="Loan cap" value={docs.rules.max_loan_pct_bps != null ? `${docs.rules.max_loan_pct_bps / 100}% of savings` : 'No limit'} />
+                <Fact label="Joining fee" value={docs.rules.joining_fee_enabled ? formatMoney(docs.rules.joining_fee_minor ?? 0, currency) : 'Off'} />
                 <Fact label="Longest loan" value={docs.rules.max_loan_term_days != null ? `${docs.rules.max_loan_term_days} days` : 'No limit'} />
               </dl>
             )}
@@ -174,13 +175,16 @@ function RulesDialog({ rules, onClose, onSave }: { rules: GroupRules; onClose: (
     cycle_frequency: rules.cycle_frequency, amount: toMajor(rules.amount_per_member_minor), due_day: rules.due_day?.toString() ?? '',
     grace_days: String(rules.grace_days), penalty: toMajor(rules.late_penalty_minor), benefit: toMajor(rules.benefit_minor), beneficiary_required: rules.beneficiary_required,
     loan_pct: rules.max_loan_pct_bps != null ? String(rules.max_loan_pct_bps / 100) : '', loan_days: rules.max_loan_term_days?.toString() ?? '',
+    fee_on: rules.joining_fee_enabled ?? false, fee: toMajor(rules.joining_fee_minor ?? 0),
   });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const money = (v: string) => (v.trim() === '' || /^0+([.,]0+)?$/.test(v.trim()) ? 0 : parseAmountToMinor(v));
   const save = async () => {
     if (busy) return;
-    const amount = money(f.amount), penalty = money(f.penalty), benefit = money(f.benefit);
+    const amount = money(f.amount), penalty = money(f.penalty), benefit = money(f.benefit), fee = money(f.fee);
+    if (fee === null) return setErr('Enter the joining fee like 100 or 100.00.');
+    if (f.fee_on && !fee) return setErr('Enter a joining fee above zero, or switch it off.');
     const due = f.due_day ? Number(f.due_day) : null;
     const grace = Number(f.grace_days || 0);
     if (amount === null || penalty === null || benefit === null) return setErr('Enter amounts like 50 or 50.00.');
@@ -192,7 +196,7 @@ function RulesDialog({ rules, onClose, onSave }: { rules: GroupRules; onClose: (
     if (loanDays !== null && (!Number.isInteger(loanDays) || loanDays < 1)) return setErr('Longest loan must be 1 or more days, or left empty.');
     setBusy(true); setErr(null);
     try {
-      await onSave({ max_loan_pct_bps: loanPct, max_loan_term_days: loanDays, cycle_frequency: f.cycle_frequency, amount_per_member_minor: amount, due_day: due, grace_days: grace, late_penalty_minor: penalty, benefit_minor: benefit, beneficiary_required: f.beneficiary_required });
+      await onSave({ ...rules, joining_fee_enabled: f.fee_on, joining_fee_minor: f.fee_on ? fee : 0, max_loan_pct_bps: loanPct, max_loan_term_days: loanDays, cycle_frequency: f.cycle_frequency, amount_per_member_minor: amount, due_day: due, grace_days: grace, late_penalty_minor: penalty, benefit_minor: benefit, beneficiary_required: f.beneficiary_required });
       toast.success('Rules updated'); onClose();
     } catch (e) { setErr(friendlyError((e as Error).message)); }
     finally { setBusy(false); }
@@ -219,6 +223,8 @@ function RulesDialog({ rules, onClose, onSave }: { rules: GroupRules; onClose: (
           {field('loan_pct', 'Loan cap (% of savings)', 'decimal')}
           {field('loan_days', 'Longest loan (days)', 'numeric')}
           <p className="col-span-2 text-xs text-muted-foreground">Leave the loan fields empty for no limit.</p>
+          <div className="col-span-2 flex items-center justify-between rounded-xl bg-muted p-3"><div><Label htmlFor="fee-on">Joining fee</Label><p className="text-xs text-muted-foreground">New members owe this once when added.</p></div><Switch id="fee-on" checked={f.fee_on} onCheckedChange={(v) => setF({ ...f, fee_on: v })} /></div>
+          {f.fee_on && <div className="col-span-2">{field('fee', 'Joining fee amount', 'decimal')}</div>}
           <div className="col-span-2 flex items-center justify-between rounded-xl bg-muted p-3"><Label htmlFor="ben">Beneficiary required</Label><Switch id="ben" checked={f.beneficiary_required} onCheckedChange={(v) => setF({ ...f, beneficiary_required: v })} /></div>
         </div>
         {err && <ErrorBox message={err} />}

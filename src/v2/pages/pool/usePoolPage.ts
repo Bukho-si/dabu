@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { useOrg } from '@/v2/lib/org-context';
 import { usePool } from '@/v2/lib/pool/usePool';
+import { useOrgRealtime } from '../useOrgRealtime';
 
 export function usePoolPage() {
   const { orgId } = useParams();
@@ -17,6 +18,7 @@ export function usePoolPage() {
 
   // The active organisation comes only from useOrg; the URL is a lookup key.
   const pool = usePool(ready ? org.activeOrg?.id : undefined);
+  useOrgRealtime(ready ? org.activeOrg?.id : undefined);
 
   const retryPool = useCallback(async () => {
     await queryClient.invalidateQueries({ queryKey: ['v2', 'pool'] });

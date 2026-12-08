@@ -35,5 +35,6 @@ export interface RegisterAdapter {
     amountMinor: number,
     method?: PaymentMethod,
     reference?: string,
+    paidOn?: string | null,
   ): Promise<{ receipt_no: string }>;
 }

@@ -710,6 +710,7 @@ export type Database = {
           family_contact_name: string | null
           family_contact_phone: string | null
           id: string
+          kind: string
           notice_text: string | null
           organization_id: string
           public_token: string
@@ -731,6 +732,7 @@ export type Database = {
           family_contact_name?: string | null
           family_contact_phone?: string | null
           id?: string
+          kind?: string
           notice_text?: string | null
           organization_id: string
           public_token?: string
@@ -751,6 +753,7 @@ export type Database = {
           family_contact_name?: string | null
           family_contact_phone?: string | null
           id?: string
+          kind?: string
           notice_text?: string | null
           organization_id?: string
           public_token?: string
@@ -779,6 +782,8 @@ export type Database = {
           funeral_benefit_minor: number
           funeral_waiting_period_days: number
           grace_days: number
+          joining_fee_enabled: boolean
+          joining_fee_minor: number
           late_penalty_minor: number
           loan_interest_model: string
           loan_late_penalty_minor: number
@@ -798,6 +803,8 @@ export type Database = {
           funeral_benefit_minor?: number
           funeral_waiting_period_days?: number
           grace_days?: number
+          joining_fee_enabled?: boolean
+          joining_fee_minor?: number
           late_penalty_minor?: number
           loan_interest_model?: string
           loan_late_penalty_minor?: number
@@ -816,6 +823,8 @@ export type Database = {
           funeral_benefit_minor?: number
           funeral_waiting_period_days?: number
           grace_days?: number
+          joining_fee_enabled?: boolean
+          joining_fee_minor?: number
           late_penalty_minor?: number
           loan_interest_model?: string
           loan_late_penalty_minor?: number
@@ -1667,6 +1676,7 @@ export type Database = {
           display_name: string
           id: string
           joined_at: string
+          joining_fee_due_minor: number
           line_id: string | null
           organization_id: string
           phone: string | null
@@ -1683,6 +1693,7 @@ export type Database = {
           display_name?: string
           id?: string
           joined_at?: string
+          joining_fee_due_minor?: number
           line_id?: string | null
           organization_id: string
           phone?: string | null
@@ -1698,6 +1709,7 @@ export type Database = {
           display_name?: string
           id?: string
           joined_at?: string
+          joining_fee_due_minor?: number
           line_id?: string | null
           organization_id?: string
           phone?: string | null
@@ -2318,7 +2330,12 @@ export type Database = {
         Returns: Json
       }
       add_member: {
-        Args: { p_name: string; p_organization: string; p_phone?: string }
+        Args: {
+          p_joined_on?: string
+          p_name: string
+          p_organization: string
+          p_phone?: string
+        }
         Returns: string
       }
       approve_join_request: {
@@ -2454,6 +2471,8 @@ export type Database = {
           funeral_benefit_minor: number
           funeral_waiting_period_days: number
           grace_days: number
+          joining_fee_enabled: boolean
+          joining_fee_minor: number
           late_penalty_minor: number
           loan_interest_model: string
           loan_late_penalty_minor: number
@@ -2611,6 +2630,7 @@ export type Database = {
           p_deceased_name: string
           p_family_contact_name?: string
           p_family_contact_phone?: string
+          p_kind?: string
           p_notice_text?: string
           p_organization: string
           p_target_minor: number
@@ -2680,8 +2700,15 @@ export type Database = {
           p_member: string
           p_organization: string
           p_paid_by?: string
+          p_paid_on?: string
           p_reference?: string
         }
+        Returns: {
+          receipt_no: string
+        }[]
+      }
+      record_joining_fee: {
+        Args: { p_channel?: string; p_member: string; p_organization: string }
         Returns: {
           receipt_no: string
         }[]
@@ -2714,6 +2741,7 @@ export type Database = {
           p_member: string
           p_method?: Database["public"]["Enums"]["org_payment_method"]
           p_organization: string
+          p_paid_on?: string
           p_reference?: string
         }
         Returns: {
@@ -2743,6 +2771,8 @@ export type Database = {
           p_funeral_benefit_minor?: number
           p_funeral_waiting_period_days?: number
           p_grace_days: number
+          p_joining_fee_enabled?: boolean
+          p_joining_fee_minor?: number
           p_late_penalty_minor: number
           p_loan_interest_model?: string
           p_loan_late_penalty_minor?: number
@@ -2860,7 +2890,7 @@ export type Database = {
         }[]
       }
       verify_payment: {
-        Args: { p_allocations?: Json; p_payment: string }
+        Args: { p_allocations?: Json; p_entry_date?: string; p_payment: string }
         Returns: {
           entry_id: string
           receipt_no: string

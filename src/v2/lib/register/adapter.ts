@@ -70,6 +70,7 @@ export const registerAdapter: RegisterAdapter = {
     amountMinor: number,
     method: PaymentMethod = 'cash',
     reference?: string,
+    paidOn?: string | null,
   ): Promise<{ receipt_no: string }> {
     const { data, error } = await db.rpc('record_payment', {
       p_organization: organizationId,
@@ -77,6 +78,7 @@ export const registerAdapter: RegisterAdapter = {
       p_amount_minor: amountMinor,
       p_method: method,
       p_reference: reference ?? null,
+      p_paid_on: paidOn ?? null,
     });
     if (error) throw new Error(error.message);
     const row = Array.isArray(data) ? data[0] : data;
