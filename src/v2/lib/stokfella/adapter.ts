@@ -5,6 +5,7 @@ import type {
   DisburseInput,
   IssueLoanInput,
   Loan,
+  LoanEvent,
   RecordRepaymentInput,
   Round,
   StokfellaAdapter,
@@ -82,6 +83,23 @@ export const stokfellaAdapter: StokfellaAdapter = {
       p_memo: memo ?? null,
     });
     if (error) throw new Error(error.message);
+  },
+
+  async markLoanDefaulted(organizationId: string, loanId: string): Promise<void> {
+    const { error } = await db.rpc('mark_loan_defaulted', {
+      p_organization: organizationId,
+      p_loan: loanId,
+    });
+    if (error) throw new Error(error.message);
+  },
+
+  async loanHistory(organizationId: string, loanId: string): Promise<LoanEvent[]> {
+    const { data, error } = await db.rpc('loan_history', {
+      p_organization: organizationId,
+      p_loan: loanId,
+    });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as LoanEvent[];
   },
 
   async disburse(input: DisburseInput): Promise<{ receipt_no: string }> {

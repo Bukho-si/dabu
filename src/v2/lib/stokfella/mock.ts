@@ -3,6 +3,7 @@ import type {
   DisburseInput,
   IssueLoanInput,
   Loan,
+  LoanEvent,
   RecordRepaymentInput,
   Round,
   StokfellaAdapter,
@@ -82,6 +83,28 @@ export const stokfellaMockAdapter: StokfellaAdapter = {
   async recordLoanPenalty(_organizationId: string, loanId: string, penaltyMinor: number): Promise<void> {
     const loan = loans.find((l) => l.id === loanId);
     if (loan) loan.total_interest_minor += penaltyMinor;
+  },
+
+  async markLoanDefaulted(_organizationId: string, loanId: string): Promise<void> {
+    const loan = loans.find((l) => l.id === loanId);
+    if (loan) loan.status = 'defaulted';
+  },
+
+  async loanHistory(_organizationId: string, loanId: string): Promise<LoanEvent[]> {
+    const loan = loans.find((l) => l.id === loanId);
+    if (!loan) return [];
+    const events: LoanEvent[] = [];
+    if (loan.repaid_principal_minor > 0 || loan.repaid_interest_minor > 0) {
+      events.push({
+        event_date: new Date().toISOString().slice(0, 10),
+        kind: 'repayment',
+        amount_minor: loan.repaid_principal_minor + loan.repaid_interest_minor,
+        principal_minor: loan.repaid_principal_minor,
+        interest_minor: loan.repaid_interest_minor,
+        memo: null,
+      });
+    }
+    return events;
   },
 
   async disburse(_input: DisburseInput): Promise<{ receipt_no: string }> {

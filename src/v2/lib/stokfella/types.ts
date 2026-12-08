@@ -24,6 +24,15 @@ export interface Loan {
   repaid_interest_minor: number;
 }
 
+export interface LoanEvent {
+  event_date: string;
+  kind: 'repayment' | 'penalty';
+  amount_minor: number;
+  principal_minor: number;
+  interest_minor: number;
+  memo: string | null;
+}
+
 export interface CreateRoundInput {
   organizationId: string;
   name: string;
@@ -68,5 +77,7 @@ export interface StokfellaAdapter {
   issueLoan(input: IssueLoanInput): Promise<string>;
   recordRepayment(input: RecordRepaymentInput): Promise<{ receipt_no: string }>;
   recordLoanPenalty(organizationId: string, loanId: string, penaltyMinor: number, memo?: string): Promise<void>;
+  markLoanDefaulted(organizationId: string, loanId: string): Promise<void>;
+  loanHistory(organizationId: string, loanId: string): Promise<LoanEvent[]>;
   disburse(input: DisburseInput): Promise<{ receipt_no: string }>;
 }

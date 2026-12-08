@@ -12,6 +12,14 @@ import type {
 const MOCK = import.meta.env.VITE_V2_MOCK === '1';
 const adapter: StokfellaAdapter = MOCK ? stokfellaMockAdapter : stokfellaAdapter;
 
+export function useLoanHistory(organizationId: string | undefined, loanId: string | undefined) {
+  return useQuery({
+    queryKey: ['v2', 'stokfella', 'loanHistory', organizationId ?? 'none', loanId ?? 'none'],
+    queryFn: () => adapter.loanHistory(organizationId!, loanId!),
+    enabled: Boolean(organizationId && loanId),
+  });
+}
+
 export function useStokfella(organizationId: string | undefined) {
   const queryClient = useQueryClient();
   const enabled = Boolean(organizationId);
@@ -56,6 +64,11 @@ export function useStokfella(organizationId: string | undefined) {
     onSuccess: invalidate,
   });
 
+  const markLoanDefaulted = useMutation({
+    mutationFn: (loanId: string) => adapter.markLoanDefaulted(organizationId!, loanId),
+    onSuccess: invalidate,
+  });
+
   const disburse = useMutation({
     mutationFn: (input: DisburseInput) => adapter.disburse(input),
     onSuccess: invalidate,
@@ -72,6 +85,7 @@ export function useStokfella(organizationId: string | undefined) {
     issueLoan: issueLoan.mutateAsync,
     recordRepayment: recordRepayment.mutateAsync,
     recordLoanPenalty: recordLoanPenalty.mutateAsync,
+    markLoanDefaulted: markLoanDefaulted.mutateAsync,
     disburse: disburse.mutateAsync,
   };
 }
