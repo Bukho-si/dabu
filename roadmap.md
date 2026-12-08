@@ -186,3 +186,8 @@ The two-account pool journey and isolation check remain open human steps.
 ## Operator names (2026-12-08)
 - [x] Applied `20261208170000_v2_operator_names.sql` verbatim (sha256 `fa6187ad0e82…`, Drizzle `0014`); Operators screen shows display names.
 - [ ] Stokfella rounds still blocked: `20261208161000_v2_stokfella.sql` unchanged (`f36be969e337`), parameter-order fix pending from co-developer.
+
+## Stokfella live (2026-12-08)
+- [x] Applied `20261208161000_v2_stokfella.sql` verbatim (sha256 `123a20b1dc3a…`) as Drizzle `0015`; copy identical except missing final newline.
+- [x] Stokfella card marked Live on /welcome; "Stokfella rounds" link on contribution-pool group home. 55 Dabu tests pass.
+- [ ] Human: first real round and payout.

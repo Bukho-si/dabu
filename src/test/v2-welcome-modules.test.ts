@@ -19,7 +19,7 @@ describe('welcome module routes', () => {
 
   it('has no clickable route on any coming-soon module', () => {
     const comingSoon = MODULES.filter((module) => module.status === 'coming_soon');
-    expect(comingSoon).toHaveLength(5);
+    expect(comingSoon).toHaveLength(4);
     expect(comingSoon.every((module) => resolveModuleRoute(module.route, 'group-id') === null)).toBe(true);
   });
 });

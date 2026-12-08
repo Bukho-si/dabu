@@ -47,7 +47,8 @@ export const MODULES: ModuleCard[] = [
     title: 'Stokfella',
     description: 'Round contributions where members receive in rotation.',
     scope: 'group',
-    status: 'coming_soon',
+    status: 'live',
+    route: '/app/:orgId/stokfella',
     icon: 'RefreshCcw',
   },
   {

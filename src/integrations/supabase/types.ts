@@ -2171,6 +2171,57 @@ export type Database = {
         }
         Relationships: []
       }
+      rounds: {
+        Row: {
+          amount_minor: number
+          created_at: string
+          created_by: string
+          frequency: string
+          id: string
+          kind: string
+          name: string
+          organization_id: string
+          purpose: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_minor: number
+          created_at?: string
+          created_by: string
+          frequency?: string
+          id?: string
+          kind: string
+          name: string
+          organization_id: string
+          purpose?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_minor?: number
+          created_at?: string
+          created_by?: string
+          frequency?: string
+          id?: string
+          kind?: string
+          name?: string
+          organization_id?: string
+          purpose?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rounds_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2278,6 +2329,10 @@ export type Database = {
         Args: { p_event: string; p_organization: string }
         Returns: undefined
       }
+      close_round: {
+        Args: { p_organization: string; p_round: string }
+        Returns: undefined
+      }
       create_document: {
         Args: {
           p_content?: string
@@ -2310,6 +2365,17 @@ export type Database = {
         }
         Returns: string
       }
+      create_round: {
+        Args: {
+          p_amount_minor?: number
+          p_frequency?: string
+          p_kind: string
+          p_name: string
+          p_organization: string
+          p_purpose?: string
+        }
+        Returns: string
+      }
       detach_deleted_users: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -2323,6 +2389,19 @@ export type Database = {
           p_reference?: string
         }
         Returns: undefined
+      }
+      disburse_to_member: {
+        Args: {
+          p_amount_minor: number
+          p_channel?: string
+          p_member: string
+          p_organization: string
+          p_reference?: string
+          p_round?: string
+        }
+        Returns: {
+          receipt_no: string
+        }[]
       }
       funeral_event_lines: {
         Args: { p_event: string; p_organization: string }
@@ -2424,6 +2503,18 @@ export type Database = {
           id: string
           member_count: number
           name: string
+        }[]
+      }
+      list_rounds: {
+        Args: { p_organization: string }
+        Returns: {
+          amount_minor: number
+          frequency: string
+          id: string
+          kind: string
+          name: string
+          purpose: string
+          status: string
         }[]
       }
       member_register: {
