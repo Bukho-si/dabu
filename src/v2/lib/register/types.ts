@@ -9,11 +9,11 @@ export interface RegisterRow {
   joined_at: string;
   line_id: string | null;
   line_name: string | null;
-  cycle_id: string;
-  cycle_sequence: number;
-  due_on: string;
+  cycle_id: string | null;
+  cycle_sequence: number | null;
+  due_on: string | null;
   amount_due_minor: number | null;
-  status: RegisterStatus;
+  status: RegisterStatus | null;
 }
 
 export interface RegisterAdapter {

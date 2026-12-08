@@ -59,11 +59,11 @@ export const registerMockAdapter: RegisterAdapter = {
       joined_at: new Date().toISOString(),
       line_id: null,
       line_name: null,
-      cycle_id: '',
-      cycle_sequence: 0,
-      due_on: '',
+      cycle_id: null,
+      cycle_sequence: null,
+      due_on: null,
       amount_due_minor: null,
-      status: 'not_joined',
+      status: null,
     });
     return id;
   },

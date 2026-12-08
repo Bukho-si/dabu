@@ -929,6 +929,7 @@ $$;
 -- Recreate the register with lines and privacy.
 -- ---------------------------------------------------------------------------
 
+drop function if exists public.member_register(uuid);
 create or replace function public.member_register(p_organization uuid)
 returns table (
   member_id uuid,
@@ -991,17 +992,18 @@ begin
     c.due_on,
     o.amount_due_minor,
     case
+      when c.id is null then null
       when o.id is null then 'not_joined'
       when coalesce(p.paid_minor, 0) >= o.amount_due_minor then 'paid'
       when c.due_on < current_date then 'default'
       else 'not_due'
     end as status
   from members m
-  cross join cycles c
+  left join cycles c on true
   left join public.obligations o on o.member_id = m.id and o.cycle_id = c.id
   left join paid p on p.member_id = m.id and p.cycle_id = c.id
   where v_committee or v_privacy = 'full_transparency' or m.id = v_self
-  order by m.display_name, c.sequence;
+  order by m.display_name, c.sequence nulls first;
 end;
 $$;
 

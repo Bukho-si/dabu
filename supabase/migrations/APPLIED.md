@@ -20,9 +20,9 @@ Rules:
 | `20261207093000_v2_pool_statement.sql` | v2 project (`c--220ddd3a…`) | 2026-12-07 | Lovable (verbatim) | `1fd4f480a1bd` |
 | `20261207110000_v2_platform.sql` | v2 project (`c--220ddd3a…`) | 2026-12-07 | Lovable (verbatim) | `9e29f4c12eac` |
 | `20261207140000_v2_register.sql` | v2 project (`c--220ddd3a…`) | 2026-12-07 | Lovable (verbatim) | `5d64a47ef57b` |
-| `20261208090000_v2_roles.sql` | v2 project (`c--220ddd3a…`) | pending | — | `0b5425af285e` |
-| `20261208091000_v2_lines.sql` | v2 project (`c--220ddd3a…`) | pending | — | `a56459789dc5` |
-| `20261208092000_v2_governance.sql` | v2 project (`c--220ddd3a…`) | pending | — | `cf02c3964baa` |
+| `20261208090000_v2_roles.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `0b5425af285e` |
+| `20261208091000_v2_lines.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `a56459789dc5` |
+| `20261208092000_v2_governance.sql` | v2 project (`c--220ddd3a…`) | failed (42P13); fixed in place, re-apply | — | `9ae9740c4eb6` |
 | `20261208100000_v2_funeral.sql` | v2 project (`c--220ddd3a…`) | pending | — | `4b5b9954cd3a` |
 | `20261208120000_v2_onboarding.sql` | v2 project (`c--220ddd3a…`) | pending | — | `fdcfed33485c` |
 
