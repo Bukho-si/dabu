@@ -12,7 +12,7 @@ interface Props {
   open: boolean;
   members: { id: string; name: string; lineName: string }[];
   onClose: () => void;
-  onSettle: (a: { memberId: string; reason: ExitReason; offsetLoan?: boolean; openFuneralEvent?: boolean }) => Promise<{ payout_minor: number; receipt_no: string }>;
+  onSettle: (a: { memberId: string; reason: ExitReason; offsetLoan?: boolean; openFuneralEvent?: boolean; channel?: 'cash' | 'bank' | 'mobile_money' }) => Promise<{ payout_minor: number; receipt_no: string }>;
   onDone: (name: string, result: { payout_minor: number; receipt_no: string }) => void;
 }
 
@@ -21,6 +21,7 @@ export function ExitDialog({ open, members, onClose, onSettle, onDone }: Props) 
   const [reason, setReason] = useState<ExitReason>('resigned');
   const [offset, setOffset] = useState(false);
   const [funeral, setFuneral] = useState(false);
+  const [channel, setChannel] = useState<'cash' | 'bank' | 'mobile_money'>('cash');
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { busy, run } = useActionLock();
@@ -35,7 +36,7 @@ export function ExitDialog({ open, members, onClose, onSettle, onDone }: Props) 
     if (!confirm) { setError('Tick the confirmation first.'); return; }
     void run(async () => {
       setError(null);
-      try { onDone(name, await onSettle({ memberId, reason, offsetLoan: offset, openFuneralEvent: funeral })); }
+      try { onDone(name, await onSettle({ memberId, reason, offsetLoan: offset, openFuneralEvent: funeral, channel })); }
       catch (c) {
         const msg = (c as Error).message;
         setError(msg.includes('loan exceeds savings') ? 'Their loan is bigger than their savings, so it can’t be taken from the payout. Turn off “Take loan from payout”.' : friendlyError(msg));
@@ -54,6 +55,7 @@ export function ExitDialog({ open, members, onClose, onSettle, onDone }: Props) 
         <form onSubmit={submit} className="space-y-4">
           <div><Label htmlFor="exit-member">Member</Label><select id="exit-member" className={sel} value={memberId} onChange={(e) => setMemberId(e.target.value)}><option value="">Choose a member…</option>{members.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.lineName}</option>)}</select></div>
           <div><Label htmlFor="exit-reason">Reason</Label><select id="exit-reason" className={sel} value={reason} onChange={(e) => setReason(e.target.value as ExitReason)}>{(Object.keys(EXIT_REASON_LABELS) as ExitReason[]).map((r) => <option key={r} value={r}>{EXIT_REASON_LABELS[r]}</option>)}</select></div>
+          <div><Label htmlFor="exit-channel">Pay out by</Label><select id="exit-channel" className={sel} value={channel} onChange={(e) => setChannel(e.target.value as typeof channel)}><option value="cash">Cash</option><option value="bank">Bank transfer</option><option value="mobile_money">Mobile money</option></select></div>
           <div className="flex items-start justify-between gap-3 rounded-xl bg-muted p-3">
             <div><Label htmlFor="exit-offset" className="font-semibold">Take loan from payout</Label><p className="mt-1 text-xs text-muted-foreground">Optional. Off: savings are paid in full and any loan stays on the book.</p></div>
             <Switch id="exit-offset" checked={offset} onCheckedChange={setOffset} />
