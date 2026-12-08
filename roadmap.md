@@ -247,3 +247,5 @@ Ownership note: shared App route additions are requested by the handoff; APPLIED
 - User approved temporary test operator access for live write verification; revoke access afterward and retain clearly named test billing records.
 
 - [ ] Co-developer forward-fix: legacy operator access RPCs permit support privilege escalation; member-exit owner path bypasses society suspension. Ownership prevents Lovable re-authoring RPCs; applied SQL stays unchanged.
+
+- 2026-12-08 21:15 UTC: security fixes migration applied verbatim (ace39c651e2b). Least-privilege/suspension model complete server-side.
