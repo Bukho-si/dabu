@@ -24,6 +24,7 @@ Rules:
 | `20261208091000_v2_lines.sql` | v2 project (`c--220ddd3a…`) | pending | — | `a56459789dc5` |
 | `20261208092000_v2_governance.sql` | v2 project (`c--220ddd3a…`) | pending | — | `cf02c3964baa` |
 | `20261208100000_v2_funeral.sql` | v2 project (`c--220ddd3a…`) | pending | — | `4b5b9954cd3a` |
+| `20261208120000_v2_onboarding.sql` | v2 project (`c--220ddd3a…`) | pending | — | `fdcfed33485c` |
 
 ## Verification after applying
 

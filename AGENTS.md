@@ -144,6 +144,19 @@ Client access is through `useFuneral()` in `src/v2/lib/funeral/useFuneral.ts`.
 The public page reads only `get_public_funeral_event`; never expose arrears,
 non-payer names, or per-member status to `anon`.
 
+## Onboarding contract (every group type)
+
+Migration: `20261208120000_v2_onboarding.sql`. RPCs: `organization_setup`
+(template, member/line/cycle/event counts, committee assigned, privacy) and
+`list_lines`. Client access is through `useOnboarding()` in
+`src/v2/lib/onboarding/useOnboarding.ts`.
+
+One guided first-run for every group type: create group → pick type → invite
+members → first action. The group home renders the same checklist, adapted to
+the template (pool opens a cycle; burial opens a cycle and sets lines; funeral
+opens an event). The checklist is driven by `organization_setup`, never by
+client-side counts of money.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route
