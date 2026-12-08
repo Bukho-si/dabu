@@ -7,6 +7,7 @@ import type {
   OpenCycleInput,
   Payment,
   PoolAdapter,
+  SignedProof,
   SubmitPaymentInput,
   VerifyAllocation,
   VerifyPaymentResult,
@@ -91,5 +92,15 @@ export const poolAdapter: PoolAdapter = {
   async rejectPayment(paymentId: string, reason: string): Promise<void> {
     const { error } = await db.rpc('reject_payment', { p_payment: paymentId, p_reason: reason });
     if (error) throw new Error(error.message);
+  },
+
+  async signedProofUrl(organizationId: string, paymentId: string): Promise<SignedProof> {
+    const { data, error } = await db.rpc('signed_proof_url', {
+      p_organization: organizationId,
+      p_payment: paymentId,
+    });
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return row as SignedProof;
   },
 };

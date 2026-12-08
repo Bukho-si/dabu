@@ -30,6 +30,7 @@ const memberships: Membership[] = [
     display_name: 'Demo Member',
     role: 'owner',
     status: 'active',
+    slots: 1,
     joined_at: now,
     organization: demoOrganization,
   },
@@ -55,6 +56,7 @@ export const mockAdapter: OrgAdapter = {
       display_name: 'Demo Member',
       role: 'owner',
       status: 'active',
+      slots: 1,
       joined_at: new Date().toISOString(),
       organization: {
         id,

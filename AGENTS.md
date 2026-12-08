@@ -194,6 +194,18 @@ Migrations: `20261208180000_v2_loan_policy.sql`, `20261208190000_v2_reports.sql`
   cash book, outstanding loans, audit trail. Client access is through
   `useReports()` in `src/v2/lib/reports/useReports.ts`.
 
+## Slots and proofs contract
+
+Migrations: `20261208200000_v2_slots.sql`, `20261208210000_v2_proofs.sql`.
+
+- `organization_members.slots` (default 1) scales what a member owes and is paid;
+  `set_member_slots` (money officer, logged) changes it; `open_cycle` multiplies
+  obligations by slots.
+- `signed_proof_url` returns a short-lived signed URL for a payment's deposit
+  slip from the private `payment-proofs` bucket (reused from legacy). The
+  treasurer opens it; the member who submitted may too. Upload path is
+  `payment-proofs/<auth.uid()>/<file>`.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route

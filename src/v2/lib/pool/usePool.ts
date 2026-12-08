@@ -69,6 +69,10 @@ export function usePool(organizationId: string | undefined) {
     onSuccess: invalidate,
   });
 
+  const signedProofUrl = useMutation({
+    mutationFn: (paymentId: string) => adapter.signedProofUrl(organizationId!, paymentId),
+  });
+
   return {
     cycles: cycles.data ?? [],
     obligations: obligations.data ?? [],
@@ -91,5 +95,6 @@ export function usePool(organizationId: string | undefined) {
     submitPayment: submitPayment.mutateAsync,
     verifyPayment: verifyPayment.mutateAsync,
     rejectPayment: rejectPayment.mutateAsync,
+    signedProofUrl: signedProofUrl.mutateAsync,
   };
 }

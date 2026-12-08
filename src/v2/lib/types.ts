@@ -32,6 +32,7 @@ export interface Membership {
   display_name: string;
   role: OrgRole;
   status: MemberStatus;
+  slots: number;
   joined_at: string;
   organization: Organization;
 }

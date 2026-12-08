@@ -22,6 +22,15 @@ export const registerAdapter: RegisterAdapter = {
     return data as unknown as string;
   },
 
+  async setMemberSlots(organizationId: string, memberId: string, slots: number): Promise<void> {
+    const { error } = await db.rpc('set_member_slots', {
+      p_organization: organizationId,
+      p_member: memberId,
+      p_slots: slots,
+    });
+    if (error) throw new Error(error.message);
+  },
+
   async recordPayment(
     organizationId: string,
     memberId: string,

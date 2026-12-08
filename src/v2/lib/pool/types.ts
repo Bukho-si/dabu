@@ -76,6 +76,11 @@ export interface VerifyPaymentResult {
   entry_id: string;
 }
 
+export interface SignedProof {
+  signed_url: string;
+  path: string;
+}
+
 export interface PoolAdapter {
   listCycles(organizationId: string): Promise<Cycle[]>;
   listObligations(organizationId: string): Promise<Obligation[]>;
@@ -85,4 +90,5 @@ export interface PoolAdapter {
   submitPayment(input: SubmitPaymentInput): Promise<string>;
   verifyPayment(paymentId: string, allocations?: VerifyAllocation[]): Promise<VerifyPaymentResult>;
   rejectPayment(paymentId: string, reason: string): Promise<void>;
+  signedProofUrl(organizationId: string, paymentId: string): Promise<SignedProof>;
 }

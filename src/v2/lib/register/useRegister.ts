@@ -25,6 +25,12 @@ export function useRegister(organizationId: string | undefined) {
     onSuccess: invalidate,
   });
 
+  const setMemberSlots = useMutation({
+    mutationFn: (args: { memberId: string; slots: number }) =>
+      adapter.setMemberSlots(organizationId!, args.memberId, args.slots),
+    onSuccess: invalidate,
+  });
+
   const recordPayment = useMutation({
     mutationFn: (args: { memberId: string; amountMinor: number; method?: PaymentMethod; reference?: string }) =>
       adapter.recordPayment(organizationId!, args.memberId, args.amountMinor, args.method, args.reference),
@@ -37,6 +43,7 @@ export function useRegister(organizationId: string | undefined) {
     error: register.error ?? null,
     isMock: MOCK,
     addMember: addMember.mutateAsync,
+    setMemberSlots: setMemberSlots.mutateAsync,
     recordPayment: recordPayment.mutateAsync,
   };
 }
