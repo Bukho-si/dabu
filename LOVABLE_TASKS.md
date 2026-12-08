@@ -5,7 +5,7 @@ not rewrite SQL. If a migration errors, stop and report the exact message.
 
 ## 1. Apply the one remaining migration
 
-`20261208161000_v2_stokfella.sql` — checksum `f36be969e337`
+`20261208161000_v2_stokfella.sql` — checksum `123a20b1dc3a`
 
 This turns on the Stokfella gain side: `rounds`, `create_round`, `close_round`,
 `list_rounds`, and `disburse_to_member`. Everything else (core through loans and

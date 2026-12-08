@@ -50,7 +50,7 @@ create or replace function public.create_round(
   p_kind text,
   p_purpose text default 'cash',
   p_frequency text default 'weekly',
-  p_amount_minor bigint
+  p_amount_minor bigint default null
 )
 returns uuid
 language plpgsql
