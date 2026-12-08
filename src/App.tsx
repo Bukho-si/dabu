@@ -63,6 +63,7 @@ import V2PlatformLayout from "./v2/pages/platform/PlatformLayout";
 import V2PlatformDashboard from "./v2/pages/platform/Dashboard";
 import V2PlatformApprovals from "./v2/pages/platform/Approvals";
 import V2PlatformOperators from "./v2/pages/platform/Operators";
+import { OrgProvider } from "./v2/lib/org-context";
 
 const queryClient = new QueryClient();
 
@@ -111,7 +112,7 @@ const App = () => (
               <Route key={path} path={path} element={<Navigate to="/dashboard" replace />} />
             ))}
             <Route path="/admin/loans" element={<Navigate to="/admin/personal-loans" replace />} />
-            <Route path="/welcome" element={<V2Welcome />} />
+            <Route path="/welcome" element={<OrgProvider><V2Welcome /></OrgProvider>} />
             <Route path="/f/:token" element={<V2PublicFuneral />} />
             <Route path="/platform" element={<V2RequireAuth />}>
               <Route element={<V2PlatformLayout />}>

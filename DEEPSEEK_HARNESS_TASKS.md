@@ -34,14 +34,23 @@ Details: `docs/register-no-cycle-handover.md`.
 
 ## 4. Records and housekeeping
 
-- [ ] Copy apply rows from `roadmap.md` into `supabase/migrations/APPLIED.md`
-  (Lovable is blocked from writing under `supabase/migrations/`): ledger, pool,
-  statement, platform, register, roles, lines, and the failed governance attempt.
-- [ ] Forward migration adding indexes on the five unindexed composite foreign
-  keys (journal lines, obligations, payment allocations) flagged by the advisor.
+- [x] Apply rows through documents are recorded in `supabase/migrations/APPLIED.md`.
+  Housekeeping is the only pending record; see the separate item below.
+- [x] Forward migration adding indexes on the composite foreign keys (journal
+  lines, obligations, payment allocations) flagged by the advisor. Applied as
+  `20261208150000_v2_housekeeping.sql`; eight indexes verified.
 - [ ] `platform_list_operators` returns user ids only; add a server-side name join
   when wanted, without exposing `profiles`.
-- [ ] Purge RPC for deleted auth users (memberships no longer cascade).
+- [x] Deleted-auth-user handling: `detach_deleted_users` preserves registry rows
+  and history while clearing obsolete auth links. Applied in housekeeping.
+- [ ] Least-privilege follow-up: Cloud's default grants leave direct `anon`
+  EXECUTE grants on `member_register(uuid)` and `detach_deleted_users()`, despite
+  `revoke ... from public`. Both functions still reject anonymous callers through
+  their internal access checks. Add a forward migration explicitly revoking
+  EXECUTE from `anon` (and verify `authenticated` / `service_role` remain).
+- [ ] Update the housekeeping `APPLIED.md` row from pending to applied on
+  2026-12-08. Lovable's applied copy differs only by two blank lines and the
+  final newline; see `roadmap.md` before treating the copies as byte-identical.
 
 ## 5. Human checks still pending
 
@@ -57,4 +66,4 @@ Details: `docs/register-no-cycle-handover.md`.
 Applied verbatim after `3eae79e`, Drizzle copies byte-identical:
 governance `9ae9740c4eb6` (0008), funeral `4b5b9954cd3a` (0009), onboarding `fdcfed33485c` (0010).
 Verified: 3 new tables, 2050 account in both groups, setup/lines/funeral/join RPCs present.
-Note: `member_register` was dropped and recreated without an explicit grant; it relies on the default PUBLIC execute and its own membership check.
+Note: housekeeping restored the explicit authenticated `member_register` grant. The remaining anonymous-grant cleanup is listed above.

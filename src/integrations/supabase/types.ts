@@ -2205,6 +2205,10 @@ export type Database = {
         }
         Returns: string
       }
+      detach_deleted_users: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       disburse_funeral_funds: {
         Args: {
           p_amount_minor: number
