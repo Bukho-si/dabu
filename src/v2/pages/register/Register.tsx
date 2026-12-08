@@ -29,7 +29,7 @@ export default function Register() {
       {(canAdd || canRecord) && (
         <div className={`mb-4 grid gap-2 ${canAdd && canRecord ? 'grid-cols-2' : 'grid-cols-1'}`}>
           {canAdd && <Button className="h-12 rounded-xl" onClick={() => { setNotice(null); setDialog('add'); }}><UserPlus className="mr-2 h-4 w-4" />Add member</Button>}
-          {canRecord && <Button variant="outline" className="h-12 rounded-xl" disabled={members.length === 0} onClick={() => { setNotice(null); setDialog('cash'); }}><HandCoins className="mr-2 h-4 w-4" />Record cash</Button>}
+          {canRecord && <Button variant="outline" className="h-12 rounded-xl" disabled={reg.isLoading || Boolean(reg.error) || members.length === 0} onClick={() => { setNotice(null); setDialog('cash'); }}><HandCoins className="mr-2 h-4 w-4" />Record cash</Button>}
         </div>
       )}
       {notice && <p role="status" className="mb-4 rounded-xl bg-accent/20 p-3 text-sm font-medium">{notice}</p>}

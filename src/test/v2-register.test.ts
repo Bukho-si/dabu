@@ -20,6 +20,21 @@ describe('register role rules', () => {
 });
 
 describe('line-grouped register', () => {
+  it('keeps a saved member visible before any cycle exists, without fabricated statuses', () => {
+    const matrix = buildMatrix([{ member_id: 'a', display_name: 'Ayanda', phone: null, joined_at: '2026-12-08', line_id: 'l1', line_name: 'Nkwalini', cycle_id: null, cycle_sequence: null, due_on: null, amount_due_minor: null, status: null }]);
+    expect(matrix.members.map((member) => member.id)).toEqual(['a']);
+    expect(matrix.lineGroups[0].members[0].name).toBe('Ayanda');
+    expect(matrix.cycles).toEqual([]);
+    expect(matrix.members[0].cells.size).toBe(0);
+  });
+
+  it('does not invent members when the authorised result is empty', () => {
+    const matrix = buildMatrix([]);
+    expect(matrix.members).toEqual([]);
+    expect(matrix.lineGroups).toEqual([]);
+    expect(matrix.cycles).toEqual([]);
+  });
+
   it('pivots rows into members down, cycles across, grouped by line', () => {
     const base = { phone: null, joined_at: '', amount_due_minor: 5000 };
     const matrix = buildMatrix([

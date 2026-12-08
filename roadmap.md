@@ -149,3 +149,10 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] At 360 px, an isolated network-stubbed journey passed: owner group/lines/members/register rendered; treasurer opened an event, recorded R50 for one member in each of Nkwalini/Sipepa/Mkhethwa with a distinct payer note, saw R150 village and R50 line totals, generated the WhatsApp card, recorded family handover, closed the event, and read the public page. No page errors or failed responses; no real financial rows were written.
 - [ ] First REAL funeral journey remains PENDING on the governance/funeral forward-fix and application. The isolated UI journey is not evidence that the real RPCs or ledger postings passed.
 - [ ] Copy the roles/lines apply records into co-developer-owned `supabase/migrations/APPLIED.md`; record the failed governance apply there if desired.
+
+## Register without cycles — monitoring finding 2b9ab5eb-6875-540b-b19b-26dd8bd72d40
+- [x] Confirmed the live RPC still uses a cross join; two groups have active members but no cycles and therefore no register rows.
+- [x] Prepared frontend pivot for nullable member-only rows, preserving names/lines without invented statuses; cash action stays disabled during loading/errors.
+- [x] Added regression tests for member-only rows and an empty authorised result.
+- [ ] Co-developer forward migration and nullable typed contract required; handover in `docs/register-no-cycle-handover.md`. Do not rewrite the applied register or pending governance migration. Library, RPC and privacy policy ownership unchanged.
+- [ ] Apply the supplied forward migration verbatim, verify the signed-in add/reload/cash receipt flow and privacy/isolation, then resolve the finding. Frontend preparation alone does not fix the live missing rows.
