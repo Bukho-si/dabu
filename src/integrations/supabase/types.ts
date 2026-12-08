@@ -2544,6 +2544,21 @@ export type Database = {
           status: string
         }[]
       }
+      loan_history: {
+        Args: { p_loan: string; p_organization: string }
+        Returns: {
+          amount_minor: number
+          event_date: string
+          interest_minor: number
+          kind: string
+          memo: string
+          principal_minor: number
+        }[]
+      }
+      mark_loan_defaulted: {
+        Args: { p_loan: string; p_organization: string }
+        Returns: undefined
+      }
       member_register: {
         Args: { p_organization: string }
         Returns: {
