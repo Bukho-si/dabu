@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { HandCoins, Loader2, UserPlus } from 'lucide-react';
+import { HandCoins, Loader2, UserMinus, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +11,9 @@ import { useRegister } from '@/v2/lib/register/useRegister';
 import type { PaymentMethod } from '@/v2/lib/pool/types';
 import { PoolPageFrame } from '../pool/PoolPageFrame';
 import { usePoolPage } from '../pool/usePoolPage';
-import { PAYMENT_METHOD_LABELS, formatDate, parseAmountToMinor } from '../pool/pool-utils';
+import { PAYMENT_METHOD_LABELS, formatDate, formatMoney, parseAmountToMinor } from '../pool/pool-utils';
+import { ExitDialog } from '../exits/ExitDialog';
+import { canSettleExit } from '../exits/exit-utils';
 import { STATUS_MARK, buildMatrix, canAddRegisterMember, canRecordRegisterCash } from './register-utils';
 
 export default function Register() {
@@ -21,7 +23,8 @@ export default function Register() {
   const { cycles, members, lineGroups } = useMemo(() => buildMatrix(reg.rows), [reg.rows]);
   const canAdd = membership ? canAddRegisterMember(membership.role) : false;
   const canRecord = membership ? canRecordRegisterCash(membership.role) : false;
-  const [dialog, setDialog] = useState<null | 'add' | 'cash'>(null);
+  const [dialog, setDialog] = useState<null | 'add' | 'cash' | 'exit'>(null);
+  const canExit = membership ? canSettleExit(membership.role) : false;
   const [notice, setNotice] = useState<string | null>(null);
 
   return (
@@ -32,6 +35,7 @@ export default function Register() {
           {canRecord && <Button variant="outline" className="h-12 rounded-xl" disabled={reg.isLoading || Boolean(reg.error) || members.length === 0} onClick={() => { setNotice(null); setDialog('cash'); }}><HandCoins className="mr-2 h-4 w-4" />Record cash</Button>}
         </div>
       )}
+      {canExit && <Button variant="ghost" className="mb-4 h-11 w-full rounded-xl text-destructive" disabled={reg.isLoading || Boolean(reg.error) || members.length === 0} onClick={() => { setNotice(null); setDialog('exit'); }}><UserMinus className="mr-2 h-4 w-4" />End a membership</Button>}
       {notice && <p role="status" className="mb-4 rounded-xl bg-accent/20 p-3 text-sm font-medium">{notice}</p>}
       <p className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {Object.values(STATUS_MARK).map((status) => <span key={status.label}>{status.mark} {status.label}</span>)}
@@ -54,6 +58,7 @@ export default function Register() {
       )}
       {canAdd && <AddMemberDialog open={dialog === 'add'} onClose={() => setDialog(null)} onAdd={reg.addMember} onDone={(name) => { setDialog(null); setNotice(`${name} added to the register.`); }} />}
       {canRecord && <RecordCashDialog open={dialog === 'cash'} onClose={() => setDialog(null)} members={members} currency={membership?.organization.currency ?? 'ZAR'} onRecord={reg.recordPayment} onDone={(receipt) => { setDialog(null); setNotice(`Cash recorded and verified. Receipt ${receipt}.`); }} />}
+      {canExit && <ExitDialog open={dialog === 'exit'} members={members} onClose={() => setDialog(null)} onSettle={reg.settleMemberExit} onDone={(name, r) => { setDialog(null); setNotice(`${name} archived. Paid out ${formatMoney(r.payout_minor, membership?.organization.currency ?? 'ZAR')} · receipt ${r.receipt_no}.`); }} />}
     </PoolPageFrame>
   );
 }

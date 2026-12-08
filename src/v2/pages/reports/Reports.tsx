@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { NavLink, useSearchParams } from 'react-router-dom';
+import { Copy } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BackLink } from '@/v2/components/BackLink';
 import { ErrorBox, Shell } from '@/v2/components/Shell';
@@ -6,11 +9,13 @@ import { useReports } from '@/v2/lib/reports/useReports';
 import { isCommitteeRole } from '@/v2/pages/committee/committee-utils';
 import { formatDate, formatMoney } from '@/v2/pages/pool/pool-utils';
 import { usePoolPage } from '@/v2/pages/pool/usePoolPage';
+import { buildArrearsWhatsApp, groupArrearsByLine } from './arrears-utils';
 
 const TABS = [
   { id: 'trial', label: 'Trial balance' },
   { id: 'cash', label: 'Cash book' },
   { id: 'loans', label: 'Loans' },
+  { id: 'arrears', label: 'Defaults' },
   { id: 'audit', label: 'Audit trail' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
@@ -24,9 +29,15 @@ export default function Reports() {
   const tab = (TABS.find((t) => t.id === params.get('tab'))?.id ?? 'trial') as Tab;
   const currency = membership?.organization.currency ?? 'ZAR';
   const money = (v: number) => formatMoney(v, currency);
+  const [copied, setCopied] = useState<string | null>(null);
+  const copyArrears = async () => {
+    const text = buildArrearsWhatsApp(membership?.organization.name ?? 'Group', reports.arrears, currency);
+    try { await navigator.clipboard.writeText(text); setCopied('Copied. Paste it into the WhatsApp group.'); }
+    catch { setCopied('Couldn’t copy on this device. Long-press the list instead.'); }
+  };
   const groupPath = membership ? `/app/${membership.organization_id}` : '/app';
 
-  const err = { trial: reports.errors.trialBalance, cash: reports.errors.cashBook, loans: reports.errors.outstandingLoans, audit: reports.errors.audit }[tab];
+  const err = { trial: reports.errors.trialBalance, cash: reports.errors.cashBook, loans: reports.errors.outstandingLoans, arrears: reports.errors.arrears, audit: reports.errors.audit }[tab];
 
   const empty = (text: string) => <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">{text}</p>;
 
@@ -47,7 +58,7 @@ export default function Reports() {
             <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Treasurer reports</h1>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">Read-only. Every figure is worked out by the server from the ledger.</p>
           </header>
-          <nav aria-label="Report" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1 sm:grid-cols-4">
+          <nav aria-label="Report" className="mt-5 grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1 sm:grid-cols-5">
             {TABS.map((t) => (
               <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setParams({ tab: t.id }, { replace: true })}
                 className={`min-h-11 rounded-xl px-2 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === t.id ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-card'}`}>{t.label}</button>
@@ -82,6 +93,22 @@ export default function Reports() {
                     <dl className="mt-2 grid grid-cols-2 gap-2 text-xs"><div><dt className="text-muted-foreground">Principal left</dt><dd className="font-semibold">{money(r.remaining_principal_minor)} of {money(r.principal_minor)}</dd></div><div><dt className="text-muted-foreground">Interest left</dt><dd className="font-semibold">{money(r.remaining_interest_minor)} of {money(r.total_interest_minor)}</dd></div><div><dt className="text-muted-foreground">Due</dt><dd className="font-semibold">{formatDate(r.due_on)}</dd></div></dl>
                   </li>))}</ul>
               )
+            ) : tab === 'arrears' ? (
+              <>
+                <Button variant="outline" className="h-11 w-full rounded-xl" onClick={() => void copyArrears()}><Copy className="mr-2 h-4 w-4" />Copy for WhatsApp</Button>
+                {copied && <p role="status" className="mt-2 text-xs text-muted-foreground">{copied}</p>}
+                <p className="mt-3 text-xs leading-5 text-muted-foreground">Members with unpaid cycles past their due date. Gaps are filled oldest first, week by week.</p>
+                {reports.arrears.length === 0 ? <div className="mt-3">{empty('Nobody is behind. Everyone is up to date.')}</div> : groupArrearsByLine(reports.arrears).map((g) => (
+                  <section key={g.id ?? 'none'} className="mt-4">
+                    <h2 className="mb-2 flex justify-between text-sm font-bold"><span>{g.name} <span className="font-normal text-muted-foreground">· {g.rows.length}</span></span><span>{money(g.total_minor)}</span></h2>
+                    <ul className="space-y-2">{g.rows.map((r) => (
+                      <li key={r.member_id} className="rounded-2xl bg-card p-4 shadow-sm">
+                        <div className="flex justify-between gap-3"><p className="font-semibold">{r.full_name}{r.slots > 1 && <span className="ml-1 text-xs font-normal text-muted-foreground">· {r.slots} slots</span>}</p><p className="shrink-0 font-bold text-destructive">{money(r.total_arrears_minor)}</p></div>
+                        <p className="mt-1 text-xs text-muted-foreground">❌ {r.missed_cycles_count} missed: {r.unpaid_cycle_sequences.map((s) => `#${s}`).join(', ')}</p>
+                      </li>))}</ul>
+                  </section>
+                ))}
+              </>
             ) : (
               reports.audit.length === 0 ? empty('No activity recorded yet.') : (
                 <ul className="space-y-2">{reports.audit.map((r, i) => (
