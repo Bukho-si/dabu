@@ -27,7 +27,7 @@ Rules:
 | `20261208120000_v2_onboarding.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `fdcfed33485c` |
 | `20261208140000_v2_documents.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 | Lovable (verbatim) | `5e2fe3bca7fc` |
 | `20261208150000_v2_housekeeping.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5bb5d55c07d1` |
-| `20261208160000_v2_loans.sql` | v2 project (`c--220ddd3a…`) | pending | — | `1026efb456ec` |
+| `20261208160000_v2_loans.sql` | v2 project (`c--220ddd3a…`) | failed (42804 + legacy collision); fixed in place, re-apply | — | `c97a92d76b1a` |
 | `20261208161000_v2_stokfella.sql` | v2 project (`c--220ddd3a…`) | pending | — | `f36be969e337` |
 
 ## Verification after applying

@@ -1,6 +1,9 @@
 -- Dabu v2 — loans (gain side, used by the cash-pool stokfella)
 --
 -- Record-only. Flat simple interest for now (documented, review before prod).
+-- Tables are `org_loans` / `org_loan_repayments` to avoid the legacy Hustlers
+-- Fund tables `loans` / `loan_repayments`, which are preserved untouched.
+--
 -- Posting:
 --   issue     Dr 1300 Loan receivable   Cr 1020/1010 Cash/Bank
 --   repayment Dr 1020/1010 Cash/Bank    Cr 1300 (principal) + Cr 4010 (interest)
@@ -44,19 +47,20 @@ end;
 $$;
 
 insert into public.accounts (organization_id, code, name, type, currency, is_system)
-select o.id, v.code, v.name, v.type, o.currency, true
+select o.id, '1300', 'Loan receivable', 'asset', o.currency, true
 from public.organizations o
-cross join (values
-  ('1300', 'Loan receivable', 'asset'),
-  ('1310', 'Interest receivable', 'asset')
-) as v(code, name, type)
+on conflict (organization_id, code) do nothing;
+
+insert into public.accounts (organization_id, code, name, type, currency, is_system)
+select o.id, '1310', 'Interest receivable', 'asset', o.currency, true
+from public.organizations o
 on conflict (organization_id, code) do nothing;
 
 -- ---------------------------------------------------------------------------
 -- Tables.
 -- ---------------------------------------------------------------------------
 
-create table if not exists public.loans (
+create table if not exists public.org_loans (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null,
   member_id uuid not null,
@@ -75,7 +79,7 @@ create table if not exists public.loans (
   foreign key (organization_id, member_id) references public.organization_members (organization_id, id)
 );
 
-create table if not exists public.loan_repayments (
+create table if not exists public.org_loan_repayments (
   id uuid primary key default gen_random_uuid(),
   organization_id uuid not null,
   loan_id uuid not null,
@@ -86,33 +90,33 @@ create table if not exists public.loan_repayments (
   recorded_by uuid not null,
   created_at timestamptz not null default now(),
   unique (organization_id, id),
-  foreign key (organization_id, loan_id) references public.loans (organization_id, id) on delete cascade,
+  foreign key (organization_id, loan_id) references public.org_loans (organization_id, id) on delete cascade,
   check (principal_minor + interest_minor = amount_minor)
 );
 
-create index if not exists loans_member_idx on public.loans (organization_id, member_id, status);
-create index if not exists loan_repayments_loan_idx on public.loan_repayments (organization_id, loan_id);
+create index if not exists org_loans_member_idx on public.org_loans (organization_id, member_id, status);
+create index if not exists org_loan_repayments_loan_idx on public.org_loan_repayments (organization_id, loan_id);
 
-alter table public.loans enable row level security;
-alter table public.loan_repayments enable row level security;
+alter table public.org_loans enable row level security;
+alter table public.org_loan_repayments enable row level security;
 
-drop policy if exists v2_loans_select on public.loans;
-create policy v2_loans_select on public.loans
+drop policy if exists v2_org_loans_select on public.org_loans;
+create policy v2_org_loans_select on public.org_loans
   for select to authenticated
   using (
     member_id = private.my_membership_id(organization_id)
     or private.is_committee(organization_id)
   );
 
-drop policy if exists v2_loan_repayments_select on public.loan_repayments;
-create policy v2_loan_repayments_select on public.loan_repayments
+drop policy if exists v2_org_loan_repayments_select on public.org_loan_repayments;
+create policy v2_org_loan_repayments_select on public.org_loan_repayments
   for select to authenticated
   using (private.is_committee(organization_id));
 
-revoke all on public.loans, public.loan_repayments from anon, authenticated;
-grant select on public.loans to authenticated;
-grant select on public.loan_repayments to authenticated;
-grant all on public.loans, public.loan_repayments to service_role;
+revoke all on public.org_loans, public.org_loan_repayments from anon, authenticated;
+grant select on public.org_loans to authenticated;
+grant select on public.org_loan_repayments to authenticated;
+grant all on public.org_loans, public.org_loan_repayments to service_role;
 
 -- ---------------------------------------------------------------------------
 -- RPCs.
@@ -163,7 +167,7 @@ begin
 
   v_interest := (p_principal_minor * p_interest_rate_bps) / 10000;
 
-  insert into public.loans (
+  insert into public.org_loans (
     organization_id, member_id, principal_minor, interest_rate_bps, total_interest_minor, due_on, created_by
   )
   values (p_organization, p_member, p_principal_minor, p_interest_rate_bps, v_interest, p_due_on, v_uid)
@@ -182,7 +186,7 @@ begin
   );
 
   insert into public.audit_events (organization_id, actor_user_id, action, entity, entity_id, after)
-  values (p_organization, v_uid, 'loan.issued', 'loan', v_loan::text,
+  values (p_organization, v_uid, 'loan.issued', 'org_loan', v_loan::text,
           jsonb_build_object('member_id', p_member, 'principal_minor', p_principal_minor, 'interest_minor', v_interest));
 
   return v_loan;
@@ -204,7 +208,7 @@ set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
-  v_loan public.loans;
+  v_loan public.org_loans;
   v_repay uuid;
   v_account text;
   v_lines jsonb;
@@ -225,7 +229,7 @@ begin
     raise exception 'principal plus interest must equal the amount' using errcode = '22023';
   end if;
 
-  select * into v_loan from public.loans where id = p_loan and organization_id = p_organization for update;
+  select * into v_loan from public.org_loans where id = p_loan and organization_id = p_organization for update;
   if v_loan.id is null then
     raise exception 'loan not found' using errcode = '22023';
   end if;
@@ -234,7 +238,15 @@ begin
     raise exception 'loan is not active' using errcode = '22023';
   end if;
 
-  insert into public.loan_repayments (
+  if p_principal_minor > (v_loan.principal_minor - v_loan.repaid_principal_minor) then
+    raise exception 'principal exceeds the remaining balance' using errcode = '22023';
+  end if;
+
+  if p_interest_minor > (v_loan.total_interest_minor - v_loan.repaid_interest_minor) then
+    raise exception 'interest exceeds the remaining balance' using errcode = '22023';
+  end if;
+
+  insert into public.org_loan_repayments (
     organization_id, loan_id, amount_minor, principal_minor, interest_minor, recorded_by
   )
   values (p_organization, p_loan, p_amount_minor, p_principal_minor, p_interest_minor, v_uid)
@@ -265,15 +277,20 @@ begin
 
   v_receipt := 'R-' || lpad(private.next_sequence(p_organization, 'receipt')::text, 5, '0');
 
-  update public.loans
+  update public.org_loans
   set repaid_principal_minor = repaid_principal_minor + p_principal_minor,
       repaid_interest_minor = repaid_interest_minor + p_interest_minor,
-      status = case when repaid_principal_minor + p_principal_minor >= principal_minor then 'repaid' else status end,
+      status = case
+        when (repaid_principal_minor + p_principal_minor >= principal_minor)
+         and (repaid_interest_minor + p_interest_minor >= total_interest_minor)
+        then 'repaid'
+        else status
+      end,
       updated_at = now()
   where id = p_loan;
 
   insert into public.audit_events (organization_id, actor_user_id, action, entity, entity_id, after)
-  values (p_organization, v_uid, 'loan.repayment', 'loan', p_loan::text,
+  values (p_organization, v_uid, 'loan.repayment', 'org_loan', p_loan::text,
           jsonb_build_object('amount_minor', p_amount_minor, 'principal_minor', p_principal_minor, 'interest_minor', p_interest_minor, 'receipt_no', v_receipt));
 
   return query select v_receipt;

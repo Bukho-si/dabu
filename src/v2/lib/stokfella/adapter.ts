@@ -39,7 +39,7 @@ export const stokfellaAdapter: StokfellaAdapter = {
 
   async listLoans(organizationId: string): Promise<Loan[]> {
     const { data, error } = await db
-      .from('loans')
+      .from('org_loans')
       .select('id, member_id, principal_minor, interest_rate_bps, total_interest_minor, issued_on, due_on, status, repaid_principal_minor, repaid_interest_minor')
       .eq('organization_id', organizationId)
       .order('created_at', { ascending: false });
