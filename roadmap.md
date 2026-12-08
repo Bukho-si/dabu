@@ -163,3 +163,10 @@ The two-account pool journey and isolation check remain open human steps.
 - [x] `/app/:orgId/documents` — constitution / rules / notice versions, archive, structured contribution rules (owner/chair edit).
 - [ ] Walk one signed-in journey per template in the preview.
 - Note: legacy `roles*.test.ts` (10 tests) fail — pre-existing, legacy modules retired; not touched.
+
+## Module launcher and housekeeping (2026-12-08)
+- [x] Applied `20261208150000_v2_housekeeping.sql` (source sha256 `5bb5d55c07d1…`) → `drizzle/migrations/0012_v2_housekeeping.sql`; eight indexes and `detach_deleted_users` verified.
+- [x] Built `/welcome` from `src/v2/lib/modules.ts`: all seven modules, mapped Lucide icons, Live / Coming soon badges, no links on coming-soon cards, live group routes resolved to the active group.
+- [x] Verified at 360 px: seven cards, two live links, five non-link coming-soon cards; signed-out live links go to `/app`, signed-in funeral opens the active group's funeral page, no page errors. All 40 focused Dabu tests passed; preview build OK.
+- Ownership note: the shared `/welcome` route mount wraps the existing public screen in `OrgProvider` solely to resolve the signed-in user's active group; no library or authorization logic changes.
+- Apply-copy note: the applied housekeeping SQL has two extra blank lines and no final newline compared with the canonical source; statements are otherwise unchanged. Do not edit the applied copy; canonical source remains authoritative.
