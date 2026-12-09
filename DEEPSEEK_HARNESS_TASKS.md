@@ -329,3 +329,6 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 
 ## 2026-12-09 — Lovable: Home follows Hello Paisa layout
 Owner chose the Hello Paisa home. Home now: welcome + initials, group cards, catch-up alert, gold primary action row, navy statement row, 8-tile "What would you like to do?" grid per product, service rows with chevrons; every tap opens an existing page. No data contracts changed.
+
+## 2026-12-09 — Lovable status: home de-duplicated
+Group home now shows each destination once: gold pay row, navy statement row, one tile per remaining page (Collections/Claims/Rounds, Loans for Stokfella, Register, Rules). Removed the Activity bell, About/History/Statement/Catch-up/Pay tiles, the repeated list rows, Society office row and "View all"; bottom nav covers Activity, More and Officers. No money rules changed. Status only — no task for DeepSeek.
