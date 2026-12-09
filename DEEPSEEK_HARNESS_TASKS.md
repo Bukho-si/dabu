@@ -281,3 +281,9 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 - Applied `20261209130000_v2_officer_fix.sql` (ee3c2ee47872) as drizzle `0036` and `20261209140000_v2_event_register.sql` (5ba3904f8a9a) as `0037`, function bodies verbatim.
 - Once-off (`village_funeral`) Register now reads `useEventRegister` per collection (picker, grouped by line, ✅/⏳, amount, last paid date); ongoing groups keep the cycle grid.
 - Pending: walk with a real officer account; please mark both applied in `APPLIED.md`.
+
+## 2026-12-09 — Check of co-developer push `c49f7e5`
+- Done: both migrations marked applied in `APPLIED.md` with matching checksums.
+- Closed: the `officer_overview` blocker and the event-register follow-up above are resolved by `0036`/`0037`.
+- Still open for co-developer: `LOVABLE_TASKS.md` §1 still lists the two migrations as "to apply" (stale); `DABU_MAP.md` not updated for the event register.
+- Still open for both: walk the Society office figures and the once-off Register with a real treasurer account.
