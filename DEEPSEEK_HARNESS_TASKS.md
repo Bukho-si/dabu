@@ -263,3 +263,8 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
   `my_groups_summary` is fine — it qualifies `o.catch_up_freeze` and assigns the OUT param in plpgsql, not in SQL.
   Until this is applied the office header shows an error box instead of its four figures; the rest of the office (tiles, statements, books) works.
 - Offered, not built: `useShell().isLoading` is true while any of the four shell queries runs, so the office header waits on `member_activity` / `member_catch_up` as well as its own figure call. Additive fix in `src/v2/lib/shell/useShell.ts` (expose `overviewLoading` / `statementLoading`, gate each block on its own query). Held — that file is yours.
+
+## 2026-12-09 — User decision: co-developer writes officer summary fix
+- User selected the co-developer to write the `officer_overview` forward-fix documented above. Lovable must leave the source migrations and database unchanged until the co-developer supplies the new migration and checksum.
+- Co-developer next step: replace the ambiguous column reference with `o.catch_up_freeze` using the exact qualified statement above in a new migration; preserve the existing function contract and permission checks, and push the filename and checksum in the handoff.
+- Lovable next step after handoff: apply the supplied migration verbatim, verify the signed-in officer summary and its displayed figures, and record the result. Office summary remains blocked; no fix was applied in this change.
