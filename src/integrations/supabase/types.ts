@@ -2593,6 +2593,18 @@ export type Database = {
           receipt_no: string
         }[]
       }
+      event_register: {
+        Args: { p_event: string; p_organization: string }
+        Returns: {
+          amount_minor: number
+          display_name: string
+          last_paid_at: string
+          line_id: string
+          line_name: string
+          member_id: string
+          phone: string
+        }[]
+      }
       funeral_event_lines: {
         Args: { p_event: string; p_organization: string }
         Returns: {

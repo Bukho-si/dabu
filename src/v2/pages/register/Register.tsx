@@ -16,10 +16,16 @@ import { usePoolPage } from '../pool/usePoolPage';
 import { PAYMENT_METHOD_LABELS, formatDate, formatMoney, parseAmountToMinor } from '../pool/pool-utils';
 import { ExitDialog } from '../exits/ExitDialog';
 import { canSettleExit } from '../exits/exit-utils';
+import { EventRegister } from './EventRegister';
 import { STATUS_MARK, buildMatrix, canAddRegisterMember, canRecordRegisterCash } from './register-utils';
 
 export default function Register() {
   const page = usePoolPage();
+  if (page.membership?.organization.template === 'village_funeral') return <EventRegister page={page} />;
+  return <CycleRegister page={page} />;
+}
+
+function CycleRegister({ page }: { page: ReturnType<typeof usePoolPage> }) {
   const { membership, ready } = page;
   const reg = useRegister(ready ? page.activeOrg?.id : undefined);
   const { cycles, members, lineGroups } = useMemo(() => buildMatrix(reg.rows), [reg.rows]);

@@ -253,6 +253,20 @@
       "when": 1796829341610,
       "tag": "0035_v2_raf_subkind",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796831622391,
+      "tag": "0036_v2_officer_fix",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1796831627327,
+      "tag": "0037_v2_event_register",
+      "breakpoints": true
     }
   ]
 }
