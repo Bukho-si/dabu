@@ -3,7 +3,7 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
-## 1. Three migrations applied (2026-12-08)
+## 1. Applied (2026-12-08)
 
 Applied verbatim as drizzle `0028`–`0030`; source checksums matched:
 
@@ -11,12 +11,14 @@ Applied verbatim as drizzle `0028`–`0030`; source checksums matched:
 2. `20261209040000_v2_suspension_guard.sql` — `92f11c235223` (suspend locks money writes)
 3. `20261209050000_v2_operator_hub.sql` — `bcf8cd7a00cd` (tenant list, lifecycle, tiered billing)
 
-## 1. Two migrations to apply (in order)
+## Applied (2026-12-09)
 
-Apply verbatim, mirror to `drizzle/migrations`:
+Applied verbatim as drizzle `0036`–`0037`:
 
-1. `20261209130000_v2_officer_fix.sql` — `ee3c2ee47872` (fixes the officer_overview ambiguous column + the funeral title NOT NULL bug)
+1. `20261209130000_v2_officer_fix.sql` — `ee3c2ee47872` (officer summary fix + funeral title fix)
 2. `20261209140000_v2_event_register.sql` — `5ba3904f8a9a` (per-member event register for once-off groups)
+
+Nothing left to apply.
 
 ## 2. Build the bank-style shell
 
