@@ -70,6 +70,7 @@ export function BankHome({ page }: { page: PoolPageState }) {
     <div className="flex items-center gap-3 py-1">
       <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground">{initials}</span>
       <span className="min-w-0 flex-1"><span className="block truncate text-lg font-bold text-primary">Welcome, {m.display_name}</span><span className="mt-1 inline-flex rounded-md bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">{ROLE_LABELS[m.role]} · {productName(org.template)}</span></span>
+      <Button asChild variant="ghost" size="icon" className="shrink-0" title="Announcements"><Link to={`${base}?view=announcements`} aria-label="Announcements"><Bell className="h-6 w-6" /></Link></Button>
     </div>
 
     <GroupCards />
