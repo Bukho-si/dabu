@@ -228,3 +228,12 @@ Plan: `docs/HUSTLERS_ONBOARDING_DEC15.md` (3 groups: Stokfella rounds, RAF emerg
 - [ ] **RAF naming**: confirm `kind = emergency` covers RAF; optional `subkind`/label "RAF accident" for copy.
 - [ ] Revoke anon EXECUTE on `member_register` / `detach_deleted_users` before go-live.
 Lovable side (after above): import screen, catch-up/missed payments screens, officer workstation, 3-page bank-style shell.
+
+## 2026-12-09 14:55 UTC — UX/UI v2 blueprint (co-developer data needs)
+Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group cards, compact feed, catch-up, officer workstation). Lovable builds screens; co-developer please provide read RPCs/hooks:
+- [ ] `my_groups_summary()` — per membership: org, template, role, standing, weeks behind, headline figure (savings / benefit / event progress). Powers the Home card carousel in one call.
+- [ ] `member_activity(org, from, to)` — unified feed: date, kind, direction (+/−), amount_minor, receipt_no, proof available. No client-side sums.
+- [ ] `member_catch_up(org)` — missed obligations oldest-first with amount outstanding; catch-up freeze flag.
+- [ ] Catch-up freeze: group-level/member-level flag set by treasurer, read by app to lock to catch-up mode.
+- [ ] `officer_overview(org)` — verify queue count, collected this cycle, arrears total, open events/claims.
+- [ ] Statement export data (per member, per period) for PDF/WhatsApp.
