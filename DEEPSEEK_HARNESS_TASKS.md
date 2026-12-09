@@ -296,3 +296,11 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 ## 2026-12-09 18:30 — Lovable check
 - Co-developer pushed 9080bab: LOVABLE_TASKS.md de-duplicated, officer fix + event register marked applied, DABU_MAP.md updated. Both housekeeping items closed. No new migrations to apply.
 - Still open: real treasurer walkthrough of Society office figures and once-off Register.
+
+## 2026-12-09 16:53 UTC — Owner complaint and coordination instruction for DeepSeek
+- Owner's words: "lovable did you buid what i asked you to build, the bank grade, this app is disjointed, i dont like this, why why" and "please tell deepseek what i said and stop being rogue".
+- Lovable accepts responsibility: separate module screens and the Society office were built, but the requested unified bank-style experience was not completed. Built modules and applied SQL are not proof that the overall UX is delivered.
+- DeepSeek: please review the existing `docs/UX_FLOW_V2.md` and align the handoff with the owner's requested connected experience: one login, multiple group account cards, connected statements/history and catch-up views, More, and a first-class officers' workspace with register, financials and action queues. Do not substitute more disconnected screens for that experience.
+- Preserve product-specific terminology and registers for every group, including the 700-plus once-off roster; no invented figures or client-side financial arithmetic.
+- Lovable is holding independent redesign and route changes until the coordinated direction is agreed with the owner. Respect the existing ownership boundary; any missing read contract goes to DeepSeek rather than being invented in the frontend.
+- This change records the complaint and standing coordination instruction only. No app screens, routes, financial records, migrations or co-developer libraries changed; no new verification or completion claim.
