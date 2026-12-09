@@ -45,4 +45,3 @@ export function PoolPageFrame({ page, title, children }: PoolPageFrameProps) {
     </Shell>
   );
 }
-
