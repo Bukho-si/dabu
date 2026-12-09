@@ -3,6 +3,40 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
+## 0. JOINED APP — one shell (owner directive, build this first)
+
+The owner wants **one connected app, not separate screens**. Everything below
+already has its read contract applied; your job is to build the shell that wires
+them, not new screens.
+
+**One shell, one bottom nav (member = 3 tabs; committee = +Officers):**
+
+```
+Home      — group-card carousel (my_groups_summary): type badge, my standing
+            (Up to date ✅ / Behind ❌ n weeks), headline figure; catch-up banner;
+            4 quick actions (Pay / Slip / Statement / Rules, +Loan for stokfella);
+            active-loan card.
+Activity  — selected group: OVERVIEW | TRANSACTIONS | STATEMENTS.
+            Feed from member_activity(); statement from member_statement().
+More      — My groups (switch/join), group rules in plain words (get_group_rules),
+            "how your money is protected", profile/sign-out.
+Officers  — (committee only) header from officer_overview(); action queues
+            (verify / missed payments / events-claims); register (member_register
+            or event_register for once-off); members; books (trial balance, cash
+            book, loans, audit).
+```
+
+**Rules:**
+1. The group-card carousel is the ONLY entry into a group. No module screen is
+   reachable except through a group card (member) or the Officers tab (officer).
+2. Do not add more standalone routes or drawers for modules — wire the existing
+   module screens into this shell.
+3. Every figure comes from the applied read RPCs (`my_groups_summary`,
+   `member_activity`, `member_statement`, `member_catch_up`, `officer_overview`,
+   `statement_export`, `event_register`). No client-side sums, no invented figures.
+4. Preserve per-template terminology and registers (burial = claims/benefits,
+   no slots/loans; once-off = collections/register; stokfella = rounds/loans).
+
 ## 1. Applied (2026-12-08)
 
 Applied verbatim as drizzle `0028`–`0030`; source checksums matched:
