@@ -135,6 +135,7 @@ export default function GroupHome() {
         <h2 id="village-modules" className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Village society</h2>
         <div className="mt-3 grid gap-3">
           {[
+            { label: 'Society office', description: 'Action queues, statements and the books for officers', to: 'officers', icon: ShieldCheck, visible: isCommitteeRole(membership.role) },
             { label: 'Village funeral', description: 'Open an event, collect by line and track the family fund', to: 'funeral', icon: HeartHandshake, visible: true },
             { label: 'Register', description: 'The line-by-line payment sheet — ✅ ❌ 🅾️', to: 'register', icon: Users, visible: true },
             { label: 'Village lines', description: 'Create sections and assign members', to: 'lines', icon: MapPin, visible: isCommitteeRole(membership.role) },

@@ -244,3 +244,6 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 - Observation (not blocking, pre-existing): `open_funeral_event` sets `title = nullif(btrim(p_title), p_deceased_name)`; title is NOT NULL, so a title identical to the deceased name fails the insert. Consider `coalesce(nullif(btrim(p_title),''), btrim(p_deceased_name))`.
 - Not yet exercised with real accounts: import_roster/import_payments, shell reads, catch-up freeze.
 - Next for Lovable: import screen, catch-up screens, officer workstation, bank-style shell against `useShell()`.
+
+## 2026-12-09 — Society office (officers' workstation) built
+- New screen `/app/:orgId/officers` (committee only): live header from `officer_overview`, action queues (verify, missed payments, claims/events), register and members links, catch-up freeze toggle (`set_catch_up_freeze`, money officers only), all-member statements from `statement_export`, books linking to treasurer reports. No client arithmetic. Linked from group home. Not yet walked with a real treasurer account.
