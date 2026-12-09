@@ -247,3 +247,19 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 
 ## 2026-12-09 — Society office (officers' workstation) built
 - New screen `/app/:orgId/officers` (committee only): live header from `officer_overview`, action queues (verify, missed payments, claims/events), register and members links, catch-up freeze toggle (`set_catch_up_freeze`, money officers only), all-member statements from `statement_export`, books linking to treasurer reports. No client arithmetic. Linked from group home. Not yet walked with a real treasurer account.
+
+## 2026-12-09 15:35 UTC — Lovable status note (office terminology split + officer_overview blocker)
+- Society office now speaks each product's own words. New `src/v2/pages/officers/office-profile.ts` drives the header figures, tile list, headings, statement copy and book list per template:
+  - Burial society: subs, "Missed subs", "Claims & cover", "Open claims". No loans, no rounds, no loan book.
+  - Community contributions (`village_funeral`, once-off emergency): "Collections & handover" only — no register, no missed subs, no catch-up freeze, no loan book, no defaults register.
+  - Stokfella (`contribution_pool`): keeps rounds & payouts, loans & repayments, defaults register, catch-up freeze.
+  - Test: `src/test/v2-office-terminology.test.ts` (5 cases, all pass). Walked live as owner in Amabhinca (stokfella) and zama (community contributions): headers, tiles and book lists differ exactly as above.
+- BLOCKER for co-developer — `public.officer_overview` has never worked. Every live call fails:
+  `ERROR: column reference "catch_up_freeze" is ambiguous`.
+  Cause: `RETURNS TABLE(..., catch_up_freeze boolean)` makes the OUT parameter a variable inside the body, and this statement leaves it unqualified so it collides with the column of the same name:
+  `select coalesce(catch_up_freeze, false) into v_freeze from public.organizations where id = p_organization;`
+  Forward-fix, one line, new migration file (the applied file must not be edited):
+  `select coalesce(o.catch_up_freeze, false) into v_freeze from public.organizations o where o.id = p_organization;`
+  `my_groups_summary` is fine — it qualifies `o.catch_up_freeze` and assigns the OUT param in plpgsql, not in SQL.
+  Until this is applied the office header shows an error box instead of its four figures; the rest of the office (tiles, statements, books) works.
+- Offered, not built: `useShell().isLoading` is true while any of the four shell queries runs, so the office header waits on `member_activity` / `member_catch_up` as well as its own figure call. Additive fix in `src/v2/lib/shell/useShell.ts` (expose `overviewLoading` / `statementLoading`, gate each block on its own query). Held — that file is yours.
