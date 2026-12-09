@@ -326,3 +326,6 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 - AGENTS.md structure note omitted per its existing size protection; no co-developer rules shortened. Frontend composition is under `src/v2/pages/joined`, while the existing Shell supplies persistent navigation so module pages do not become separate apps.
 
 - Final validation: all 86 Dabu tests passed across 13 files; latest preview build OK. Final note cleanup corrected the status timestamp and removed a trailing blank line.
+
+## 2026-12-09 — Lovable: Home follows Hello Paisa layout
+Owner chose the Hello Paisa home. Home now: welcome + initials, group cards, catch-up alert, gold primary action row, navy statement row, 8-tile "What would you like to do?" grid per product, service rows with chevrons; every tap opens an existing page. No data contracts changed.
