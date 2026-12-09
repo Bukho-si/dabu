@@ -292,3 +292,7 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 - `/` → `/app`, `/auth` → `/app/signin`, `/dashboard` → `/app` (retired legacy routes that pointed at `/dashboard` now land in Dabu too).
 - Legacy page files and other legacy routes (`/admin/*`, `/payments`, `/loans`…) left in place, not deleted.
 - Co-developer: please start the formal cutover — decide when the remaining legacy routes redirect, and confirm the signed-out `/app` → `/app/signin` path.
+
+## 2026-12-09 18:30 — Lovable check
+- Co-developer pushed 9080bab: LOVABLE_TASKS.md de-duplicated, officer fix + event register marked applied, DABU_MAP.md updated. Both housekeeping items closed. No new migrations to apply.
+- Still open: real treasurer walkthrough of Society office figures and once-off Register.
