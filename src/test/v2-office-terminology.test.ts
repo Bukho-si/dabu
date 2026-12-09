@@ -20,6 +20,13 @@ const allCopy = (p: typeof pool) =>
     .toLowerCase();
 
 describe('society office speaks each product’s own words', () => {
+  it.each(['contribution_pool', 'burial_society', 'village_funeral'] as const)(
+    'keeps the permanent register available for %s',
+    (template) => {
+      expect(officeProfile(template).run).toContain('register');
+    },
+  );
+
   it('keeps loans and rounds out of the burial society', () => {
     expect(allTiles(burial)).not.toContain('loans');
     expect(allTiles(burial)).not.toContain('stokfella');
@@ -38,7 +45,7 @@ describe('society office speaks each product’s own words', () => {
   it('treats community contributions as a once-off emergency, not a subs group', () => {
     expect(funeral.metrics).not.toContain('arrears');
     expect(funeral.metrics).toEqual(['verify', 'events']);
-    expect(allTiles(funeral)).not.toContain('register');
+    expect(allTiles(funeral)).toContain('register');
     expect(allTiles(funeral)).not.toContain('contribute');
     expect(funeral.books.map((b) => b.id)).not.toContain('arrears');
     expect(funeral.books.map((b) => b.id)).not.toContain('loans');

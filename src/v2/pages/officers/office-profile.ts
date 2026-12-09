@@ -117,7 +117,7 @@ const FUNERAL: OfficeProfile = {
     events: 'Open collections',
   },
   queues: ['verify', 'events'],
-  run: ['members', 'documents'],
+  run: ['register', 'members', 'documents'],
   runHeading: 'Run the collection',
   tileLabels: {
     events: 'Collections & handover',
