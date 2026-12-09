@@ -1,6 +1,7 @@
 import type {
   ActivityRow,
   CatchUpRow,
+  EventRegisterRow,
   GroupSummary,
   ImportRowResult,
   OfficerOverview,
@@ -52,6 +53,10 @@ export const shellMockAdapter: ShellAdapter = {
 
   async statementExport(): Promise<StatementRow[]> {
     return [{ member_id: 'm1', display_name: 'Debra Sithole', line_name: 'Nkwalini', contributions_minor: 20000, payouts_minor: 0, savings_minor: 20000 }];
+  },
+
+  async eventRegister(): Promise<EventRegisterRow[]> {
+    return [{ member_id: 'm1', display_name: 'Debra Sithole', phone: null, line_id: 'l1', line_name: 'Nkwalini', amount_minor: 5000, last_paid_at: '2026-12-08' }];
   },
 
   async setCatchUpFreeze(): Promise<void> {},

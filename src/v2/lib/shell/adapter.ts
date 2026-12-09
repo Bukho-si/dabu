@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type {
   ActivityRow,
   CatchUpRow,
+  EventRegisterRow,
   GroupSummary,
   ImportRowResult,
   OfficerOverview,
@@ -50,6 +51,15 @@ export const shellAdapter: ShellAdapter = {
     });
     if (error) throw new Error(error.message);
     return (data ?? []) as unknown as StatementRow[];
+  },
+
+  async eventRegister(organizationId: string, eventId: string): Promise<EventRegisterRow[]> {
+    const { data, error } = await db.rpc('event_register', {
+      p_organization: organizationId,
+      p_event: eventId,
+    });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as EventRegisterRow[];
   },
 
   async setCatchUpFreeze(organizationId: string, frozen: boolean): Promise<void> {

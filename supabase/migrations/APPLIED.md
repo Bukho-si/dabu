@@ -50,6 +50,8 @@ Rules:
 | `20261209100000_v2_import.sql` | v2 project (`c--220ddd3a…`) | 2026-12-09 15:20 UTC | Lovable (verbatim; verified) | `e7b48b9c2662` |
 | `20261209110000_v2_shell_reads.sql` | v2 project (`c--220ddd3a…`) | 2026-12-09 15:20 UTC | Lovable (verbatim; verified) | `aca20eec9e2b` |
 | `20261209120000_v2_raf_subkind.sql` | v2 project (`c--220ddd3a…`) | 2026-12-09 15:20 UTC | Lovable (verbatim; verified) | `f8b9677c9607` |
+| `20261209130000_v2_officer_fix.sql` | v2 project (`c--220ddd3a…`) | pending | — | `ee3c2ee47872` |
+| `20261209140000_v2_event_register.sql` | v2 project (`c--220ddd3a…`) | pending | — | `5ba3904f8a9a` |
 
 ## Verification after applying
 

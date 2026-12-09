@@ -13,6 +13,14 @@ export function useGroupsSummary() {
   });
 }
 
+export function useEventRegister(organizationId: string | undefined, eventId: string | undefined) {
+  return useQuery({
+    queryKey: ['v2', 'shell', 'eventRegister', organizationId ?? 'none', eventId ?? 'none'],
+    queryFn: () => adapter.eventRegister(organizationId!, eventId!),
+    enabled: Boolean(organizationId && eventId),
+  });
+}
+
 export function useShell(organizationId: string | undefined) {
   const queryClient = useQueryClient();
   const enabled = Boolean(organizationId);
@@ -64,6 +72,10 @@ export function useShell(organizationId: string | undefined) {
     overview: (overview.data ?? { verify_queue: 0, collected_this_cycle_minor: 0, arrears_total_minor: 0, open_events: 0, catch_up_freeze: false }),
     statement: statement.data ?? [],
     isLoading: activity.isLoading || catchUp.isLoading || overview.isLoading || statement.isLoading,
+    activityLoading: activity.isLoading,
+    catchUpLoading: catchUp.isLoading,
+    overviewLoading: overview.isLoading,
+    statementLoading: statement.isLoading,
     errors: {
       activity: activity.error ?? null,
       catchUp: catchUp.error ?? null,

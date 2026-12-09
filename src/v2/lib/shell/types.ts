@@ -53,12 +53,23 @@ export interface ImportRowResult {
   message: string;
 }
 
+export interface EventRegisterRow {
+  member_id: string;
+  display_name: string;
+  phone: string | null;
+  line_id: string | null;
+  line_name: string;
+  amount_minor: number;
+  last_paid_at: string | null;
+}
+
 export interface ShellAdapter {
   myGroupsSummary(): Promise<GroupSummary[]>;
   memberActivity(organizationId: string, from?: string, to?: string): Promise<ActivityRow[]>;
   memberCatchUp(organizationId: string): Promise<CatchUpRow[]>;
   officerOverview(organizationId: string): Promise<OfficerOverview>;
   statementExport(organizationId: string, from?: string, to?: string): Promise<StatementRow[]>;
+  eventRegister(organizationId: string, eventId: string): Promise<EventRegisterRow[]>;
   setCatchUpFreeze(organizationId: string, frozen: boolean): Promise<void>;
   importRoster(organizationId: string, roster: unknown[]): Promise<ImportRowResult[]>;
   importPayments(organizationId: string, payments: unknown[]): Promise<ImportRowResult[]>;

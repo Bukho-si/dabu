@@ -11,14 +11,12 @@ Applied verbatim as drizzle `0028`–`0030`; source checksums matched:
 2. `20261209040000_v2_suspension_guard.sql` — `92f11c235223` (suspend locks money writes)
 3. `20261209050000_v2_operator_hub.sql` — `bcf8cd7a00cd` (tenant list, lifecycle, tiered billing)
 
-## 1. Four migrations to apply (in order)
+## 1. Two migrations to apply (in order)
 
 Apply verbatim, mirror to `drizzle/migrations`:
 
-1. `20261209070000_v2_anon_revoke.sql` — `58e1faa14fd5` (anon EXECUTE revoke)
-2. `20261209100000_v2_import.sql` — `e7b48b9c2662` (bulk roster + payments import, slots off outside pool)
-3. `20261209110000_v2_shell_reads.sql` — `aca20eec9e2b` (home cards, activity feed, catch-up, officer overview, statement export, freeze)
-4. `20261209120000_v2_raf_subkind.sql` — `f8b9677c9607` (RAF subkind label)
+1. `20261209130000_v2_officer_fix.sql` — `ee3c2ee47872` (fixes the officer_overview ambiguous column + the funeral title NOT NULL bug)
+2. `20261209140000_v2_event_register.sql` — `5ba3904f8a9a` (per-member event register for once-off groups)
 
 ## 2. Build the bank-style shell
 
