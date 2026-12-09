@@ -9,6 +9,8 @@ import type { PaymentMethod } from '@/v2/lib/pool/types';
 import { PoolPageFrame } from './PoolPageFrame';
 import { usePoolPage } from './usePoolPage';
 import { PAYMENT_METHOD_LABELS, parseAmountToMinor } from './pool-utils';
+import { useGroupsSummary } from '@/v2/lib/shell/useShell';
+import { paymentPaused } from '@/v2/pages/joined/navigation';
 
 export default function Contribute() {
   const page = usePoolPage();
@@ -21,11 +23,14 @@ export default function Contribute() {
   const [submitted, setSubmitted] = useState(false);
   const lastSubmit = useRef(0);
   const currency = membership?.organization.currency ?? 'ZAR';
+  const summaries = useGroupsSummary();
+  const summary = summaries.data?.find((s) => s.organization_id === membership?.organization_id);
+  const paused = Boolean(membership && summary && paymentPaused(membership.organization.template, summary.catch_up_freeze, summary.weeks_behind));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     const now = Date.now();
-    if (busy || now - lastSubmit.current < 500 || !membership) return;
+    if (busy || now - lastSubmit.current < 500 || !membership || paused || summaries.isLoading || summaries.error || !summary) return;
     lastSubmit.current = now;
     const amountMinor = parseAmountToMinor(amount);
     if (!amountMinor) {
@@ -55,6 +60,8 @@ export default function Contribute() {
 
   return (
     <PoolPageFrame page={page} title="Make a contribution" description="Submit the deposit you made. Your group’s officers will check it before it enters the ledger.">
+      {summaries.error && <div className="mb-4"><ErrorBox message={summaries.error.message} onRetry={() => void summaries.refetch()} /></div>}
+      {paused && <p role="status" className="mb-4 border-l-4 border-warning bg-warning/10 p-4 text-sm">Your contributions are paused while your treasurer’s catch-up period is open.</p>}
       <form onSubmit={submit} className="rounded-2xl bg-card p-5 shadow-sm">
         <div className="space-y-5">
           <div className="space-y-1.5">
@@ -74,7 +81,7 @@ export default function Contribute() {
           </div>
         </div>
         {error && <div className="mt-5"><ErrorBox message={error} /></div>}
-        <Button type="submit" className="mt-6 h-12 w-full rounded-xl" disabled={busy || !parseAmountToMinor(amount)}>
+        <Button type="submit" className="mt-6 h-12 w-full rounded-xl" disabled={busy || paused || summaries.isLoading || Boolean(summaries.error) || !summary || !parseAmountToMinor(amount)}>
           {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Submit for verification
         </Button>
       </form>
