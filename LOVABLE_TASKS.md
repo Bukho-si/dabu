@@ -11,14 +11,27 @@ Applied verbatim as drizzle `0028`–`0030`; source checksums matched:
 2. `20261209040000_v2_suspension_guard.sql` — `92f11c235223` (suspend locks money writes)
 3. `20261209050000_v2_operator_hub.sql` — `bcf8cd7a00cd` (tenant list, lifecycle, tiered billing)
 
-## 1b. One migration left to apply
+## 1. Four migrations to apply (in order)
 
-`20261209060000_v2_security_fixes.sql` — `ace39c651e2b`
+Apply verbatim, mirror to `drizzle/migrations`:
 
-Closes the three security follow-ups: operator access-management is owner-only
-(with a no-owner bootstrap and sole-owner revoke protection), `settle_member_exit`
-and the membership writes require an active organisation, and `set_operator_role`
-is serialized with a table lock.
+1. `20261209070000_v2_anon_revoke.sql` — `58e1faa14fd5` (anon EXECUTE revoke)
+2. `20261209100000_v2_import.sql` — `e7b48b9c2662` (bulk roster + payments import, slots off outside pool)
+3. `20261209110000_v2_shell_reads.sql` — `aca20eec9e2b` (home cards, activity feed, catch-up, officer overview, statement export, freeze)
+4. `20261209120000_v2_raf_subkind.sql` — `f8b9677c9607` (RAF subkind label)
+
+## 2. Build the bank-style shell
+
+From `docs/UX_FLOW_V2.md` and `useShell()` in `src/v2/lib/shell/useShell.ts`:
+
+- **Home** — group-card carousel from `my_groups_summary()`, catch-up banner, quick actions, active loan card.
+- **Activity** — compact feed from `member_activity()`, statements tab.
+- **More** — groups, rules, about.
+- **Officers tab** (4th tab) — workstation from `officer_overview()` + register + verify + financials + members.
+- **Catch-up** — `member_catch_up()` + the freeze flag; lock the app to catch-up mode when frozen.
+- **Import** — CSV → `importRoster` (secretary) then `importPayments` (treasurer), showing per-row results.
+
+Terminology (binding, per `docs/UX_FLOW_V2.md`): Stokfella = rounds/slots/loans; Burial = claims/benefits (no slots, no loans); RAF = emergency event; Officers = verify/record cash/arrears.
 
 ## 2. Operator control room built and live-tested
 

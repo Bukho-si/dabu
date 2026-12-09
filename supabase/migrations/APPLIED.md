@@ -47,6 +47,9 @@ Rules:
 | `20261209050000_v2_operator_hub.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 20:54 UTC | Lovable (verbatim; verified) | `bcf8cd7a00cd` |
 | `20261209060000_v2_security_fixes.sql` | v2 project (`c--220ddd3a…`) | 2026-12-08 21:15 UTC | Lovable (verbatim; verified) | `ace39c651e2b` |
 | `20261209070000_v2_anon_revoke.sql` | v2 project (`c--220ddd3a…`) | pending (pasteable by hand) | — | `58e1faa14fd5` |
+| `20261209100000_v2_import.sql` | v2 project (`c--220ddd3a…`) | pending | — | `e7b48b9c2662` |
+| `20261209110000_v2_shell_reads.sql` | v2 project (`c--220ddd3a…`) | pending | — | `aca20eec9e2b` |
+| `20261209120000_v2_raf_subkind.sql` | v2 project (`c--220ddd3a…`) | pending | — | `f8b9677c9607` |
 
 ## Verification after applying
 

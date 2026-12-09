@@ -13,7 +13,7 @@ import type {
 export const db = supabase as unknown as SupabaseClient;
 
 const EVENT_SELECT = `
-  id, organization_id, title, deceased_name, kind, family_contact_name, family_contact_phone,
+  id, organization_id, title, deceased_name, kind, subkind, family_contact_name, family_contact_phone,
   target_per_member_minor, status, public_token, notice_text, deadline_at,
   disbursed_at, disbursed_to_name, disbursed_amount_minor, disbursement_reference, created_at
 `;
@@ -53,6 +53,7 @@ export const funeralAdapter: FuneralAdapter = {
       p_family_contact_phone: input.familyContactPhone ?? null,
       p_notice_text: input.noticeText ?? null,
       p_kind: input.kind ?? 'funeral',
+      p_subkind: input.subkind ?? null,
     });
     if (error) throw new Error(error.message);
     return data as unknown as string;

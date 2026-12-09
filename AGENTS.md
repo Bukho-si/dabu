@@ -296,6 +296,23 @@ Migrations: `20261209040000_v2_suspension_guard.sql`,
   (it is not a tenant record). `subscriptions` and `invoices` are tenant-scoped.
 - Client access through `useOperator()` in `src/v2/lib/operator/useOperator.ts`.
 
+## Shell, bulk import and catch-up contract
+
+Migrations: `20261209100000_v2_import.sql`, `20261209110000_v2_shell_reads.sql`,
+`20261209120000_v2_raf_subkind.sql`.
+
+- Bulk backdated import: `import_roster` (member officer) and `import_payments`
+  (money officer) take JSONB arrays, are per-row-reporting and idempotent
+  (`org_payments.client_ref`). `open_cycle` multiplies by `slots` only for
+  `contribution_pool`; burial/funeral owe one share.
+- Shell reads (server-computed, no client sums): `my_groups_summary`,
+  `member_activity`, `member_catch_up`, `officer_overview`, `statement_export`.
+- Catch-up freeze: `organizations.catch_up_freeze` + `set_catch_up_freeze`
+  (money officer).
+- RAF: `funeral_events.subkind` free-text label on `kind = emergency`.
+- Client access through `useShell()` / `useGroupsSummary()` in
+  `src/v2/lib/shell/useShell.ts`.
+
 ## Definition of done for a screen
 
 - Uses `useOrg()`; no direct table queries; no `organization_id` from the route

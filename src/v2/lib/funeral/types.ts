@@ -8,6 +8,7 @@ export interface FuneralEvent {
   title: string;
   deceased_name: string;
   kind: FuneralKind;
+  subkind: string | null;
   family_contact_name: string | null;
   family_contact_phone: string | null;
   target_per_member_minor: number;
@@ -59,6 +60,7 @@ export interface OpenFuneralInput {
   deceasedName: string;
   targetMinor: number;
   kind?: FuneralKind;
+  subkind?: string;
   deadline?: string | null;
   familyContactName?: string;
   familyContactPhone?: string;
