@@ -249,3 +249,4 @@ Ownership note: shared App route additions are requested by the handoff; APPLIED
 - [ ] Co-developer forward-fix: legacy operator access RPCs permit support privilege escalation; member-exit owner path bypasses society suspension. Ownership prevents Lovable re-authoring RPCs; applied SQL stays unchanged.
 
 - 2026-12-08 21:15 UTC: security fixes migration applied verbatim (ace39c651e2b). Least-privilege/suspension model complete server-side.
+- 2026-12-09: applied anon revoke, import, shell reads, RAF subkind migrations (0032–0035) verbatim.

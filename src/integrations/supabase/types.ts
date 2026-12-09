@@ -743,6 +743,7 @@ export type Database = {
           organization_id: string
           public_token: string
           status: string
+          subkind: string | null
           target_per_member_minor: number
           title: string
           updated_at: string
@@ -765,6 +766,7 @@ export type Database = {
           organization_id: string
           public_token?: string
           status?: string
+          subkind?: string | null
           target_per_member_minor: number
           title: string
           updated_at?: string
@@ -786,6 +788,7 @@ export type Database = {
           organization_id?: string
           public_token?: string
           status?: string
+          subkind?: string | null
           target_per_member_minor?: number
           title?: string
           updated_at?: string
@@ -1662,6 +1665,7 @@ export type Database = {
       org_payments: {
         Row: {
           amount_minor: number
+          client_ref: string | null
           created_at: string
           id: string
           member_id: string
@@ -1680,6 +1684,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_minor: number
+          client_ref?: string | null
           created_at?: string
           id?: string
           member_id: string
@@ -1697,6 +1702,7 @@ export type Database = {
         }
         Update: {
           amount_minor?: number
+          client_ref?: string | null
           created_at?: string
           id?: string
           member_id?: string
@@ -1848,6 +1854,7 @@ export type Database = {
       }
       organizations: {
         Row: {
+          catch_up_freeze: boolean
           country: string
           created_at: string
           created_by: string
@@ -1862,6 +1869,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          catch_up_freeze?: boolean
           country?: string
           created_at?: string
           created_by: string
@@ -1875,6 +1883,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          catch_up_freeze?: boolean
           country?: string
           created_at?: string
           created_by?: string
@@ -2660,6 +2669,24 @@ export type Database = {
         }
         Returns: boolean
       }
+      import_payments: {
+        Args: { p_organization: string; p_payments: Json }
+        Returns: {
+          message: string
+          ok: boolean
+          receipt_no: string
+          row_no: number
+        }[]
+      }
+      import_roster: {
+        Args: { p_organization: string; p_roster: Json }
+        Returns: {
+          member_id: string
+          message: string
+          ok: boolean
+          row_no: number
+        }[]
+      }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_member_or_admin: { Args: { _user_id: string }; Returns: boolean }
       issue_loan: {
@@ -2760,6 +2787,27 @@ export type Database = {
         Args: { p_loan: string; p_organization: string }
         Returns: undefined
       }
+      member_activity: {
+        Args: { p_from?: string; p_organization: string; p_to?: string }
+        Returns: {
+          activity_date: string
+          amount_minor: number
+          direction: string
+          kind: string
+          proof_available: boolean
+          receipt_no: string
+        }[]
+      }
+      member_catch_up: {
+        Args: { p_organization: string }
+        Returns: {
+          amount_due_minor: number
+          cycle_sequence: number
+          due_on: string
+          outstanding_minor: number
+          paid_minor: number
+        }[]
+      }
       member_register: {
         Args: { p_organization: string }
         Returns: {
@@ -2795,6 +2843,31 @@ export type Database = {
         Args: { _petrol_loan_id: string; _reason?: string }
         Returns: Json
       }
+      my_groups_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          benefit_minor: number
+          catch_up_freeze: boolean
+          open_events: number
+          organization_id: string
+          organization_name: string
+          role: string
+          savings_minor: number
+          status: string
+          template: string
+          weeks_behind: number
+        }[]
+      }
+      officer_overview: {
+        Args: { p_organization: string }
+        Returns: {
+          arrears_total_minor: number
+          catch_up_freeze: boolean
+          collected_this_cycle_minor: number
+          open_events: number
+          verify_queue: number
+        }[]
+      }
       open_cycle: {
         Args: {
           p_amount_minor: number
@@ -2815,6 +2888,7 @@ export type Database = {
           p_kind?: string
           p_notice_text?: string
           p_organization: string
+          p_subkind?: string
           p_target_minor: number
           p_title: string
         }
@@ -2967,6 +3041,10 @@ export type Database = {
         Returns: undefined
       }
       request_join: { Args: { p_organization: string }; Returns: string }
+      set_catch_up_freeze: {
+        Args: { p_frozen: boolean; p_organization: string }
+        Returns: undefined
+      }
       set_group_rules: {
         Args: {
           p_amount_per_member_minor: number
@@ -3018,6 +3096,17 @@ export type Database = {
         Args: { p_organization: string; p_payment: string }
         Returns: {
           path: string
+        }[]
+      }
+      statement_export: {
+        Args: { p_from?: string; p_organization: string; p_to?: string }
+        Returns: {
+          contributions_minor: number
+          display_name: string
+          line_name: string
+          member_id: string
+          payouts_minor: number
+          savings_minor: number
         }[]
       }
       submit_payment: {

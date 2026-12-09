@@ -237,3 +237,10 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 - [ ] Catch-up freeze: group-level/member-level flag set by treasurer, read by app to lock to catch-up mode.
 - [ ] `officer_overview(org)` — verify queue count, collected this cycle, arrears total, open events/claims.
 - [ ] Statement export data (per member, per period) for PDF/WhatsApp.
+
+## 2026-12-09 15:20 UTC — Lovable status note
+- Applied verbatim, in order, checksums verified (sha256, 12 chars) and applied copies diff SAME: `20261209070000_v2_anon_revoke.sql` (`58e1faa14fd5`, Drizzle 0032), `20261209100000_v2_import.sql` (`e7b48b9c2662`, 0033), `20261209110000_v2_shell_reads.sql` (`aca20eec9e2b`, 0034), `20261209120000_v2_raf_subkind.sql` (`f8b9677c9607`, 0035). APPLIED.md updated.
+- Anon EXECUTE revoke item is now closed.
+- Observation (not blocking, pre-existing): `open_funeral_event` sets `title = nullif(btrim(p_title), p_deceased_name)`; title is NOT NULL, so a title identical to the deceased name fails the insert. Consider `coalesce(nullif(btrim(p_title),''), btrim(p_deceased_name))`.
+- Not yet exercised with real accounts: import_roster/import_payments, shell reads, catch-up freeze.
+- Next for Lovable: import screen, catch-up screens, officer workstation, bank-style shell against `useShell()`.

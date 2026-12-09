@@ -225,6 +225,34 @@
       "when": 1796764536164,
       "tag": "0031_v2_security_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796829235464,
+      "tag": "0032_v2_anon_revoke",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796829277551,
+      "tag": "0033_v2_import",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796829333669,
+      "tag": "0034_v2_shell_reads",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796829341610,
+      "tag": "0035_v2_raf_subkind",
+      "breakpoints": true
     }
   ]
 }
