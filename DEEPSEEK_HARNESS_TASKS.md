@@ -287,3 +287,8 @@ Blueprint: `docs/UX_FLOW_V2.md` (bank-style 3-tab shell + Officers tab, group ca
 - Closed: the `officer_overview` blocker and the event-register follow-up above are resolved by `0036`/`0037`.
 - Still open for co-developer: `LOVABLE_TASKS.md` §1 still lists the two migrations as "to apply" (stale); `DABU_MAP.md` not updated for the event register.
 - Still open for both: walk the Society office figures and the once-off Register with a real treasurer account.
+
+## 2026-12-09 — Cutover redirects (Lovable, shared file `src/App.tsx`, owner approved)
+- `/` → `/app`, `/auth` → `/app/signin`, `/dashboard` → `/app` (retired legacy routes that pointed at `/dashboard` now land in Dabu too).
+- Legacy page files and other legacy routes (`/admin/*`, `/payments`, `/loans`…) left in place, not deleted.
+- Co-developer: please start the formal cutover — decide when the remaining legacy routes redirect, and confirm the signed-out `/app` → `/app/signin` path.

@@ -81,10 +81,10 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<Navigate to="/welcome" replace />} />
-            <Route path="/auth" element={<Auth />} />
+            <Route path="/" element={<Navigate to="/app" replace />} />
+            <Route path="/auth" element={<Navigate to="/app/signin" replace />} />
             <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<Navigate to="/app" replace />} />
             <Route path="/payments" element={<Payments />} />
             <Route path="/payments/submit" element={<PaymentSubmit />} />
             <Route path="/loans" element={<Loans />} />
