@@ -218,3 +218,13 @@ The three supplied migrations are applied; the control room's core flows work. *
 - Applied `20261209060000_v2_security_fixes.sql` verbatim (checksum `ace39c651e2b`, Drizzle `0031`).
 - Closes: operator grant/review/revoke owner-only with no-owner bootstrap and last-owner protection; settle_member_exit + suspend/reinstate/assign_role/transfer_ownership require an active organisation; set_operator_role serialized with a table lock.
 - No screen changes needed. Remaining open (non-blocking): anon EXECUTE revoke on member_register / detach_deleted_users, monthly_accruing posting (deferred), 10 legacy test failures, real-person walkthroughs.
+
+## 2026-12-09 14:50 UTC — Dec 15 Hustlers onboarding (co-developer part)
+Plan: `docs/HUSTLERS_ONBOARDING_DEC15.md` (3 groups: Stokfella rounds, RAF emergency once-off, Bereavement register; backdate old records).
+- [ ] **Bulk backdated import**: RPC (or edge function) to load a roster CSV (name, phone, line, joined_on, slots) and historical payments (member, amount_minor, paid_on, channel) in one transaction, idempotent, FIFO-posted, officer-only, active-org guarded. Hundreds of rows by hand is not feasible before Dec 15.
+- [ ] **Backdated cycles**: confirm `open_cycle` accepts past `starts_on`/`due_on` and sequences correctly when opening many past cycles in order; or add `open_cycles_range(org, from, to)`.
+- [ ] **Slots off for burial/funeral**: enforce slots = 1 (or ignore) outside `contribution_pool`; terminology rule — burial has claims/benefits, loans have repayments.
+- [ ] **Bereavement claims**: claim record against `funeral_benefit_minor` checking waiting period and standing (not in arrears) before payout; currently only event + handover exists.
+- [ ] **RAF naming**: confirm `kind = emergency` covers RAF; optional `subkind`/label "RAF accident" for copy.
+- [ ] Revoke anon EXECUTE on `member_register` / `detach_deleted_users` before go-live.
+Lovable side (after above): import screen, catch-up/missed payments screens, officer workstation, 3-page bank-style shell.
