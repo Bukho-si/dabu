@@ -11,6 +11,7 @@ import { usePoolPage } from './usePoolPage';
 import { PAYMENT_METHOD_LABELS, parseAmountToMinor } from './pool-utils';
 import { useGroupsSummary } from '@/v2/lib/shell/useShell';
 import { paymentPaused } from '@/v2/pages/joined/navigation';
+import { SlipUpload, slipError, uploadSlip } from '@/v2/components/SlipUpload';
 
 export default function Contribute() {
   const page = usePoolPage();
@@ -18,6 +19,8 @@ export default function Contribute() {
   const [amount, setAmount] = useState('');
   const [method, setMethod] = useState<PaymentMethod>('bank');
   const [reference, setReference] = useState('');
+  const [slip, setSlip] = useState<File | null>(null);
+  const slipRequired = method !== 'cash';
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -37,12 +40,16 @@ export default function Contribute() {
       setError('Enter an amount greater than zero, with no more than two decimal places.');
       return;
     }
+    if (slipRequired && !slip) { setError('Attach your deposit slip so your treasurer can check it.'); return; }
+    if (slipError(slip)) return;
 
     setBusy(true);
     setError(null);
     setSubmitted(false);
     try {
+      const proofPath = slip ? await uploadSlip(slip) : undefined;
       await pool.submitPayment({
+        proofPath,
         organizationId: membership.organization_id,
         amountMinor,
         method,
@@ -50,6 +57,7 @@ export default function Contribute() {
       });
       setAmount('');
       setReference('');
+      setSlip(null);
       setSubmitted(true);
     } catch (cause) {
       setError(friendlyError((cause as Error).message));
@@ -79,9 +87,10 @@ export default function Contribute() {
             <Label htmlFor="payment-reference">Deposit reference <span className="font-normal text-muted-foreground">(optional)</span></Label>
             <Input id="payment-reference" value={reference} onChange={(event) => setReference(event.target.value)} maxLength={120} placeholder="e.g. your name or bank reference" className="h-12 rounded-xl" />
           </div>
+          <SlipUpload file={slip} onChange={(f) => { setSlip(f); setError(null); }} required={slipRequired} disabled={busy} />
         </div>
         {error && <div className="mt-5"><ErrorBox message={error} /></div>}
-        <Button type="submit" className="mt-6 h-12 w-full rounded-xl" disabled={busy || paused || summaries.isLoading || Boolean(summaries.error) || !summary || !parseAmountToMinor(amount)}>
+        <Button type="submit" className="mt-6 h-12 w-full rounded-xl" disabled={busy || paused || summaries.isLoading || Boolean(summaries.error) || !summary || !parseAmountToMinor(amount) || (slipRequired && !slip) || Boolean(slipError(slip))}>
           {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Submit for verification
         </Button>
       </form>

@@ -336,3 +336,6 @@ Group home now shows each destination once: gold pay row, navy statement row, on
 ## 2026-12-10
 - Removed Standard Bank patterns (card carousel, tabbed Activity); home uses one Hello Paisa wallet card with group pills; Activity is one page. No money rules changed.
 - 2026-12-10: Savings card opens a My groups page (open cards with Open group / Group settings).
+
+## 2026-12-10 — Lovable status (no task)
+Deposit slip upload added to the member payment screen (Pay my subs / Make a contribution): photo or PDF, 5 MB, compressed, stored in payment-proofs/<uid>/ and passed as p_proof_path. Required for bank and mobile money, optional for cash. Officer cash records, joining fee, loan repayment and once-off collection records have no proof field in their RPCs, so no slip is stored there.
