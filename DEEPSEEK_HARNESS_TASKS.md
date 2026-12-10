@@ -335,3 +335,4 @@ Group home now shows each destination once: gold pay row, navy statement row, on
 
 ## 2026-12-10
 - Removed Standard Bank patterns (card carousel, tabbed Activity); home uses one Hello Paisa wallet card with group pills; Activity is one page. No money rules changed.
+- 2026-12-10: Savings card opens a My groups page (open cards with Open group / Group settings).
