@@ -332,3 +332,6 @@ Owner chose the Hello Paisa home. Home now: welcome + initials, group cards, cat
 
 ## 2026-12-09 — Lovable status: home de-duplicated
 Group home now shows each destination once: gold pay row, navy statement row, one tile per remaining page (Collections/Claims/Rounds, Loans for Stokfella, Register, Rules). Removed the Activity bell, About/History/Statement/Catch-up/Pay tiles, the repeated list rows, Society office row and "View all"; bottom nav covers Activity, More and Officers. No money rules changed. Status only — no task for DeepSeek.
+
+## 2026-12-10
+- Removed Standard Bank patterns (card carousel, tabbed Activity); home uses one Hello Paisa wallet card with group pills; Activity is one page. No money rules changed.

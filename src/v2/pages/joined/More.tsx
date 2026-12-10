@@ -9,7 +9,6 @@ import { ROLE_LABELS } from '@/v2/lib/types';
 import type { PoolPageState } from '@/v2/pages/pool/usePoolPage';
 import { formatMoney } from '@/v2/pages/pool/pool-utils';
 import { SignOutButton } from '@/v2/pages/Groups';
-import { GroupCards } from './GroupCards';
 import { productName } from './navigation';
 
 export function More({ page }: { page: PoolPageState }) {
@@ -25,7 +24,6 @@ export function More({ page }: { page: PoolPageState }) {
   return <>
     <h1 className="text-2xl font-extrabold">More</h1>
     <section className="mt-6 flex items-center gap-4 border-b border-border pb-6"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-accent/15 text-accent-foreground"><UserRound className="h-6 w-6" /></span><div className="min-w-0"><h2 className="font-bold">{m.display_name}</h2><p className="mt-1 break-all text-xs text-muted-foreground">{user?.email}</p><p className="mt-1 text-xs text-muted-foreground">{ROLE_LABELS[m.role]} · {org.name}</p></div></section>
-    <div className="mt-6"><GroupCards /></div>
     <section className="mt-6 border-b border-border pb-5"><h2 className="flex items-center gap-2 font-bold">{org.template === 'village_funeral' ? <HeartHandshake className="h-5 w-5 text-success" /> : org.template === 'burial_society' ? <ShieldCheck className="h-5 w-5 text-info" /> : <WalletCards className="h-5 w-5 text-accent" />}{productName(org.template)}</h2><p className="mt-3 text-sm leading-6 text-muted-foreground">{descriptions[org.template]}</p>
       {org.template !== 'village_funeral' && <>{documents.isLoading ? <Skeleton className="mt-4 h-24 rounded-xl" /> : documents.errors.rules ? <div className="mt-3"><ErrorBox message={documents.errors.rules.message} /></div> : rules && <dl className="mt-4 grid grid-cols-2 gap-4 text-sm"><div><dt className="text-muted-foreground">Contribution</dt><dd className="mt-1 font-semibold">{formatMoney(rules.amount_per_member_minor, org.currency)} · {rules.cycle_frequency}</dd></div><div><dt className="text-muted-foreground">Grace period</dt><dd className="mt-1 font-semibold">{rules.grace_days} days</dd></div>{org.template === 'burial_society' && <><div><dt className="text-muted-foreground">Funeral benefit</dt><dd className="mt-1 font-semibold">{formatMoney(rules.funeral_benefit_minor ?? rules.benefit_minor, org.currency)}</dd></div><div><dt className="text-muted-foreground">Waiting period</dt><dd className="mt-1 font-semibold">{rules.funeral_waiting_period_days ?? '—'} days</dd></div></>}</dl>}</>}
       <div className="mt-4 divide-y divide-border">{row(`${base}/documents`, 'Constitution, rules & notices', FileText)}{row(`${base}/register`, org.template === 'village_funeral' ? 'Permanent register & event contributions' : 'Member register', Users)}{org.template === 'contribution_pool' && row(`${base}/loans`, 'Loans & repayments', WalletCards)}</div>
