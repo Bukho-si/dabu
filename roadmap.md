@@ -250,3 +250,10 @@ Ownership note: shared App route additions are requested by the handoff; APPLIED
 
 - 2026-12-08 21:15 UTC: security fixes migration applied verbatim (ace39c651e2b). Least-privilege/suspension model complete server-side.
 - 2026-12-09: applied anon revoke, import, shell reads, RAF subkind migrations (0032–0035) verbatim.
+
+## Current request — joined bank-style experience (2026-12-09)
+- [x] Join Home / Activity / More and role-aware Officers with persistent selected-group navigation.
+- [x] Replace the module-menu home with real group cards, contextual actions and catch-up status.
+- [x] Connect compact transactions, product-specific statements, rules and permanent registers.
+- [x] Verify signed-in group switching, existing statement read-back and officer paths at 360 px and desktop; record DeepSeek handoff.
+Read-only journey verified as the owner in Amabhinca and zama: selected-group changes, zero-valued real statement, no-collection permanent roster (two rows), officer summary/statements/trial-balance navigation, bottom navigation retained, no horizontal mobile overflow or page errors. New payment submission, receipt/proof opening, a populated collection, a 700-plus roster and treasurer write actions are not verified by this read-only check. No real financial records changed.

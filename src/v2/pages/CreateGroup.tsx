@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,7 +20,9 @@ export default function CreateGroup() {
   const { createOrganization } = useOrg();
   const navigate = useNavigate();
   const [name, setName] = useState('');
-  const [template, setTemplate] = useState<OrgTemplate>('contribution_pool');
+  const [params] = useSearchParams();
+  const preset = params.get('template') as OrgTemplate | null;
+  const [template, setTemplate] = useState<OrgTemplate>(preset && preset in TEMPLATE_LABELS ? preset : 'contribution_pool');
   const [country, setCountry] = useState('ZA');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

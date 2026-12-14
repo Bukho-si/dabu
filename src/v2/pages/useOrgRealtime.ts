@@ -17,7 +17,7 @@ export function useOrgRealtime(organizationId: string | undefined) {
     const refresh = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        for (const area of ['pool', 'register', 'reports'] as const) {
+        for (const area of ['pool', 'register', 'reports', 'shell'] as const) {
           void queryClient.invalidateQueries({ queryKey: ['v2', area] });
         }
       }, 300);

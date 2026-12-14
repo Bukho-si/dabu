@@ -1,3 +1,5 @@
+import V2Services from '@/v2/pages/modules/Services';
+import V2ModuleHub from '@/v2/pages/modules/ModuleHub';
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -130,7 +132,8 @@ const App = () => (
             </Route>
             <Route path="/app/signin" element={<V2SignIn />} />
             <Route path="/app" element={<V2RequireAuth />}>
-              <Route index element={<V2Groups />} />
+              <Route index element={<V2Services />} />
+              <Route path="m/:moduleKey" element={<V2ModuleHub />} />
               <Route path="new" element={<V2CreateGroup />} />
               <Route path="join" element={<V2JoinGroup />} />
               <Route path=":orgId" element={<V2GroupHome />} />

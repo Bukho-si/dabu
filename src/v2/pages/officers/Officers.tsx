@@ -159,6 +159,7 @@ export default function Officers() {
       money,
       profile.tileLabels[key] ?? TILE_DEFAULTS[key].label,
     );
+    if (key === 'register' && membership?.organization.template === 'village_funeral') spec.detail = 'Permanent roster and per-event contributions';
     const Icon = spec.Icon;
     return (
       <Link
@@ -236,7 +237,7 @@ export default function Officers() {
               <div className="mt-4">
                 <ErrorBox message={shell.errors.overview.message} />
               </div>
-            ) : shell.isLoading ? (
+            ) : shell.overviewLoading ? (
               <Skeleton className="mt-4 h-24 rounded-xl bg-primary-foreground/10" />
             ) : (
               <dl className="mt-4 grid grid-cols-2 gap-3">
@@ -254,7 +255,8 @@ export default function Officers() {
 
           <nav aria-label="Office section" className="mt-5 grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1">
             {TABS.map((t) => (
-              <button
+              <Button
+                variant="ghost"
                 key={t.id}
                 type="button"
                 aria-pressed={tab === t.id}
@@ -264,7 +266,7 @@ export default function Officers() {
                 }`}
               >
                 {t.label}
-              </button>
+              </Button>
             ))}
           </nav>
 
@@ -300,7 +302,7 @@ export default function Officers() {
                       <Button
                         variant={o.catch_up_freeze ? 'outline' : 'default'}
                         className="mt-3 h-11 w-full rounded-xl"
-                        disabled={busy || shell.isLoading}
+                        disabled={busy || shell.overviewLoading || Boolean(shell.errors.overview)}
                         onClick={() => void toggleFreeze()}
                       >
                         {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -320,7 +322,7 @@ export default function Officers() {
             ) : tab === 'statements' ? (
               shell.errors.statement ? (
                 <ErrorBox message={shell.errors.statement.message} />
-              ) : shell.isLoading ? (
+              ) : shell.statementLoading ? (
                 <div className="space-y-2" aria-busy="true">
                   <Skeleton className="h-16 rounded-2xl" />
                   <Skeleton className="h-16 rounded-2xl" />
