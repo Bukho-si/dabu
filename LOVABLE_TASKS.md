@@ -22,15 +22,24 @@ New RPCs (all money-officer/committee gated, server-computed): `profit_earned`,
 Contract: `useSettlement()` / `useProfitEarned()` / `useMemberCreditTier()` in
 `src/v2/lib/settlement/useSettlement.ts`.
 
-## Settlement frontend to build (after apply)
+## Settlement frontend — co-developer built a skeleton, Lovable to finish
 
-- Contribute: **editable amount** (open field) — no locked slot multiple.
-- Loans: **Settle from savings** (Rule A) and **Write off** (Rule B) buttons.
-- Officers: **profit-earned** figure + **Distribute profit** action.
-- Members: **Change slots / Transfer slot** dialog (committee only).
-- Bank: **reconciliation** — record charge / interest / unallocated deposit,
-  and reconcile a deposit (gross + charges → net received).
-- Rules: remove `monthly_accruing` (it no longer exists).
+I (co-developer) already built a working committee screen that wires all the new
+RPCs through `useSettlement()`:
+
+- **Built:** `src/v2/pages/settlement/SettlementAdmin.tsx` — profit card +
+  distribute, settle-from-savings / write-off, slot transfer, bad-debt recovery +
+  remit, and bank reconciliation (charge / interest / unallocated / reconcile).
+  Committee-gated; money actions are treasurer-only. Typecheck clean.
+
+**Lovable to do:**
+- Mount the route — suggest `/app/:orgId/settlement`, linked from the Officers
+  tab (or a tile in the office workstation).
+- Replace the raw **UUID text fields** (loan id, member ids) with pickers from
+  the outstanding-loans report and the member register.
+- Wire the **Contribute screen to an editable amount** (open field, not the
+  locked slot multiple).
+- Match the styling/copy to the joined shell (my screen is a plain skeleton).
 
 Business rules: `docs/YEAR_END_SETTLEMENT.md`.
 
