@@ -114,7 +114,7 @@ get their own interest handed back.
   can't drift and is always explainable to a member.
 - Inputs: loans repaid on time (no penalty, not defaulted), penalty history,
   defaulted/written-off loans, months of membership.
-- Default tiers (thresholds are placeholders the committee tunes):
+- Default tiers (accepted as defaults; the committee may tune the numbers later):
   - **Standard** — everyone, including savers with no loans.
   - **Silver** — ≥ 1 loan repaid on time, no penalties, no defaults.
   - **Gold** — ≥ 3 loans repaid on time, zero penalties, no defaults, ≥ 6 months
@@ -123,8 +123,16 @@ get their own interest handed back.
   ×1.5, Gold ×2.0. Replaces the single flat cap in `issue_loan`.
 - Committee can override a tier manually with an audit note (rare).
 
-## Open items
-- Slot transfer value: pro-rata vs per-slot ledger (recommend pro-rata).
-- Recovery committee composition: named collector vs distinct tenant.
-- Credit-tier thresholds (loan counts, months, multipliers) — defaults proposed,
-  committee to confirm.
+## Locked decisions (final — developer recommendations accepted)
+
+- Cash deposit fee: **club absorbs** — member credited the full slip amount, `5010` takes the fee.
+- EFT / immediate-clear fee: **club pays** → `5010`.
+- Monthly account + SMS fees: **club pays** → `5010`.
+- Bank interest earned: **group income** → `4040`, feeds the profit pool.
+- Unidentified deposits: **hold in suspense** (`2090`) until claimed.
+- Slot transfer value: **pro-rata** (`savings ÷ slots`).
+- Recovery committee: a **named collector inside the group**, not a separate tenant.
+- Credit tiers: **auto-computed**, Standard / Silver / Gold with the default thresholds and ×1.0 / ×1.5 / ×2.0 caps.
+- Profit share: **slot-weighted** (slot-cycles over the year).
+
+All rules are now decided. Ready to build.
