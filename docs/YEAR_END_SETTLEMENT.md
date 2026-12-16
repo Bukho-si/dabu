@@ -104,6 +104,27 @@ Two flows, both official-sign-off, full audit.
   member's savings (`savings ÷ slots`), or a **per-slot ledger** (more precise,
   bigger schema)? Recommend pro-rata first.
 
+## Member credit tiers (auto-computed)
+
+Reward good repayment with better credit access. Profit share is **not** affected —
+it stays slot-weighted, so savers still earn a dividend and borrowers don't just
+get their own interest handed back.
+
+- Computed **on-demand** from loan history (like "overdue"), never stored, so it
+  can't drift and is always explainable to a member.
+- Inputs: loans repaid on time (no penalty, not defaulted), penalty history,
+  defaulted/written-off loans, months of membership.
+- Default tiers (thresholds are placeholders the committee tunes):
+  - **Standard** — everyone, including savers with no loans.
+  - **Silver** — ≥ 1 loan repaid on time, no penalties, no defaults.
+  - **Gold** — ≥ 3 loans repaid on time, zero penalties, no defaults, ≥ 6 months
+    membership.
+- Effect: scales the borrowing cap (`max_loan_pct_bps`): Standard ×1.0, Silver
+  ×1.5, Gold ×2.0. Replaces the single flat cap in `issue_loan`.
+- Committee can override a tier manually with an audit note (rare).
+
 ## Open items
 - Slot transfer value: pro-rata vs per-slot ledger (recommend pro-rata).
 - Recovery committee composition: named collector vs distinct tenant.
+- Credit-tier thresholds (loan counts, months, multipliers) — defaults proposed,
+  committee to confirm.
