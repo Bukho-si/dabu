@@ -80,6 +80,24 @@ Proposed model:
 - `remit_recovery(org, amount)` — committee hands cash to the main: Dr `1010`/`1020`, Cr `1040`.
 - `loan_recoveries` table links each recovery to the loan and collector.
 
+### C. Members who give up slots mid-year
+A member may reduce their slots during the year.
+
+- Obligation side (already correct): `set_member_slots` lowers the count, and
+  `open_cycle` uses the *current* slots for **future** cycles; past obligations
+  are untouched. No new work.
+- Profit-share side (needs a decision): slot-weighting must say *which* count —
+  **end-of-year slots** (simple) or **slot-cycles over the year** (accurate).
+- Recommended: weight profit by **slot-cycles actually held** — sum over cycles
+  of (`obligation.amount_due_minor` ÷ `cycle.amount_minor`). This is computable
+  from existing obligations, no new table, and automatically handles mid-year
+  changes fairly.
+- Open decision: does giving up slots trigger any refund/settlement of the
+  surrendered slots' paid value, or is it purely "stop paying for them going
+  forward"?
+
 ## Open items
 - Recovery committee composition / whether it is a distinct tenant or a named
   collector inside the group (decision pending).
+- Slot reduction: refund-on-surrender or forward-only; and end-of-year vs
+  slot-cycles weighting for profit share.
