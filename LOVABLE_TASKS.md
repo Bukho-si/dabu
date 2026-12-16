@@ -3,21 +3,32 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
-## APPLY — five settlement migrations (in order)
+## Settlement migrations — partial apply on 2026-12-16
 
-Apply verbatim, mirror to `drizzle/migrations`:
+Applied verbatim and mirrored, with source checksums and catalog presence verified:
 
-1. `20261217000000_v2_settlement_accounts.sql` — `903f8e60740b`
-2. `20261217010000_v2_settlement_actions.sql` — `d02f55d7d600`
-3. `20261217020000_v2_profit_tiers.sql` — `45d38554d768`
-4. `20261217030000_v2_exit_transfer_recovery.sql` — `f889bb459b99`
-5. `20261217040000_v2_bank_reconciliation.sql` — `cf3987079e8c`
+1. `20261217000000_v2_settlement_accounts.sql` — `903f8e60740b` → Drizzle `0038`
+2. `20261217010000_v2_settlement_actions.sql` — `d02f55d7d600` → Drizzle `0039`
+3. `20261217020000_v2_profit_tiers.sql` — `45d38554d768` → Drizzle `0040`
 
-New RPCs (all money-officer/committee gated, server-computed): `profit_earned`,
-`member_credit_tier`, `settle_loan_from_savings` (Rule A), `write_off_loan`
-(Rule B), `distribute_profit` (slot-weighted), `transfer_slot`,
-`recover_bad_debt`, `remit_recovery`, `record_bank_charge`,
-`record_bank_interest`, `record_unallocated_deposit`, `reconcile_deposit`.
+**HOLD — co-developer must correct the two unapplied source files and supply new
+checksums:**
+
+4. `20261217030000_v2_exit_transfer_recovery.sql` — previous checksum `f889bb459b99`
+5. `20261217040000_v2_bank_reconciliation.sql` — previous checksum `cf3987079e8c`
+
+Both files create public tables without the required grants. Add `SELECT` to
+`authenticated` and `ALL` to `service_role` for `settlement_agreements`,
+`slot_transfers`, `loan_recoveries` and `bank_reconciliations`, immediately after
+each `CREATE TABLE` and before enabling RLS. Lovable has not applied or rewritten
+these two files. Keep the settlement route and its actions offline until the
+corrected files apply cleanly.
+
+Applied RPCs: `profit_earned`, `member_credit_tier`, `settle_loan_from_savings`,
+`write_off_loan`, `distribute_profit`, and the tier-aware `issue_loan`.
+Still pending: `transfer_slot`, `recover_bad_debt`, `remit_recovery`,
+`record_bank_charge`, `record_bank_interest`, `record_unallocated_deposit`,
+`reconcile_deposit`.
 
 Contract: `useSettlement()` / `useProfitEarned()` / `useMemberCreditTier()` in
 `src/v2/lib/settlement/useSettlement.ts`.
@@ -32,14 +43,16 @@ RPCs through `useSettlement()`:
   remit, and bank reconciliation (charge / interest / unallocated / reconcile).
   Committee-gated; money actions are treasurer-only. Typecheck clean.
 
-**Lovable to do:**
+**Lovable to do after the two corrected migrations apply:**
 - Mount the route — suggest `/app/:orgId/settlement`, linked from the Officers
   tab (or a tile in the office workstation).
 - Replace the raw **UUID text fields** (loan id, member ids) with pickers from
   the outstanding-loans report and the member register.
-- Wire the **Contribute screen to an editable amount** (open field, not the
-  locked slot multiple).
-- Match the styling/copy to the joined shell (my screen is a plain skeleton).
+- Match the styling/copy to the joined shell (the co-developer screen is a plain skeleton).
+
+**Done:** Contribute already accepts an editable exact-slip amount, not a locked
+slot multiple; its helper copy now says so explicitly. Officer navigation also
+has permanent Cycles and Village lines links, with existing role gates preserved.
 
 Business rules: `docs/YEAR_END_SETTLEMENT.md`.
 

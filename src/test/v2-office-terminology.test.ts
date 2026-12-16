@@ -27,6 +27,15 @@ describe('society office speaks each product’s own words', () => {
     },
   );
 
+  it('keeps recurring cycles and village lines reachable from the society office', () => {
+    expect(pool.run).toContain('cycles');
+    expect(pool.run).toContain('lines');
+    expect(burial.run).toContain('cycles');
+    expect(burial.run).toContain('lines');
+    expect(funeral.run).toContain('lines');
+    expect(funeral.run).not.toContain('cycles');
+  });
+
   it('keeps loans and rounds out of the burial society', () => {
     expect(allTiles(burial)).not.toContain('loans');
     expect(allTiles(burial)).not.toContain('stokfella');

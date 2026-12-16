@@ -19,7 +19,9 @@ export type OfficeTileKey =
   | 'events'
   | 'register'
   | 'members'
+  | 'lines'
   | 'contribute'
+  | 'cycles'
   | 'stokfella'
   | 'loans'
   | 'documents';
@@ -58,7 +60,7 @@ const POOL: OfficeProfile = {
     events: 'Open collections',
   },
   queues: ['verify', 'arrears', 'events'],
-  run: ['register', 'members', 'contribute', 'stokfella', 'loans', 'documents'],
+  run: ['register', 'members', 'lines', 'contribute', 'cycles', 'stokfella', 'loans', 'documents'],
   runHeading: 'Run the stokfella',
   tileLabels: {
     events: 'Collections & handover',
@@ -88,12 +90,13 @@ const BURIAL: OfficeProfile = {
     events: 'Open claims',
   },
   queues: ['verify', 'arrears', 'events'],
-  run: ['register', 'members', 'contribute', 'documents'],
+  run: ['register', 'members', 'lines', 'contribute', 'cycles', 'documents'],
   runHeading: 'Run the society',
   tileLabels: {
     events: 'Claims & cover',
     arrears: 'Missed subs',
     contribute: 'Record subs paid',
+    cycles: 'Subs cycles',
   },
   books: [
     { id: 'trial', label: 'Trial balance', detail: 'Every account, debits and credits' },
@@ -117,7 +120,7 @@ const FUNERAL: OfficeProfile = {
     events: 'Open collections',
   },
   queues: ['verify', 'events'],
-  run: ['register', 'members', 'documents'],
+  run: ['register', 'members', 'lines', 'documents'],
   runHeading: 'Run the collection',
   tileLabels: {
     events: 'Collections & handover',

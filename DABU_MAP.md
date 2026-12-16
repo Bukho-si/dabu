@@ -82,14 +82,14 @@ The platform console (`/platform`) is operator-only and never part of this journ
 | Defaults & arrears | line-by-line arrears register per cycle, WhatsApp-ready | Reports → Defaults tab | `treasurer_arrears_register` | 🧭 |
 | Loans | borrow from the pool, repay with principal/interest split, penalise, default, full history | Loans (issue, repay, penalty, mark defaulted, history timeline) | `org_loans`, `org_loan_repayments`, `issue_loan`, `record_loan_repayment`, `record_loan_penalty`, `mark_loan_defaulted`, `loan_history`, `group_rules` loan caps | 🧭 |
 | Stokfella rounds | cash pools and rotating rounds, paid out of a member's own savings | Stokfella | `rounds`, `create_round`, `close_round`, `list_rounds`, `disburse_to_member` | 🧭 |
-| Committee, roles & lines | who may do what; named lines inside one group | Members, Roles, Lines, join-request approvals | `lines`, `member_join_requests`, `create_line`, `assign_line`, `assign_role`, `request_join`, `approve_join_request`, `suspend_member`, `transfer_ownership` | 🧭 |
+| Committee, roles & lines | who may do what; named lines inside one group | Officers → Members / Village lines; join-request approvals | `lines`, `member_join_requests`, `create_line`, `assign_line`, `assign_role`, `request_join`, `approve_join_request`, `suspend_member`, `transfer_ownership` | 🧭 |
 | Community funeral (formerly village) | one-off funeral or emergency collection, cash/bank receipts, handover, close | event dashboard, per-collection register, per-line tracker, public `/f/:token` page | `funeral_events` (`kind`, `subkind`), `funeral_contributions`, account `2050`, `useFuneral`, `event_register`, `get_public_funeral_event` | 🧭 |
 | Burial society | recurring dues, member registry, statements, no custody | register (member × cycle), add member, record cash, end membership | `add_member`, `record_payment`, `member_register`, `settle_member_exit` | 🧭 |
 | Documents & rules | constitution, notices, and the group's money rules | Constitution & rules | `documents`, `group_rules`, `create_document`, `set_group_rules` | 🧭 |
 | Treasurer reports | trial balance, cash book, outstanding loans, audit trail | Reports (committee, read-only) | `treasurer_trial_balance`, `treasurer_cash_book`, `treasurer_outstanding_loans`, `treasurer_audit` | 🧭 |
-| Year-end settlement | Rule A (savings offset, waive interest, forfeit share) + Rule B (bad-debt write-off), slot-weighted profit distribution, exit sign-off, slot transfer | Settle from savings / Write off / Distribute profit / Change & transfer slots | `profit_share_eligible`, `settle_loan_from_savings`, `write_off_loan`, `distribute_profit`, `settlement_agreements`, `slot_transfers`, `transfer_slot` | ⬜ |
-| Credit tiers | auto-computed Standard/Silver/Gold from repayment history; scales the loan cap | shown on Loans + member view | `member_credit_tier`, tier multiplier in `issue_loan` | ⬜ |
-| Bank reconciliation | books tie to "bank received − charges": fees, bank interest, unidentified deposits, deposit matching | Bank reconciliation | `bank_reconciliations`, `record_bank_charge`, `record_bank_interest`, `record_unallocated_deposit`, `reconcile_deposit`, accounts `1040`/`2090`/`4040`/`6010` | ⬜ |
+| Year-end settlement | Rule A (savings offset, waive interest, forfeit share) + Rule B (bad-debt write-off), slot-weighted profit distribution, exit sign-off, slot transfer | Screen skeleton only; route held offline | Accounts, Rule A/B, profit read/distribution applied (0038–0040); exit agreements, transfers and recovery pending corrected grants | ⬜ — partial backend only |
+| Credit tiers | auto-computed Standard/Silver/Gold from repayment history; scales the loan cap | not yet shown | `member_credit_tier`, tier multiplier in `issue_loan` applied (0040) | ⬜ — server only |
+| Bank reconciliation | books tie to "bank received − charges": fees, bank interest, unidentified deposits, deposit matching | Screen skeleton only; route held offline | Migration pending corrected table grants; accounts `1040`/`2090`/`4040`/`6010` applied | ⬜ |
 | Onboarding checklist | one guided first run per group type | Group home checklist | `organization_setup`, `list_lines` | 🧭 |
 | Operator hub | multi-tenant directory, lifecycle, separate manual SaaS billing and operator roles | `/platform/societies`, `/platform/billing`, Operators | `useOperator`, tenant/lifecycle RPCs, invoice/subscription reads, role read-back | ✅ — live-tested; security forward fixes pending below |
 | Earnings | personal income/expense for drivers, waiters, salon | — | user-scoped, no group journal | ⬜ |
@@ -145,6 +145,13 @@ Posting rules:
 | Loan issued | Loan book (1300) | Bank / Cash |
 | Loan repaid | Bank / Cash | Principal (1300) + Interest income (4010) |
 | Loan penalty | — | extra interest, recognised as income (4010) on payment or offset |
+| Loan settled from savings (0039) | Member savings (2010) | Loan receivable (1300); remaining interest waived |
+| Loan written off (0039) | Member savings (2010) where available + Bad debt (6010) | Loan receivable (1300); remaining interest waived |
+| Profit distributed (0040) | Interest (4010) + Penalties (4020) + Bank interest (4040) | Member savings (2010), slot-cycle weighted |
+
+Only the first three settlement migrations are live (0038–0040). Slot transfers,
+recovery remittance and bank-reconciliation postings remain offline pending the
+corrected table grants.
 
 Savings (2010) and loan debt (1300/1310) are separate balance-sheet items: a
 statement shows both, and nothing is auto-offset. Only treasurer and

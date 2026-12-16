@@ -12,6 +12,11 @@ describe('Dabu pool amount conversion', () => {
     expect(parseAmountToMinor(input)).toBe(expected);
   });
 
+  it('accepts the exact bank-slip amount without requiring a slot multiple', () => {
+    expect(parseAmountToMinor('700')).toBe(70000);
+    expect(parseAmountToMinor('725.50')).toBe(72550);
+  });
+
   it.each(['', '0', '0.00', '-1', '1.234', 'abc', '.50', '1,2,3'])('rejects invalid or non-positive amount %s', (input) => {
     expect(parseAmountToMinor(input)).toBeNull();
   });

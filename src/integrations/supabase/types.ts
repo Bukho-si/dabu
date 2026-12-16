@@ -1766,6 +1766,7 @@ export type Database = {
           line_id: string | null
           organization_id: string
           phone: string | null
+          profit_share_eligible: boolean
           role: Database["public"]["Enums"]["org_role"]
           slots: number
           status: Database["public"]["Enums"]["org_member_status"]
@@ -1783,6 +1784,7 @@ export type Database = {
           line_id?: string | null
           organization_id: string
           phone?: string | null
+          profit_share_eligible?: boolean
           role?: Database["public"]["Enums"]["org_role"]
           slots?: number
           status?: Database["public"]["Enums"]["org_member_status"]
@@ -1799,6 +1801,7 @@ export type Database = {
           line_id?: string | null
           organization_id?: string
           phone?: string | null
+          profit_share_eligible?: boolean
           role?: Database["public"]["Enums"]["org_role"]
           slots?: number
           status?: Database["public"]["Enums"]["org_member_status"]
@@ -2593,6 +2596,13 @@ export type Database = {
           receipt_no: string
         }[]
       }
+      distribute_profit: {
+        Args: { p_organization: string }
+        Returns: {
+          distributed_minor: number
+          member_count: number
+        }[]
+      }
       event_register: {
         Args: { p_event: string; p_organization: string }
         Returns: {
@@ -2820,6 +2830,10 @@ export type Database = {
           paid_minor: number
         }[]
       }
+      member_credit_tier: {
+        Args: { p_member: string; p_organization: string }
+        Returns: string
+      }
       member_register: {
         Args: { p_organization: string }
         Returns: {
@@ -2971,6 +2985,15 @@ export type Database = {
         Returns: undefined
       }
       platform_revoke_operator: { Args: { p_user: string }; Returns: undefined }
+      profit_earned: {
+        Args: { p_organization: string }
+        Returns: {
+          bank_interest_minor: number
+          interest_minor: number
+          penalties_minor: number
+          total_minor: number
+        }[]
+      }
       recalculate_wallet_balance: {
         Args: { _member_user_id: string }
         Returns: undefined
@@ -3090,6 +3113,14 @@ export type Database = {
         Args: { p_mode: string; p_organization: string }
         Returns: undefined
       }
+      settle_loan_from_savings: {
+        Args: { p_loan: string; p_organization: string }
+        Returns: {
+          offset_minor: number
+          remaining_principal_minor: number
+          waived_interest_minor: number
+        }[]
+      }
       settle_member_exit: {
         Args: {
           p_channel?: string
@@ -3206,6 +3237,13 @@ export type Database = {
         Returns: {
           entry_id: string
           receipt_no: string
+        }[]
+      }
+      write_off_loan: {
+        Args: { p_loan: string; p_organization: string }
+        Returns: {
+          recovered_from_savings_minor: number
+          written_off_minor: number
         }[]
       }
     }

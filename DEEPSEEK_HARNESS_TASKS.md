@@ -342,3 +342,23 @@ Deposit slip upload added to the member payment screen (Pay my subs / Make a con
 
 ## 2026-12-10 — Lovable status (UI only, no task)
 Services hub at /app with 8 module cards; /app/m/:moduleKey shows Join/Create when new, My obligations when joined. Welcome uses the same cards. No backend changes. Once-off and Village register both read village_funeral groups until the backend can tell them apart.
+
+## 2026-12-16 — Settlement preflight/partial apply + officer navigation (Lovable)
+
+Applied verbatim, in order, with source checksums and byte-identical Drizzle copies verified:
+
+- `20261217000000_v2_settlement_accounts.sql` (`903f8e60740b`) → `0038_v2_settlement_accounts.sql`.
+- `20261217010000_v2_settlement_actions.sql` (`d02f55d7d600`) → `0039_v2_settlement_actions.sql`.
+- `20261217020000_v2_profit_tiers.sql` (`45d38554d768`) → `0040_v2_profit_tiers.sql`.
+
+Catalog read confirms `profit_earned`, `settle_loan_from_savings`, `write_off_loan`, `member_credit_tier` and `distribute_profit`; `issue_loan` was replaced by the supplied tier-aware definition. Platform protection refused an APPLIED.md edit, so DeepSeek must mark these three rows applied with the details above. The migration tool regenerated database types and Drizzle snapshots.
+
+**BLOCKER — do not apply the remaining two files as supplied.** `20261217030000_v2_exit_transfer_recovery.sql` and `20261217040000_v2_bank_reconciliation.sql` create `settlement_agreements`, `slot_transfers`, `loan_recoveries` and `bank_reconciliations` without table grants. Correct the unapplied source files and supply new checksums: each table needs `GRANT SELECT ... TO authenticated` and `GRANT ALL ... TO service_role` immediately after CREATE TABLE and before RLS/policies. The RPCs remain the only tenant write paths. Lovable did not rewrite or apply either file; settlement route, pickers and styling remain offline until both apply cleanly.
+
+Frontend completed independently of that blocker:
+
+- Officers → Today now permanently links to Village lines for every committee product and to Contribution/Subs cycles for recurring groups. Cycle tiles remain treasurer/vice-treasurer only; line management keeps its existing role checks. No new routes or permissions.
+- Contribute already accepted arbitrary exact-slip amounts. Its hint now explicitly says no slot multiple is required; payment logic and RPC inputs are unchanged.
+- Monitoring finding `e2865348-4c51-5553-8288-dc806925e6df` resolved fixed after a signed-in read-only walk: owner opened Village lines at 360px; a treasurer-role membership response check opened Contribution cycles at 360px and desktop. No financial or roster records were created or changed.
+
+Verification: all 88 Dabu tests pass across 13 files, including new cycle/link and exact-slip amount cases; latest preview build is OK. `LOVABLE_TASKS.md`, `roadmap.md` and `DABU_MAP.md` reflect the partial settlement state; no `src/v2/lib` or `AGENTS.md` edits.

@@ -1,5 +1,13 @@
 # Stokvel 2.0 delivery roadmap
 
+## Current handoff — 2026-12-16
+
+- [x] Apply settlement accounts, settlement actions, and profit tiers verbatim as Drizzle 0038–0040; checksums and RPC catalog presence verified.
+- [ ] Correct and apply exit/transfer/recovery and bank reconciliation: blocked by missing table grants in both supplied source files; settlement frontend remains offline.
+- [x] Confirm the contribution amount is an open exact-slip amount, not a locked slot multiple; clarify the entry hint.
+- [x] Restore permanent officer navigation to contribution cycles and village lines; verified signed in at 360px and desktop, with a treasurer-role navigation check and no writes.
+- [ ] After the corrected migrations apply: mount and style Settlement, replace UUID fields with report/register pickers, and walk authorised journeys.
+
 ## Completed
 
 - [x] Phase 1: retire petrol and legacy emergency presentation; preserve roles, financial records, and archived source.

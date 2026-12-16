@@ -2,6 +2,7 @@ import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   BarChart3,
+  CalendarClock,
   ChevronRight,
   FileText,
   HandCoins,
@@ -9,6 +10,7 @@ import {
   Landmark,
   Loader2,
   Lock,
+  MapPinned,
   RefreshCcw,
   ShieldCheck,
   Unlock,
@@ -43,7 +45,9 @@ const TILE_DEFAULTS: Record<OfficeTileKey, { label: string; Icon: typeof Users }
   events: { label: 'Collections & events', Icon: HeartHandshake },
   register: { label: 'Member register', Icon: Users },
   members: { label: 'Members & committee', Icon: UsersRound },
+  lines: { label: 'Village lines', Icon: MapPinned },
   contribute: { label: 'Record a contribution', Icon: HandCoins },
+  cycles: { label: 'Contribution cycles', Icon: CalendarClock },
   stokfella: { label: 'Rounds & payouts', Icon: RefreshCcw },
   loans: { label: 'Loans & repayments', Icon: Landmark },
   documents: { label: 'Constitution & rules', Icon: FileText },
@@ -96,6 +100,10 @@ const tileSpec = (
       return { to: `${base}/register`, label, detail: 'The paper sheet ✅ ❌ — 🅾️', Icon: Users };
     case 'members':
       return { to: `${base}/members`, label, detail: 'Join requests, roles and suspensions', Icon: UsersRound };
+    case 'lines':
+      return { to: `${base}/lines`, label, detail: 'Create lines and assign members, within your role', Icon: MapPinned };
+    case 'cycles':
+      return { to: `${base}/cycles`, label, detail: 'Open the next cycle and review contribution due dates', Icon: CalendarClock };
     case 'contribute':
       return { to: `${base}/contribute`, label, detail: 'Paid by bank, mobile money or cash', Icon: HandCoins };
     case 'stokfella':
@@ -147,7 +155,7 @@ export default function Officers() {
   const canOpenTile = (key: OfficeTileKey) => {
     if (!membership) return false;
     if (key === 'members') return canManageMembership(membership.role);
-    if (key === 'verify' || key === 'contribute') return moneyOfficer;
+    if (key === 'verify' || key === 'contribute' || key === 'cycles') return moneyOfficer;
     return true;
   };
 

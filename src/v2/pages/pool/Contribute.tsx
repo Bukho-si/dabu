@@ -75,7 +75,7 @@ export default function Contribute() {
           <div className="space-y-1.5">
             <Label htmlFor="payment-amount">Amount paid ({currency})</Label>
             <Input id="payment-amount" inputMode="decimal" autoComplete="off" value={amount} onChange={(event) => { setAmount(event.target.value); setSubmitted(false); }} placeholder="e.g. 50.00" required className="h-14 rounded-xl text-lg font-bold" />
-            <p className="text-xs text-muted-foreground">Use up to two decimal places. The amount is stored as cents.</p>
+            <p className="text-xs text-muted-foreground">Enter the exact amount on your slip — it does not have to be a slot multiple. Use up to two decimal places.</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="payment-method">Payment method</Label>
