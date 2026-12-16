@@ -3,6 +3,37 @@
 Read `AGENTS.md` first. Apply verbatim, mirror to `drizzle/migrations`, and do
 not rewrite SQL. If a migration errors, stop and report the exact message.
 
+## APPLY — five settlement migrations (in order)
+
+Apply verbatim, mirror to `drizzle/migrations`:
+
+1. `20261217000000_v2_settlement_accounts.sql` — `903f8e60740b`
+2. `20261217010000_v2_settlement_actions.sql` — `d02f55d7d600`
+3. `20261217020000_v2_profit_tiers.sql` — `45d38554d768`
+4. `20261217030000_v2_exit_transfer_recovery.sql` — `f889bb459b99`
+5. `20261217040000_v2_bank_reconciliation.sql` — `cf3987079e8c`
+
+New RPCs (all money-officer/committee gated, server-computed): `profit_earned`,
+`member_credit_tier`, `settle_loan_from_savings` (Rule A), `write_off_loan`
+(Rule B), `distribute_profit` (slot-weighted), `transfer_slot`,
+`recover_bad_debt`, `remit_recovery`, `record_bank_charge`,
+`record_bank_interest`, `record_unallocated_deposit`, `reconcile_deposit`.
+
+Contract: `useSettlement()` / `useProfitEarned()` / `useMemberCreditTier()` in
+`src/v2/lib/settlement/useSettlement.ts`.
+
+## Settlement frontend to build (after apply)
+
+- Contribute: **editable amount** (open field) — no locked slot multiple.
+- Loans: **Settle from savings** (Rule A) and **Write off** (Rule B) buttons.
+- Officers: **profit-earned** figure + **Distribute profit** action.
+- Members: **Change slots / Transfer slot** dialog (committee only).
+- Bank: **reconciliation** — record charge / interest / unallocated deposit,
+  and reconcile a deposit (gross + charges → net received).
+- Rules: remove `monthly_accruing` (it no longer exists).
+
+Business rules: `docs/YEAR_END_SETTLEMENT.md`.
+
 ## 0. JOINED APP — one shell (owner directive, build this first)
 
 The owner wants **one connected app, not separate screens**. Everything below

@@ -52,6 +52,11 @@ Rules:
 | `20261209120000_v2_raf_subkind.sql` | v2 project (`c--220ddd3a…`) | 2026-12-09 15:20 UTC | Lovable (verbatim; verified) | `f8b9677c9607` |
 | `20261209130000_v2_officer_fix.sql` | v2 project (`c--220ddd3a…`) | 2026-12-09 | Lovable (verbatim; verified) | `ee3c2ee47872` |
 | `20261209140000_v2_event_register.sql` | v2 project (`c--220ddd3a…`) | 2026-12-09 | Lovable (verbatim; verified) | `5ba3904f8a9a` |
+| `20261217000000_v2_settlement_accounts.sql` | v2 project (`c--220ddd3a…`) | pending | — | `903f8e60740b` |
+| `20261217010000_v2_settlement_actions.sql` | v2 project (`c--220ddd3a…`) | pending | — | `d02f55d7d600` |
+| `20261217020000_v2_profit_tiers.sql` | v2 project (`c--220ddd3a…`) | pending | — | `45d38554d768` |
+| `20261217030000_v2_exit_transfer_recovery.sql` | v2 project (`c--220ddd3a…`) | pending | — | `f889bb459b99` |
+| `20261217040000_v2_bank_reconciliation.sql` | v2 project (`c--220ddd3a…`) | pending | — | `cf3987079e8c` |
 
 ## Verification after applying
 
