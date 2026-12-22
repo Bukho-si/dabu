@@ -25,6 +25,9 @@ create table if not exists public.bank_reconciliations (
   created_at timestamptz not null default now()
 );
 
+grant select on public.bank_reconciliations to authenticated;
+grant all on public.bank_reconciliations to service_role;
+
 create index if not exists bank_reconciliations_org_idx on public.bank_reconciliations (organization_id);
 
 alter table public.bank_reconciliations enable row level security;

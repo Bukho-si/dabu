@@ -52,6 +52,13 @@ create table if not exists public.loan_recoveries (
   remitted_at timestamptz
 );
 
+grant select on public.settlement_agreements to authenticated;
+grant all on public.settlement_agreements to service_role;
+grant select on public.slot_transfers to authenticated;
+grant all on public.slot_transfers to service_role;
+grant select on public.loan_recoveries to authenticated;
+grant all on public.loan_recoveries to service_role;
+
 create index if not exists settlement_agreements_org_idx on public.settlement_agreements (organization_id);
 create index if not exists slot_transfers_org_idx on public.slot_transfers (organization_id);
 create index if not exists loan_recoveries_org_idx on public.loan_recoveries (organization_id);

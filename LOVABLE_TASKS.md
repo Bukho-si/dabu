@@ -11,18 +11,25 @@ Applied verbatim and mirrored, with source checksums and catalog presence verifi
 2. `20261217010000_v2_settlement_actions.sql` — `d02f55d7d600` → Drizzle `0039`
 3. `20261217020000_v2_profit_tiers.sql` — `45d38554d768` → Drizzle `0040`
 
-**HOLD — co-developer must correct the two unapplied source files and supply new
-checksums:**
+**FIXED — table grants added. Apply these two now (new checksums):**
 
-4. `20261217030000_v2_exit_transfer_recovery.sql` — previous checksum `f889bb459b99`
-5. `20261217040000_v2_bank_reconciliation.sql` — previous checksum `cf3987079e8c`
+4. `20261217030000_v2_exit_transfer_recovery.sql` — `e6a1bc2f2cba`
+5. `20261217040000_v2_bank_reconciliation.sql` — `813d7ccc8da0`
 
-Both files create public tables without the required grants. Add `SELECT` to
-`authenticated` and `ALL` to `service_role` for `settlement_agreements`,
-`slot_transfers`, `loan_recoveries` and `bank_reconciliations`, immediately after
-each `CREATE TABLE` and before enabling RLS. Lovable has not applied or rewritten
-these two files. Keep the settlement route and its actions offline until the
-corrected files apply cleanly.
+Each table now carries `GRANT SELECT ... TO authenticated` and
+`GRANT ALL ... TO service_role` before RLS. Apply both, then the settlement
+route, transfer/recovery and bank-reconciliation screens can come online.
+
+## Masikhalisane register backfill (owner trial)
+
+1. Apply `20261222000000_v2_register_history.sql` — `da4f109543a1` (the
+   `import_register_history` RPC).
+2. Parsed register (354 members, Nkwalini 68 / Sipepa 74 / Mkhethwa 212,
+   17 weekly cycles) is in `docs/masikhalisane-register.json`; a ready SQL seed
+   is `docs/masikhalisane-import.sql` (replace `<ORG_ID>`, run once after the
+   owner creates the village group, then refresh).
+3. Build the clean **Name Surname | Tick** register screen for the treasurer
+   trial — reads `member_register` (✅ paid / ❌ default / 🅾️ not-joined).
 
 Applied RPCs: `profit_earned`, `member_credit_tier`, `settle_loan_from_savings`,
 `write_off_loan`, `distribute_profit`, and the tier-aware `issue_loan`.

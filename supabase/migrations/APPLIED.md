@@ -57,6 +57,7 @@ Rules:
 | `20261217020000_v2_profit_tiers.sql` | v2 project (`c--220ddd3a…`) | pending | — | `45d38554d768` |
 | `20261217030000_v2_exit_transfer_recovery.sql` | v2 project (`c--220ddd3a…`) | pending | — | `f889bb459b99` |
 | `20261217040000_v2_bank_reconciliation.sql` | v2 project (`c--220ddd3a…`) | pending | — | `cf3987079e8c` |
+| `20261222000000_v2_register_history.sql` | v2 project (`c--220ddd3a…`) | pending | — | `da4f109543a1` |
 
 ## Verification after applying
 
