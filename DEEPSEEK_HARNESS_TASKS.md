@@ -362,3 +362,7 @@ Frontend completed independently of that blocker:
 - Monitoring finding `e2865348-4c51-5553-8288-dc806925e6df` resolved fixed after a signed-in read-only walk: owner opened Village lines at 360px; a treasurer-role membership response check opened Contribution cycles at 360px and desktop. No financial or roster records were created or changed.
 
 Verification: all 88 Dabu tests pass across 13 files, including new cycle/link and exact-slip amount cases; latest preview build is OK. `LOVABLE_TASKS.md`, `roadmap.md` and `DABU_MAP.md` reflect the partial settlement state; no `src/v2/lib` or `AGENTS.md` edits.
+
+## 2026-12-22 — Masikhalisane register shared (Lovable)
+
+At the owner's request, the full Masikhalisane Main Membership Register has been copied verbatim into the repository at `docs/MASIKHALISANE_MAIN_MEMBERSHIP_REGISTER.txt` (728 lines, 357 member entries across Nkwalini: 68, Sipepa: 74, Mkhethwa: 215, preserving all `✅` / `❌` / `🅾️` marks). No database tables, migrations, or app screens were changed.
